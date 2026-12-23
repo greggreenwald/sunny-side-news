@@ -40,3 +40,7 @@ Topics, sources, muted words, follows and saved stories are changed on the page 
 - The Google News feeds are described as being for personal, non-commercial use. A paid product would need licensed or publisher-approved feeds.
 
 Test with `python3 tests/test_goodnews.py`; build with `python3 build.py site`.
+
+## Credits
+
+Header photo from [Unsplash](https://unsplash.com), used under the [Unsplash License](https://unsplash.com/license).
