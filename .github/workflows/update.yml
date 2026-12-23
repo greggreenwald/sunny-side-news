@@ -53,6 +53,7 @@ jobs:
           key: scores-${{ github.run_id }}-${{ github.run_attempt }}
       # The page readers see. It needs a repository secret named CLOUDFLARE_API_TOKEN.
       - name: Send the page to Cloudflare
+        id: cloudflare
         continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -73,6 +74,9 @@ jobs:
         id: again
         uses: actions/deploy-pages@v4
         continue-on-error: true
+      - name: Say so if readers did not get this update
+        if: steps.cloudflare.outcome == 'failure'
+        run: echo "Cloudflare did not take the page. Readers still see the previous one."; exit 1
       # GitHub switches off schedules after 60 days without a commit, so make one a month.
       - name: Monthly heartbeat
         run: |

@@ -48,7 +48,10 @@ Then put the address it gives you into `LIKES` near the top of the script in `si
 GitHub's own timer can skip runs. The counter can start the update each hour instead. On GitHub, make a fine-grained personal access token limited to this repository, with only the Actions permission set to "Read and write". In Cloudflare, open the counter's settings and add it as a secret named `GITHUB_TOKEN`. Never put the token in a file here.
 
 ## Busy days
-Resend's free plan emails 100 people a day. The counter sends about 80 confirmations, keeps the rest in line, sends them as room opens, and emails the owner once. Moving Resend's transactional plan to Pro clears the line by itself. The Sunday issue needs a paid marketing plan past 1,000 readers. Cloudflare's free plan allows the counter 100,000 requests a day, and GitHub Pages has a soft limit of 100 GB a month.
+Resend's free plan emails 100 people a day. The counter sends about 80 confirmations, keeps the rest in line, sends them as room opens, and emails the owner once. Moving Resend's transactional plan to Pro clears the line by itself. The Sunday issue needs a paid marketing plan past 1,000 readers. Cloudflare's free plan allows the counter 100,000 requests a day. The page itself has no visitor limit there.
+
+## Where the page lives
+Each hour the workflow sends `site/` to Cloudflare (`wrangler.jsonc`, secret `CLOUDFLARE_API_TOKEN`), which serves it to readers. GitHub Pages gets the same files as a backup. The domain's four `185.199` records and `www` are set to "Proxied" in Cloudflare; setting them to "DNS only" goes back to GitHub Pages. The counter in `votes/` sends `www` to the main address.
 
 ## Known limits
 
