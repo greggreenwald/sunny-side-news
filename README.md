@@ -39,7 +39,7 @@ The "Most liked" button needs a shared count of everyone's thumbs up. `votes/` h
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/greggreenwald/sunny-side-news/tree/main/votes)
 
-Then put the address it gives you into `LIKES` near the top of the script in `site/index.html`. Until then the button stays hidden and likes stay on the device. The counter stores the story, a random id made on the reader's device, and a scrambled form of their network address that limits repeat likes. It stores no names.
+Then put the address it gives you into `LIKES` near the top of the script in `site/index.html`. If `LIKES` is empty, the button is hidden and likes stay on the device. The counter stores the story, a random id made on the reader's device, and a scrambled form of their network address that limits repeat likes. It stores no names.
 
 ### Hourly updates
 

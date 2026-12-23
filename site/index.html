@@ -131,8 +131,8 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
 <script src="learn.js"></script>
 <script>
 {
-// The address of the like counter in votes/. While it is empty, likes stay on the device and "Most liked" is hidden.
-const LIKES='';
+// The address of the like counter in votes/. If it is empty, likes stay on the device and "Most liked" is hidden.
+const LIKES='https://sunny-side-likes.rapid-glitter-07f1.workers.dev';
 const $=i=>document.getElementById(i), KEY='sunny-side-v1';
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const safe=u=>/^https?:\/\//.test(u)?u:'#';
