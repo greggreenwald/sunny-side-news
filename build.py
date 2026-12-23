@@ -6,7 +6,7 @@ import urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
-from goodnews import GIVING, JUNK, ONLY, grim, judge, mild, topic_of
+from goodnews import GIVING, JUNK, ONLY, PROMO, grim, judge, mild, topic_of
 import ufo
 
 ROOT = Path(__file__).parent
@@ -205,7 +205,7 @@ def collect(results, people=(), scorer=None):
             title, summary, pub = tidy(src, it)
             if len(title.split()) < 3 or '/' in title.split()[0] or (src.get("ufo") != "all" and JUNK.search(title)):
                 continue
-            if src.get("only") and not ONLY[src["only"]].search(title):
+            if src.get("only") and (not ONLY[src["only"]].search(title) or PROMO.search(title)):
                 continue
             # A UFO story from any other source has to pass the same test, or it is dropped.
             is_ufo = src.get("ufo") or ("search" if ufo.ABOUT.search(title) else None)

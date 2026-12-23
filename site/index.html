@@ -97,7 +97,7 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
   <div id="list"></div>
   <button id="more" hidden>Show more</button>
 </main>
-<footer class="in"><p style="margin-bottom:12px"><a href="about.html" style="color:var(--act);font-weight:600">Why I made this, by Greg Greenwald</a></p><p>Headlines and extracts belong to their publishers. Tap one to read the full story on their site. <span id="priv">What you save, like or mute stays on this device.</span></p></footer>
+<footer class="in"><p style="margin-bottom:12px"><a href="about.html" style="color:var(--act);font-weight:600">Why I made this, by Greg Greenwald</a></p><p style="margin-bottom:12px"><button id="spread" style="color:var(--act);font-weight:600;padding:0">Spread the good news</button></p><p>Headlines and extracts belong to their publishers. Tap one to read the full story on their site. <span id="priv">What you save, like or mute stays on this device.</span></p></footer>
 <dialog id="set" aria-labelledby="setT">
   <header><h2 id="setT">Filters</h2><button id="close" class="chip">Done</button></header>
   <div class="body">
@@ -229,6 +229,14 @@ async function joke(){
   const t=new Date(), day=Math.floor(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5), [a,b]=jokes[(day*17+more)%jokes.length];
   spot.after(el('div',{className:'a2h joke'},el('h3',{textContent:'Today’s smile'}),el('p',{textContent:a}),el('p',{textContent:b}),el('button',{textContent:'Another one',onclick(){more++;$('list').querySelector('.joke').remove();joke()}})));
 }
+// Quiet, at the very bottom, and never asked for.
+$('spread').onclick=async()=>{
+  const b=$('spread'), url='https://andnowgoodnews.com/';
+  try{
+    if(navigator.share)return await navigator.share({title:'And Now, Good News',text:'Only the good news, free and with no ads.',url});
+    await navigator.clipboard.writeText(url);b.textContent='Link copied, ready to paste';
+  }catch(e){if(e?.name!=='AbortError')b.textContent='andnowgoodnews.com'}
+};
 $('fun').onchange=()=>{P.joke=$('fun').checked?1:0;draw()};
 // Android and desktop Chrome can add the page for you. An iPhone cannot, so it gets the steps.
 let offer=null;

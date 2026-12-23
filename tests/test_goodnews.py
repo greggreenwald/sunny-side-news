@@ -155,7 +155,7 @@ class Sections(unittest.TestCase):
         src = {"id": "s", "name": "S", "group": "Sports", "trust": 0, "topic": "sports", "only": "giving", "days": 45}
         def it(t, days=1):
             return {"title": t, "link": "https://s.example/" + t[:9].replace(" ", ""), "date": build.NOW - build.dt.timedelta(days=days), "pub": "", "summary": ""}
-        kept = build.collect([(src, [it("Lakers win fifth straight game"), it("Quarterback pays for everyone's groceries in Ohio"), it("Golfer gives back to his old school", 30)], "direct", "")])[0]
+        kept = build.collect([(src, [it("Lakers win fifth straight game"), it("Broncos to give away bobblehead to first 25,000 fans"), it("17 years later, trade is still paying off for Tigers"), it("Quarterback pays for everyone's groceries in Ohio"), it("Golfer gives back to his old school", 30)], "direct", "")])[0]
         self.assertEqual([(r["t"][:6], r["v"], r["topic"], r.get("m")) for r in kept], [("Quarte", "good", "sports", None), ("Golfer", "good", "sports", 1)])
 
 class Picks(unittest.TestCase):
