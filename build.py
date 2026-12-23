@@ -149,6 +149,16 @@ def shorten(s, most=280, gentle=False):
         text = (text + " " + p).strip()
     return text if len(text) <= most + 60 else text[:most].rsplit(" ", 1)[0].rstrip(",.;:") + "…"
 
+SHOWN = 160     # the most of a publisher's own words that the page ever shows under a headline
+def shown(src, s):
+    """One short sentence, and nothing at all from publishers whose rules say their text may not be changed."""
+    if src.get("picked") or not s:
+        return s                # hand-picked stories carry our own words
+    if src.get("headline_only"):
+        return ""
+    s = sentences(s)[0]
+    return s if len(s) <= SHOWN else s[:SHOWN - 1].rsplit(" ", 1)[0].rstrip(",.;:—–- ") + "…"
+
 def trim(summary):
     """Drop the publisher's sign-off at the end."""
     return re.sub(r"\s*(The post .* (appeared first|first appeared) on .*|Read more\.*|Continue reading.*|\[(…|\.\.\.|&#8230;)\])\s*$", "", summary)
@@ -263,6 +273,9 @@ def collect(results, people=(), scorer=None):
         (held if verdict == "bad" else kept).append(row)
     for s in status:
         s.update(counts[s["id"]])
+    # Stories are judged on all the text the feed gave. Only now is it cut down to what the page shows.
+    for row in kept + held:
+        row["s"] = shown(kind[row["src"]], row["s"])
     kept.sort(key=lambda r: r["d"], reverse=True)
     held.sort(key=lambda r: r["d"], reverse=True)
     return kept, held, status

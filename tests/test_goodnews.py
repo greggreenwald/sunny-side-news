@@ -186,4 +186,18 @@ class Gentle(unittest.TestCase):
         self.assertEqual((row["s"], row["u"]), ("Volunteers now make soap from old oil.", "https://g.example/a?id=7#top"))
         self.assertFalse([k for k in row if k.startswith("_")])
 
+class Shown(unittest.TestCase):
+    def test_never_more_than_one_short_sentence(self):
+        self.assertEqual(build.shown({}, "Dr. Lee found it. Then more happened."), "Dr. Lee found it.")
+        long = build.shown({}, "word " * 80)
+        self.assertLessEqual(len(long), build.SHOWN); self.assertTrue(long.endswith("word…"))
+        self.assertEqual(build.shown({"headline_only": True}, "Anything."), "")
+    def test_collect_applies_it_everywhere(self):
+        text = "Volunteers planted a new forest and children cheered. " * 6
+        it = lambda t, u: {"title": t, "link": u, "date": build.NOW, "pub": "", "summary": text}
+        src = {"name": "S", "group": "G", "trust": 2, "topic": "planet"}
+        k, h, _ = build.collect([({**src, "id": "a"}, [it("Volunteers save beloved forest", "https://a.example/1")], "direct", ""),
+                                 ({**src, "id": "b", "headline_only": True}, [it("Rescued otters thrive again happily", "https://b.example/1")], "direct", "")])
+        self.assertEqual({r["src"]: r["s"] for r in k + h}, {"a": "Volunteers planted a new forest and children cheered.", "b": ""})
+
 unittest.main()

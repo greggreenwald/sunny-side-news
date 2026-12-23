@@ -53,6 +53,9 @@ Resend's free plan emails 100 people a day. The counter sends about 80 confirmat
 ## Where the page lives
 Each hour the workflow sends `site/` to Cloudflare (`wrangler.jsonc`, secret `CLOUDFLARE_API_TOKEN`), which serves it to readers. GitHub Pages gets the same files as a backup. The domain's four `185.199` records and `www` are set to "Proxied" in Cloudflare; setting them to "DNS only" goes back to GitHub Pages. The counter in `votes/` sends `www` to the main address.
 
+## What is shown from each publisher
+A headline, the publisher's name, a link to their story, and at most one sentence of 160 characters (`shown` in `build.py`). Never their pictures or full text. Publishers whose rules say their text may not be changed get `"headline_only": true` in `sources.json`. To remove a publisher, delete its line there.
+
 ## Known limits
 
 - It judges headlines, not whole articles, so it makes mistakes. "Show held-back headlines" lets you check.
