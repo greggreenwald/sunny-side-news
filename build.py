@@ -167,7 +167,7 @@ def collect(results, people=(), scorer=None):
     kept, held, status, seen, rows, counts = [], [], [], [], [], {}
     # UFO outlets go first, so their own report is the one kept when others repeat it.
     order = [r[0]["id"] for r in results]
-    for src, items, how, err in sorted(results, key=lambda r: ("all", "about", "search").index(r[0]["ufo"]) if r[0].get("ufo") else 9):
+    for src, items, how, err in sorted(results, key=lambda r: ("all", "about", "title", "search").index(r[0]["ufo"]) if r[0].get("ufo") else 9):
         counts[src["id"]] = n = {"good": 0, "neutral": 0, "bad": 0}
         per = collections.Counter()
         is_ufo = src.get("ufo")
@@ -201,7 +201,7 @@ def collect(results, people=(), scorer=None):
                    "topic": "ufo" if is_ufo else topic_of(title, summary, who[0]["topic"] if who else src.get("topic")), "also": [], "_trust": src["trust"], "who": list(dict.fromkeys([p["id"] for p in people if p["rx"].search(title)] + src.get("who", [])))}
             seen.append((w, row))
             rows.append(row)
-        if src.get("ufo") in ("all", "about") and items and not any(r["src"] == src["id"] for r in rows):
+        if src.get("ufo") in ("all", "about", "title") and items and not any(r["src"] == src["id"] for r in rows):
             print(f"{src['name']}: nothing used. Newest items: " + "; ".join(f"{str(i['date'])[:10]} {i['title'][:70]} {i['link'][:40]}" for i in items[:3]))
         status.append({"id": src["id"], "name": src["name"], "group": src["group"], "how": how, "err": err})
     status.sort(key=lambda s: order.index(s["id"]))

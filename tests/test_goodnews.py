@@ -101,7 +101,7 @@ class T(unittest.TestCase):
         self.assertEqual((ok[0]["topic"], ok[0]["v"]), ("ufo", "open"))
         self.assertTrue(run("Ross Coulthart: Pentagon is playing games with disclosure", "https://www.newsnationnow.com/x"))
         self.assertTrue(run("Fighter describes ALIEN contact", "https://pod.example/x", how="about"))
-        self.assertEqual(run("Epstein's secret science network exposed", "https://pod.example/x", how="about"), [])
+        self.assertEqual(run("Epstein's secret science network exposed", "https://pod.example/x", how="title", summary="We also talk about UFOs."), [])
         self.assertTrue(run("81 new UAP files go online", "https://www.war.gov/x"))
         self.assertTrue(run("Army helicopter nearly crashed into UAP, files show", "https://thehill.com/x"))
         for title, link in [("Senators press Pentagon on missing UAP reports", "https://curiosmos.com/x"),

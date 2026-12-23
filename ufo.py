@@ -31,12 +31,12 @@ def trusted(domain):
     return any(domain == t or domain.endswith("." + t) for t in TRUSTED)
 
 def allowed(title, summary, domain, how):
-    """how: 'all' for an outlet that only covers this, 'about' for a trusted outlet that covers other things too, 'search' for a search."""
+    """how: 'all' for an outlet that only covers this, 'about' for a trusted outlet that covers other things too, 'title' for the same but ignoring its show notes, 'search' for a search."""
     if FILLER.search(title):
         return False
     if how == "all":
         return True
     on_topic = bool(ABOUT.search(title) or NAMES.search(title))
-    if how == "about":
-        return on_topic or bool(ABOUT.search(summary) or re.search(r"\baliens?\b", title, re.I))
+    if how in ("about", "title"):
+        return on_topic or bool(re.search(r"\baliens?\b", title, re.I) or (how == "about" and ABOUT.search(summary)))
     return on_topic and trusted(domain)
