@@ -73,6 +73,7 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.body a{color:var(--act);overflow-wrap:anywhere}
 .held li{margin-bottom:8px;font-size:15px}.held{padding-left:20px}
 @media(max-width:480px){.top{height:168px;background-image:linear-gradient(#0b2f4680,#0b2f4614 40%,#0b2f4600 52%),url(header-phone.jpg);background-position:0 0,66% 70%}.top .in{padding-top:16px}#topics{gap:7px 6px}#topics button,.tools button,#who button{padding-inline:11px;font-size:15px}.tools{gap:6px}}
+@media(scripting:enabled){#list>.plain{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -95,7 +96,7 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
   <form id="qf" role="search" hidden><input id="q" type="search" autocomplete="off" placeholder="Search these stories" aria-label="Search these stories"></form>
   <p id="say" role="status"></p>
   <p id="note" hidden>Newest first, from trusted outlets and named reporters only. These are not sorted into good and bad, and being here does not mean a claim is proven.</p>
-  <div id="list"></div>
+  <div id="list"><!--stories--><!--/stories--></div>
   <button id="more" hidden>Show more</button>
 </main>
 <footer class="in"><p style="margin-bottom:12px"><a href="about" style="color:var(--act);font-weight:600">Why I made this, by Greg Greenwald</a></p><p style="margin-bottom:12px"><button id="spread" style="color:var(--act);font-weight:600;padding:0">Spread the good news</button></p><p>Headlines and extracts belong to their publishers. Tap one to read the full story on their site. <span id="priv">What you save, like or mute stays on this device.</span></p></footer>

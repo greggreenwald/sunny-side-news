@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fetch every source, keep the good news, write the site's data and RSS feeds.
 Standard library only. Usage: python build.py [output folder]"""
-import collections, concurrent.futures as cf, datetime as dt, email.utils, gzip, hashlib, html, json, re, sys
+import collections, concurrent.futures as cf, datetime as dt, email.utils, gzip, hashlib, html, json, os, re, sys
 import urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -277,6 +277,12 @@ def rss(title, rows):
             f"<link>https://andnowgoodnews.com/</link><description>Only the good news</description>"
             f"<lastBuildDate>{email.utils.format_datetime(NOW)}</lastBuildDate>{body}</channel></rss>")
 
+def plain(rows):
+    """Today's stories as ordinary HTML, for search engines, AI tools and readers without scripts. The page's own script replaces it."""
+    link = lambda r: f'<a href="{html.escape(r["u"])}">{html.escape(r["t"])}</a>' if r["u"].startswith(("https://", "http://")) else html.escape(r["t"])
+    return (f'<div class="plain"><p>And Now, Good News gathers real stories from dozens of publishers every hour and shows the good ones. Today’s good news, {NOW.strftime("%B %-d, %Y")}:</p>'
+            + "".join(f'<article><h2>{link(r)}</h2>{"<p>" + html.escape(r["s"]) + "</p>" if r["s"] else ""}<p>{html.escape(r["pub"])}, <time datetime="{html.escape(r["d"])}">{r["d"][:10]}</time></p></article>' for r in rows) + "</div>")
+
 def main(out):
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     sources, people = load_sources()
@@ -311,6 +317,11 @@ def main(out):
         f"<url><loc>https://andnowgoodnews.com/</loc><lastmod>{day}</lastmod></url><url><loc>https://andnowgoodnews.com/about</loc></url></urlset>\n")
     (out / "feeds.opml").write_text('<?xml version="1.0" encoding="UTF-8"?><opml version="2.0"><head><title>My news sources</title></head><body>' + "".join(
         f'<outline type="rss" text={quoteattr(s["name"])} xmlUrl={quoteattr(s["url"])}/>' for s in sources if s.get("url")) + "".join(f'<outline type="rss" text={quoteattr(n)} xmlUrl={quoteattr(u)}/>' for s in sources for n, u in s.get("feeds", {}).items()) + "</body></opml>")
+    if os.environ.get("CI"):      # only when publishing, so a run at home does not change the file kept in the project
+        index = out / "index.html"
+        a, b = "<!--stories-->", "<!--/stories-->"
+        before, rest = index.read_text().split(a, 1)
+        index.write_text(before + a + plain(top[:40]) + b + rest.split(b, 1)[1])
     seen_topics, digest = collections.Counter(), []
     for r in top:
         seen_topics[r["topic"]] += 1
