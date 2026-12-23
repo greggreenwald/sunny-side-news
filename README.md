@@ -41,6 +41,10 @@ The "Most liked" button needs a shared count of everyone's thumbs up. `votes/` h
 
 Then put the address it gives you into `LIKES` near the top of the script in `site/index.html`. Until then the button stays hidden and likes stay on the device. The counter stores the story, a random id made on the reader's device, and a scrambled form of their network address that limits repeat likes. It stores no names.
 
+### Hourly updates
+
+GitHub's own timer can skip runs. The counter can start the update each hour instead. On GitHub, make a fine-grained personal access token limited to this repository, with only the Actions permission set to "Read and write". In Cloudflare, open the counter's settings and add it as a secret named `GITHUB_TOKEN`. Never put the token in a file here.
+
 ## Known limits
 
 - It judges headlines, not whole articles, so it makes mistakes. "Show held-back headlines" lets you check.

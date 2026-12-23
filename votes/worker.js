@@ -1,4 +1,4 @@
-// Counts thumbs up for Sunny Side News. It keeps no names or addresses.
+// Counts thumbs up for Sunny Side News, and starts its hourly update. It keeps no names or addresses.
 //   POST /like  {"id": story, "on": true or false, "me": random id made on the device}
 //   GET  /top?days=7   the most liked stories published in the last 1, 3, 7 or 30 days
 const DAYS = [1, 3, 7, 30], SAME_NETWORK = 20;   // most likes one network can give one story
@@ -62,7 +62,21 @@ async function top(url, env) {
   tops.set(days, { at: Date.now(), data });
   return [200, data];
 }
+// Every hour, ask GitHub to gather the news, unless it already did so by itself in the last 50 minutes.
+async function gather(env) {
+  if (!env.GITHUB_TOKEN) return console.log("No GITHUB_TOKEN yet, so the hourly update is off.");
+  const r = await fetch(new URL("news.json?" + Date.now(), env.SITE)).catch(() => null);
+  const built = r?.ok ? Date.parse((await r.json()).built) : 0;
+  if (Date.now() - built < 50 * 60e3) return console.log("The news is fresh.");
+  const go = await fetch(`${env.GITHUB_API || "https://api.github.com"}/repos/${env.REPO}/actions/workflows/update.yml/dispatches`, {
+    method: "POST", body: JSON.stringify({ ref: "main" }),
+    headers: { authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: "application/vnd.github+json", "user-agent": "sunny-side-likes" },
+  });
+  if (!go.ok) throw new Error(`GitHub answered ${go.status}`);
+  console.log("Asked GitHub to gather the news.");
+}
 export default {
+  scheduled: (event, env) => gather(env),
   async fetch(req, env) {
     const url = new URL(req.url), site = new URL(env.SITE).origin, from = req.headers.get("origin");
     const head = { "access-control-allow-origin": site, "vary": "origin", "cache-control": "no-store" };
