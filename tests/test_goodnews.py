@@ -137,8 +137,38 @@ class Tidy(unittest.TestCase):
             self.assertTrue(build.mild(t, "", "ai"), t)
         for t in ["How Gemini 4 is helping scientists accelerate their research", "OpenAI launches free tool to help teachers plan lessons", "GPT-Ada helps physicists make progress on decades-old problems"]:
             self.assertFalse(build.mild(t, "", "ai"), t)
-        self.assertTrue(build.mild("Bracketology: Houston, Arizona have the Big 12 thriving", "", "culture"))
+        self.assertTrue(build.mild("Bracketology: Houston, Arizona have the Big 12 thriving", "", "sports"))
         self.assertFalse(build.mild("School launches farm program for 75 girls", "", "people"))
+
+class Sections(unittest.TestCase):
+    def test_sports_and_music_are_apart(self):
+        t = build.topic_of
+        self.assertEqual(t("Bengals lineman rents out theaters so families can see a free NFL Christmas movie", "", "people"), "sports")
+        self.assertEqual(t("Learning a musical instrument in your 70s could help protect memory", "", "science"), "culture")
+        self.assertEqual(t("Surreal paintings of overlapping faces", "", "culture"), "culture")
+        self.assertEqual(t("AI could spot early signs of Alzheimer's", "", "health"), "ai")
+        self.assertEqual(t("Whales sing new songs", "", "planet"), "planet")
+
+    def test_giving_back_beats_scores(self):
+        self.assertFalse(build.mild("Quarterback pays for everyone's groceries", "", "sports"))
+        self.assertTrue(build.mild("Lakers win fifth straight", "", "sports"))
+        src = {"id": "s", "name": "S", "group": "Sports", "trust": 0, "topic": "sports", "only": "giving", "days": 45}
+        def it(t, days=1):
+            return {"title": t, "link": "https://s.example/" + t[:9].replace(" ", ""), "date": build.NOW - build.dt.timedelta(days=days), "pub": "", "summary": ""}
+        kept = build.collect([(src, [it("Lakers win fifth straight game"), it("Quarterback pays for everyone's groceries in Ohio"), it("Golfer gives back to his old school", 30)], "direct", "")])[0]
+        self.assertEqual([(r["t"][:6], r["v"], r["topic"], r.get("m")) for r in kept], [("Quarte", "good", "sports", None), ("Golfer", "good", "sports", 1)])
+
+class Picks(unittest.TestCase):
+    def test_every_pick_is_complete(self):
+        for p in build.json.loads((build.ROOT / "picks.json").read_text())["picks"]:
+            self.assertTrue(build.when(p["date"]) and p["link"].startswith("https://") and p["topic"] in build.TOPIC_NAMES and p["title"] and p["pub"], p)
+
+    def test_sports_words_are_not_gloomy(self):
+        self.assertFalse(build.grim("Offensive tackle Orlando Brown rents a theater to bond with his teammates."))
+
+    def test_a_pick_is_always_shown(self):
+        row = build.collect([({"id": "picked-sports", "name": "P", "group": "G", "trust": 2, "topic": "sports", "picked": True}, [{"title": "Tackle rents a theater for his team", "link": "https://e.example/1", "summary": "", "pub": "E", "home": "", "date": build.NOW}], "direct", "")])[0][0]
+        self.assertEqual((row["v"], row["topic"], row.get("m")), ("good", "sports", None))
 
 class Gentle(unittest.TestCase):
     def test_grim_opening_is_not_shown(self):

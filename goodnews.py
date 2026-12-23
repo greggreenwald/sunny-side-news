@@ -16,7 +16,7 @@ no longer (endangered|extinct)
 
 # Phrases where a grim word means nothing grim. Removed without adding a point.
 NEUTRAL_PHRASES = r"""
-hits? (milestone|record)s?|cold war|star wars|dying wish|weight[- ]loss( drugs?)?|losing weight|low[- ]risk|exploding stars?|supernova\w*|black holes?|secret weapon|launch vehicles?|pull requests?|(space|titan|lunar|mars) probes?
+offensive (tackle|line|line(man|men)|guard|coordinator|player|rookie|captain)|shoot(s|ing)? (guard|percentage)|sudden death|hits? (milestone|record)s?|cold war|star wars|dying wish|weight[- ]loss( drugs?)?|losing weight|low[- ]risk|exploding stars?|supernova\w*|black holes?|secret weapon|launch vehicles?|pull requests?|(space|titan|lunar|mars) probes?
 (health|mental health|public health|healthcare)
 """.strip().splitlines()
 
@@ -62,16 +62,24 @@ TOPICS = [
     ("health", r"cancer|vaccin|patient|hospital|therap|medical|medicine|\bFDA\b|disease|doctor|surgery|surgeon|health|alzheimer|diabetes|\bdrug\b|treatment"),
     ("planet", r"climate|solar|renewable|wildlife|forest|ocean|species|endangered|conservation|whale|\bdogs?\b|\bcats?\b|puppy|animal|\bbirds?\b|coral|wind power|clean energy|recycl|\bzoo\b|turtle|elephant|\bbees?\b|river|nature"),
     ("science", r"scientist|researcher|physic|chemis|fossil|archaeolog|quantum|laborator|universit|dinosaur|ancient|genetic|\bDNA\b"),
-    ("culture", r"\bfilm\b|movie|music|album|concert|museum|\bart\b|artist|\bbook\b|football|basketball|baseball|soccer|olympic|\bNFL\b|\bNBA\b|champion|athlete|marathon"),
+    ("culture", r"\bfilm\b|movie|music|album|concert|museum|\bart\b|artist|\bbook\b"),
     ("people", r"neighbou?r|volunteer|kindness|teacher|student|family|community|strangers?|firefighter|veteran|grandm|grandf|donat|charity|\bkids?\b|children"),
 ]
 TOPICS = [(k, re.compile(p, re.I if k != "ai" else 0)) for k, p in TOPICS]
+
+SPORT = re.compile(r"football|basketball|baseball|softball|soccer|hockey|\bgolf|tennis|olympi|\b(W?NBA|NFL|MLB|NHL|MLS|NCAA|WNBA|NASCAR)\b|quarterback|lineman|linebacker|touchdown|home run|\bathletes?\b|marathon|swimmer|gymnast|wrestler|\bUFC\b|super bowl|world cup|\bvarsity\b|\bskateboard|\bsurfer|rugby|cricket(er| team)", re.I)
+MUSIC = re.compile(r"\bmusic(al|ians?)?\b|\bsongs?\b|\bsing(s|ing|ers?)\b|\bpian(o|ist)s?\b|\bchoirs?\b|orchestra|symphon|violin|\bguitar|\bmelod|\bcello|\blullab|\bconcerts?\b|\bcomposers?\b", re.I)
+# Athletes and teams doing something for other people.
+GIVING = re.compile(r"donat|charit|foundation\b|\bg(ives?|ave|iving) (back|away|\$)|volunteer|\btoys?\b|surpris\w+ (\w+[ -]){0,4}(kids?|child|famil|fans?|students?|teachers?|veterans?|mom|dad)|rent(s|ed|ing)? (out|\w+ (theaters?|movie|screens))|holiday stockings|movie night|\bpa(ys|id|ying) (for|off)|\b(buys|bought|treats|treated|gifts|gifted|hosts|hosted|feeds)\b.*\b(for|kids|children|famil\w+|students|veterans|neighbou?rs|seniors|hospital|meals?|community)\b|free (tickets|movies?|meals|shoes|cleats|camps?|groceries)|children.s hospital|scholarship|fundrais|rais(es|ed|ing) (more than |over |nearly |almost )?[$£€]|kindness|man of the year|community (day|event|work|hero|award)|in the community|holiday meals|thanksgiving meals|shop with|special olympics|helps?\b.*\b(kids|children|famil|communit|homeless|veterans)|wish come true|make-a-wish", re.I)
+ONLY = {"giving": GIVING, "music": MUSIC, "musk": re.compile(r"neuralink|spacex|starship|starlink", re.I)}
 
 # Pleasant, but nothing got better for anyone: product launches, previews, guides. These stay out of "All good news".
 MILD = re.compile(r"bracketology|power rankings|mock draft|\bpreview\b|\bpredictions?\b|\bpicks\b|top contenders|on this day|stargazing|night sky|visible planets|\bAPOD\b|year in review|gift (guide|ideas)|things to (do|watch)|podcast transcript|what we['’]re reading|\bwill love\b|\bgadget|tiny house|camper\b|host gifts?|gifts to (bring|give|buy)|learn to draw|secret tricks|simple things|\btrend\b|insurance subsid|surviving (holiday|the holidays)|travel guide|good news in history", re.I)
 PRODUCT = re.compile(r"\b(introduc\w+|releas\w+|launch\w*|unveil\w*|announc\w+|debut\w*|open[- ]sourc\w+|now available|smarter|faster|fewer steps|gets?|advantage|agents?|agentic|tokens?|customers?|enterprise|frontier|models?)\b|\bGPT\b|^how [A-Z]\w+ (\w+ )?(is|uses|turns|built|builds)", re.I)
 PEOPLE_GAIN = re.compile(r"scien\w+|physic\w+|research (find|show)\w*|patients?|doctors?|hospitals?|disease|cancer|health|medic\w+|teachers?|students?|schools?|children|kids|blind|deaf|disab\w+|farmers?|wildlife|species|climate|families|communit\w+|volunteers?|rescu\w+|free for|accessib\w+|nonprofit\w*", re.I)
 def mild(title, summary="", topic=""):
+    if topic == "sports" and not GIVING.search(title + " " + summary):
+        return True             # scores and signings: under Sports only
     return bool(MILD.search(title) or topic == "ai" and PRODUCT.search(title) and not PEOPLE_GAIN.search(title))
 
 def topic_of(title, summary="", default=None):
@@ -79,6 +87,10 @@ def topic_of(title, summary="", default=None):
         return "ai"
     if default == "ai":
         return "space" if TOPICS[1][1].search(title) else "ai"
+    if SPORT.search(title) and default not in ("space", "planet"):
+        return "sports"
+    if MUSIC.search(title) and default in ("people", "culture", "science", "health"):
+        return "culture"
     if default and default != "people":
         return default
     for text in (title, summary):
