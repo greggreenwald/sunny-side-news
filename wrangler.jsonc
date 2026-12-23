@@ -4,6 +4,7 @@
   "name": "good-news-page",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./site" },
+  "routes": [{ "pattern": "andnowgoodnews.com", "custom_domain": true }],
   "workers_dev": true,
   "preview_urls": false
 }

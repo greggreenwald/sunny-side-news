@@ -51,15 +51,14 @@ jobs:
             .cache/scores.json
             .cache/last.json
           key: scores-${{ github.run_id }}-${{ github.run_attempt }}
-      # The copy on Cloudflare. It waits for a repository secret named CLOUDFLARE_API_TOKEN.
+      # The page readers see. It needs a repository secret named CLOUDFLARE_API_TOKEN.
       - name: Send the page to Cloudflare
-        continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           WRANGLER_SEND_METRICS: "false"
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "No Cloudflare key yet, so this step is skipped."; exit 0; fi
-          npx --yes wrangler@4.177.0 deploy
+          npx --yes wrangler@4.177.0 deploy || { sleep 30; npx --yes wrangler@4.177.0 deploy; }
+      # GitHub Pages keeps a copy as a backup.
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
@@ -72,6 +71,7 @@ jobs:
       - if: steps.deploy.outcome == 'failure'
         id: again
         uses: actions/deploy-pages@v4
+        continue-on-error: true
       # GitHub switches off schedules after 60 days without a commit, so make one a month.
       - name: Monthly heartbeat
         run: |
