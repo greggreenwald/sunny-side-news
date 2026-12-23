@@ -12,8 +12,8 @@ import ufo
 ROOT = Path(__file__).parent
 LAST = ROOT / ".cache" / "last.json"
 MAX_AGE_DAYS, UFO_AGE_DAYS, PER_SOURCE = 10, 21, 30
-TOPIC_NAMES = {"ai": "AI", "science": "Science", "space": "Space", "health": "Health",
-               "planet": "Nature", "people": "People", "culture": "Arts and sport", "ufo": "UFOs and phenomena", "other": "Everything else"}
+TOPIC_NAMES = {"ai": "AI", "science": "Science", "ufo": "UFOs and paranormal", "space": "Space", "health": "Health",
+               "planet": "Nature", "people": "People", "culture": "Arts and sport", "other": "Everything else"}
 NOW = dt.datetime.now(dt.timezone.utc)
 
 def get(url):

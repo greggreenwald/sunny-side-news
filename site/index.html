@@ -28,12 +28,13 @@ header{background:var(--sky);color:var(--skyink)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .top{filter:brightness(.82)}}
 h1{font-size:clamp(36px,9vw,52px)}
 header p{margin:8px 0 0;font-weight:600}
-nav{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}
+nav{background:var(--bg);border-bottom:1px solid var(--line)}
 .row{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+#topics{flex-wrap:wrap;overflow:visible}
 .row button,.chip{flex:none;background:var(--field);font-weight:600}
 [aria-pressed=true]{background:var(--ink)!important;color:var(--bg)}
 .who{padding-top:16px}.who h3{font-size:19px}.who .row{padding-bottom:4px}
-.tools{display:flex;overflow-x:auto;scrollbar-width:none;gap:8px;align-items:center;padding-block:14px 4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:14px 4px}
 .tools button{flex:none;border:1.5px solid var(--line);font-weight:600}
 #qf{margin:10px 0 0}#q{border-radius:22px;padding:0 16px}
 #say:empty{display:none}#say{color:var(--dim);margin:10px 0 0;font-size:15px}
@@ -63,6 +64,7 @@ form{display:flex;gap:8px;margin-block:8px}form input{flex:1;height:44px;border:
 form button{background:var(--ink);color:var(--bg);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.body a{color:var(--act);overflow-wrap:anywhere}
 .held li{margin-bottom:8px;font-size:15px}.held{padding-left:20px}
+@media(max-width:480px){.top{height:168px;background-position:0 0,66% 70%}.top .in{padding-top:16px}#topics{gap:7px 6px}#topics button,.tools button{padding-inline:11px;font-size:15px}.tools{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
