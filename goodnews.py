@@ -67,6 +67,13 @@ TOPICS = [
 ]
 TOPICS = [(k, re.compile(p, re.I if k != "ai" else 0)) for k, p in TOPICS]
 
+# Pleasant, but nothing got better for anyone: product launches, previews, guides. These stay out of "All good news".
+MILD = re.compile(r"bracketology|power rankings|mock draft|\bpreview\b|\bpredictions?\b|\bpicks\b|top contenders|on this day|stargazing|night sky|visible planets|\bAPOD\b|year in review|gift (guide|ideas)|things to (do|watch)", re.I)
+PRODUCT = re.compile(r"\b(introduc\w+|releas\w+|launch\w*|unveil\w*|announc\w+|debut\w*|open[- ]sourc\w+|now available|smarter|faster|fewer steps|gets?|advantage|agents?|agentic|tokens?|customers?|enterprise|frontier|models?)\b|\bGPT\b|^how [A-Z]\w+ (\w+ )?(is|uses|turns|built|builds)", re.I)
+PEOPLE_GAIN = re.compile(r"scien\w+|physic\w+|research (find|show)\w*|patients?|doctors?|hospitals?|disease|cancer|health|medic\w+|teachers?|students?|schools?|children|kids|blind|deaf|disab\w+|farmers?|wildlife|species|climate|families|communit\w+|volunteers?|rescu\w+|free for|accessib\w+|nonprofit\w*", re.I)
+def mild(title, summary="", topic=""):
+    return bool(MILD.search(title) or topic == "ai" and PRODUCT.search(title) and not PEOPLE_GAIN.search(title))
+
 def topic_of(title, summary="", default=None):
     if TOPICS[0][1].search(title):
         return "ai"
