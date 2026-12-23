@@ -71,7 +71,7 @@ form{display:flex;gap:8px;margin-block:8px}form input{flex:1;height:44px;border:
 form button{background:var(--ink);color:var(--bg);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.body a{color:var(--act);overflow-wrap:anywhere}
 .held li{margin-bottom:8px;font-size:15px}.held{padding-left:20px}
-@media(max-width:480px){.top{height:168px;background-position:0 0,66% 70%}.top .in{padding-top:16px}#topics{gap:7px 6px}#topics button,.tools button,#who button{padding-inline:11px;font-size:15px}.tools{gap:6px}}
+@media(max-width:480px){.top{height:168px;background-image:linear-gradient(#0b2f4680,#0b2f4614 40%,#0b2f4600 52%),url(header-phone.jpg);background-position:0 0,66% 70%}.top .in{padding-top:16px}#topics{gap:7px 6px}#topics button,.tools button,#who button{padding-inline:11px;font-size:15px}.tools{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -214,10 +214,10 @@ const letterBox=(()=>{
   const inp=el('input',{type:'email',id:'mail',required:true,autocomplete:'email',maxLength:254}), go=el('button',{textContent:'Sign me up'}), msg=el('p',{className:'fine',textContent:'Free, no ads. Stop any time with one tap.'}), f=el('form',{},el('label',{htmlFor:'mail',textContent:'Your email address'}),inp,go), box=el('div',{className:'a2h letter'},el('h3',{textContent:'Five good things, every Sunday'}),el('p',{textContent:'Our five favorite stories of the week, in your inbox on Sunday morning.'}),f,msg);
   msg.setAttribute('role','status');
   f.onsubmit=async e=>{e.preventDefault();go.disabled=true;msg.textContent='One moment…';
-    let s=0;try{s=(await fetch(LIKES+'/join',{method:'POST',body:JSON.stringify({email:inp.value})})).status}catch{}
+    let s=0,j={};try{const r=await fetch(LIKES+'/join',{method:'POST',body:JSON.stringify({email:inp.value})});s=r.status;j=await r.json()}catch{}
     go.disabled=false;
-    if(s===200){f.remove();msg.textContent='Almost done. Check your email and tap the button in it. It can land in spam or junk.';P.joined=1;keep()}
-    else msg.textContent=s===400?'That address does not look right. Please check it.':s===429?'Too many sign-ups right now. Please try again tomorrow.':'That did not work. Please try again in a minute.'};
+    if(s===200){f.remove();msg.textContent=j.later?'You’re in line! So many people are signing up that your email may take a day or so. When it comes, tap the button in it. It can land in spam or junk.':'Almost done. Check your email and tap the button in it. It can land in spam or junk.';P.joined=1;keep()}
+    else msg.textContent=s===400?'That address does not look right. Please check it.':s===429?'Too many sign-ups from this network today. Please try again tomorrow, or switch off Wi-Fi and try now.':'That did not work. Please try again in a minute.'};
   return box})();
 // One clean joke a day, the same for everyone, partway down the main page.
 let jokes=null, more=0;

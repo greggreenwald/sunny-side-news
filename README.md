@@ -47,6 +47,9 @@ Then put the address it gives you into `LIKES` near the top of the script in `si
 
 GitHub's own timer can skip runs. The counter can start the update each hour instead. On GitHub, make a fine-grained personal access token limited to this repository, with only the Actions permission set to "Read and write". In Cloudflare, open the counter's settings and add it as a secret named `GITHUB_TOKEN`. Never put the token in a file here.
 
+## Busy days
+Resend's free plan emails 100 people a day. The counter sends about 80 confirmations, keeps the rest in line, sends them as room opens, and emails the owner once. Moving Resend's transactional plan to Pro clears the line by itself. The Sunday issue needs a paid marketing plan past 1,000 readers. Cloudflare's free plan allows the counter 100,000 requests a day, and GitHub Pages has a soft limit of 100 GB a month.
+
 ## Known limits
 
 - It judges headlines, not whole articles, so it makes mistakes. "Show held-back headlines" lets you check.
