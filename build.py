@@ -253,7 +253,8 @@ def main(out):
     if not kept:
         sys.exit("No stories at all: keeping the last published version.")
     dump = lambda name, x: (out / name).write_text(json.dumps(x, ensure_ascii=False, separators=(",", ":")))
-    dump("news.json", {"built": NOW.strftime("%Y-%m-%dT%H:%M:%SZ"), "topics": TOPIC_NAMES, "sources": [s for s in status if s["group"] != "Newsmakers"],
+    page = hashlib.sha1(b"".join((ROOT / "site" / f).read_bytes() for f in ("index.html", "learn.js"))).hexdigest()[:10]
+    dump("news.json", {"page": page, "built": NOW.strftime("%Y-%m-%dT%H:%M:%SZ"), "topics": TOPIC_NAMES, "sources": [s for s in status if s["group"] != "Newsmakers"],
                        "people": [{k: p[k] for k in ("id", "name", "topic")} for p in people],
                        "held": len(held), "ai": ai, "items": kept})
     dump("held.json", held)

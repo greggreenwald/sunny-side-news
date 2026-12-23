@@ -168,7 +168,7 @@ function draw(){
   $('savedBtn').setAttribute('aria-pressed',savedView);
   $('savedBtn').textContent=P.saved.length?`Saved (${P.saved.length})`:'Saved';
   $('lede').textContent=`Updated ${ago(D.built)}`;
-  $('list').replaceChildren(...(L.length?L.slice(0,n).map(card):[el('p',{className:'none',textContent:q?'No stories match that search.':savedView?'Nothing saved yet. Tap Save under a story to keep it here.':P.who?'No clearly good news about them this week. Choose “Good and neutral” under Filters to see more.':'No stories match. Turn on more topics or sources, or choose “Good and neutral” under Filters.'})]));
+  $('list').replaceChildren(...(L.length?L.slice(0,n).map(card):[el('p',{className:'none',textContent:q?'No stories match that search.':savedView?'Nothing saved yet. Tap Save under a story to keep it here.':P.who&&P.topic==='ufo'?'No headline from the last three weeks names them.':P.who?'No clearly good news about them this week. Choose “Good and neutral” under Filters to see more.':'No stories match. Turn on more topics or sources, or choose “Good and neutral” under Filters.'})]));
   $('more').hidden=L.length<=n;
 }
 function card(i){
@@ -221,11 +221,19 @@ $('wf').onsubmit=e=>{e.preventDefault();const w=$('ww').value.toLowerCase().repl
 $('copy').onclick=async()=>{const L=(P.sort==='best'&&!savedView&&!ufo()?best(shown()):shown()).slice(0,15);try{await navigator.clipboard.writeText((ufo()?'UFO news, ':'Good news, ')+new Date().toLocaleDateString(undefined,{dateStyle:'long'})+'\n\n'+L.map(i=>`${i.t} (${i.pub})\n${i.u}`).join('\n\n'));$('say').textContent=`Copied ${L.length} stories. Paste them into an email, text or note.`}catch{$('say').textContent='This browser blocked copying.'}};
 $('heldBtn').onclick=async()=>{try{const h=await(await fetch('held.json')).json();$('held').replaceChildren(...h.slice(0,150).map(i=>el('li',{},el('a',{href:safe(i.u),target:'_blank',rel:'noopener noreferrer',textContent:i.t}),` (held for: ${i.why})`)))}catch{$('held').replaceChildren(el('li',{textContent:'Could not load the list.'}))}};
 
+// When the page itself has changed since this device last saw it, load the new version, once.
+async function renew(d){
+  let old;try{old=localStorage.getItem('sunny-page');localStorage.setItem('sunny-page',d.page||'');if(localStorage.getItem('sunny-page')!==(d.page||''))return false}catch{return false}
+  if(!d.page||!old||old===d.page)return false;
+  try{await Promise.all(['./','learn.js'].map(u=>fetch(u,{cache:'reload'})))}catch{return false}
+  location.reload();return true;
+}
+
 // Left open on a phone, the page fetches the latest stories when you come back to it.
 let got=Date.now();
 document.addEventListener('visibilitychange',async()=>{
   if(document.hidden||!D)return;
-  if(Date.now()-got>12e5)try{const r=await fetch('news.json',{cache:'no-cache'});if(r.ok){D=await r.json();got=Date.now()}}catch{}
+  if(Date.now()-got>12e5)try{const r=await fetch('news.json',{cache:'no-cache'});if(r.ok){const d=await r.json();got=Date.now();if(await renew(d))return;D=d}}catch{}
   if(asking===null)draw();
 });
 
@@ -249,7 +257,8 @@ async function claudeSetup(){
     b.disabled=false;
   };
 }
-fetch('news.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+fetch('news.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(async d=>{
+  if(await renew(d))return;
   D=d;draw();
   const live=location.protocol==='https:'&&location.hostname.endsWith('github.io');
   $('feeds').replaceChildren(...(live?['Paste an address into your RSS reader. ',...['feed.xml','feed-ai.xml','feed-ufo.xml'].flatMap((f,i)=>[['Everything: ','AI only: ','UFOs only: '][i],el('a',{href:f,textContent:new URL(f,location.href).href}),el('br')]),'Plain-text digest: ',el('a',{href:'digest.txt',textContent:'digest.txt'}),el('br'),'All sources, unfiltered, to import into a reader: ',el('a',{href:'feeds.opml',textContent:'feeds.opml'})]:['Copy digest puts today’s stories on your clipboard. Filtered RSS feeds for your reader switch on when this page runs on GitHub.']));
