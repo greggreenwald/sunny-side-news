@@ -4,7 +4,7 @@
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
   // The page whose stories can be liked. Change this if the page moves.
-  "vars": { "SITE": "https://andnowgoodnews.com/", "REPO": "greggreenwald/sunny-side-news", "HERE": "https://sunny-side-likes.rapid-glitter-07f1.workers.dev" },
+  "vars": { "SITE": "https://andnowgoodnews.com/", "REPO": "greggreenwald/sunny-side-news", "HERE": "https://go.andnowgoodnews.com" },
   // Hourly update. It needs a secret named GITHUB_TOKEN: see the README.
   // The Sunday newsletter needs three more secrets, RESEND_KEY, ADDRESS and OWNER: see letter.js.
   "triggers": { "crons": ["11 * * * *"] },
