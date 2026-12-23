@@ -34,6 +34,7 @@ header p{margin:8px 0 0;font-weight:600}
 nav{background:var(--bg);border-bottom:1px solid var(--line)}
 .row{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
 #again{color:#fff;background:#0b2f4699;border:1px solid #ffffff80;font-weight:600;padding:0 14px;height:44px;position:absolute;bottom:12px;right:max(18px,calc(50% - 359px))}
+#why{color:inherit;margin-left:12px;text-underline-offset:3px}@media(max-width:370px){#why{display:none}}
 #topics{flex-wrap:wrap;overflow:visible}
 .row button,.chip{flex:none;background:var(--field);font-weight:600}
 [aria-pressed=true]{background:var(--ink)!important;color:var(--bg)}
@@ -76,7 +77,7 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
 </head>
 <body>
 <header class="top">
-  <div class="in"><h1>And Now, <span style="white-space:nowrap">Good News</span></h1><p><span id="lede">Gathering today’s good news…</span> <button id="again" hidden>Refresh</button></p></div>
+  <div class="in"><h1>And Now, <span style="white-space:nowrap">Good News</span></h1><p><span id="lede">Gathering today’s good news…</span><a id="why" href="about.html">Why I made this</a> <button id="again" hidden>Refresh</button></p></div>
 </header>
 <nav aria-label="Topics"><div class="in row" id="topics"></div></nav>
 <div class="in who"><h3>Newsmakers</h3><div class="row" id="who"></div></div>
@@ -96,7 +97,7 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
   <div id="list"></div>
   <button id="more" hidden>Show more</button>
 </main>
-<footer class="in"><p>Headlines and extracts belong to their publishers. Tap one to read the full story on their site. <span id="priv">What you save, like or mute stays on this device.</span></p></footer>
+<footer class="in"><p style="margin-bottom:12px"><a href="about.html" style="color:var(--act);font-weight:600">Why I made this, by Greg Greenwald</a></p><p>Headlines and extracts belong to their publishers. Tap one to read the full story on their site. <span id="priv">What you save, like or mute stays on this device.</span></p></footer>
 <dialog id="set" aria-labelledby="setT">
   <header><h2 id="setT">Filters</h2><button id="close" class="chip">Done</button></header>
   <div class="body">

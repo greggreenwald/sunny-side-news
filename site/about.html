@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Why I made And Now, Good News</title>
+<meta name="description" content="Greg Greenwald on the piece of paper that started a good-news page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2b6480">
+<meta property="og:type" content="article"><meta property="og:title" content="Why I made And Now, Good News"><meta property="og:description" content="Greg Greenwald on the piece of paper that started a good-news page.">
+<meta property="og:url" content="https://andnowgoodnews.com/about.html"><meta property="og:image" content="https://andnowgoodnews.com/greg-1.jpg">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17202b);--ink:light-dark(#1b1a17,#f4efe2);--dim:light-dark(#5d5a52,#b3b6b8);--line:light-dark(#e4e0d5,#33404e);--act:light-dark(#0b5fb0,#8cc4ff)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 Figtree,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:14px max(18px,4vw) 48px}
+a{color:var(--act)}nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+h1{font:400 clamp(34px,8.5vw,46px)/1.1 "Young Serif",Georgia,serif;margin:10px 0 22px}
+figure{margin:0}figcaption{color:var(--dim);font-size:15px;margin-top:8px}figcaption:empty{display:none}
+img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:18px;background:var(--line)}
+p{margin:20px 0}.big{font:400 25px/1.35 "Young Serif",Georgia,serif}
+.sign{border-top:1px solid var(--line);padding-top:20px;margin-top:30px}.sign b{display:block;font:400 23px/1.3 "Young Serif",Georgia,serif}.sign span{color:var(--dim)}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="./">Back to the good news</a></nav>
+  <h1>Why I made this</h1>
+  <figure><img id="me" src="greg-1.jpg" width="900" height="900" alt="Greg Greenwald at home with Teddy, an orange and white cat"><figcaption id="cap">With Teddy, about 15 years old in 2026.</figcaption></figure>
+  <p>When I was a teenager, I noticed that most of the news I read and watched was about bad things. So I took out a piece of paper, and for every article and every TV story, I jotted down one of three things: good, bad, or somewhere in the middle.</p>
+  <p class="big">By far, most of it was bad.</p>
+  <p>I’ve always wanted to bring some good into the world, and that piece of paper stayed with me. Now the technology has caught up, and I thought: why not do this?</p>
+  <p>There’s so much good in the world that most people never hear about, because we’re handed the negative all day long. I believe that affects us. If all you take in is negativity, that’s what you’re going to get back.</p>
+  <p>So this page does what I did with that piece of paper. It sorts the news, and it shows you the good.</p>
+  <p>It’s free, with no ads and nothing to sign up for. I hope you leave feeling a little better than when you came.</p>
+  <p class="sign"><b>Greg Greenwald</b><span>Troy, Ohio</span></p>
+  <nav><a href="./">See today’s good news</a></nav>
+</main>
+<script>
+// A different photo every three days.
+{const P=[['greg-1.jpg','Greg Greenwald at home with Teddy, an orange and white cat','With Teddy, about 15 years old in 2026.'],['greg-2.jpg','Greg Greenwald by calm water in evening light'],['greg-3.jpg','Greg Greenwald on a sunny beach']],[s,a,c='']=P[Math.floor(Date.now()/2592e5)%P.length],m=document.getElementById('me');m.src=s;m.alt=a;document.getElementById('cap').textContent=c}
+</script>
+</body>
+</html>
