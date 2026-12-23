@@ -1,0 +1,93 @@
+import sys, unittest, datetime as dt
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from goodnews import judge, topic_of
+import build
+
+GOOD = """New drug kills cancer cells while sparing healthy tissue
+Child poverty falls to lowest level in 50 years
+Sea turtles saved from extinction by volunteers
+OpenAI launches free tool to help teachers plan lessons
+Scientists discover new species of frog in Ecuador
+Stranger donates kidney to teacher he never met
+AI system improves early detection of breast cancer
+Homicides drop sharply in major US cities
+Hugging Face releases open-source robotics model
+Lost dog reunited with family after three years, volunteers help
+Vaccine cuts malaria deaths by half in trial
+Eating walnuts can lower cholesterol, Alzheimer’s risk, heart stress
+Scientists discover a way to reverse the most common form of heart failure
+CRISPR therapy cuts sickle cell crises by 93% and helps patients thrive
+Scientists discover compound that may reverse age-related bone loss""".splitlines()
+BAD = """Three dead after shooting at mall
+Tech giant announces layoffs of 5,000 workers
+AI chatbot linked to teen's suicide, lawsuit says
+Experts warn AI could destroy humanity
+Earthquake devastates coastal town
+Hackers steal millions in ransomware attack
+Man arrested in stabbing
+Missiles hit capital as war enters third year
+OpenAI sued by authors over training data
+Critics slam new AI model after failures
+Hero firefighter dies saving family
+Beloved actor dies at 84 after inspiring career
+Health officials report 74 new measles cases in Pennsylvania
+Don’t let the next scientific breakthrough die because it is too early
+WHO director warns huge Ebola outbreak won’t stop until a targeted vaccine is available
+Scientists discover protein switch that helps mesothelioma cancer grow""".splitlines()
+
+class T(unittest.TestCase):
+    def test_good(self):
+        for h in GOOD:
+            with self.subTest(h): self.assertEqual(judge(h)[0], "good", judge(h))
+    def test_bad(self):
+        for h in BAD:
+            with self.subTest(h): self.assertEqual(judge(h)[0], "bad", judge(h))
+    def test_good_publisher_cannot_override_hard_word(self):
+        self.assertEqual(judge("Officer killed in crash", trust=2)[0], "bad")
+    def test_topics(self):
+        self.assertEqual(topic_of("OpenAI helps doctors"), "ai")
+        self.assertEqual(topic_of("He said it would aid the town", "", "people"), "people")
+        self.assertEqual(topic_of("NASA telescope spots galaxy"), "space")
+    def test_feed_to_output(self):
+        now = build.email.utils.format_datetime(build.NOW)
+        raw = f"""<rss><channel>
+        <item><title>Volunteers save whales &amp; celebrate - The Paper</title><link>https://news.google.com/a</link><pubDate>{now}</pubDate><source>The Paper</source><description>&lt;a&gt;x</description></item>
+        <item><title>Volunteers save whales and celebrate</title><link>https://b.example/1</link><pubDate>{now}</pubDate></item>
+        <item><title>Two killed in crash</title><link>https://b.example/2</link><pubDate>{now}</pubDate></item>
+        <item><title>An old joyful story</title><link>https://b.example/3</link><pubDate>Mon, 01 Jan 2024 00:00:00 GMT</pubDate></item>
+        <item><title>Bad link joy</title><link>javascript:alert(1)</link></item></channel></rss>""".encode()
+        src = {"id": "x", "name": "X", "group": "G", "trust": 0}
+        kept, held, status = build.collect([(src, build.parse(raw), "direct", "")])
+        self.assertEqual([k["t"] for k in kept], ["Volunteers save whales & celebrate"])
+        self.assertEqual(kept[0]["pub"], "The Paper")
+        self.assertEqual(len(held), 1)
+        self.assertEqual(kept[0]["also"], ["X"])
+        build.ET.fromstring(build.rss("T & t", kept))
+    def test_newsmakers(self):
+        _, people = build.load_sources()
+        src = {"id": "x", "name": "X", "group": "G", "trust": 0}
+        it = {"title": "Anthropic and OpenAI launch free school tools", "link": "https://a.example/", "date": build.NOW, "pub": "", "summary": ""}
+        self.assertEqual(build.collect([(src, [it], "direct", "")], people)[0][0]["who"], ["amodei", "altman"])
+        self.assertEqual(len({p["id"] for p in people}), len(people))
+    def test_reader_blend(self):
+        from reader import combine
+        sunny, grim = [.98, .02, .95, .02, .02, .9, .9], [.02, .97, .02, .9, .9, .02, .02]
+        self.assertEqual(combine(judge("Three dead after shooting"), sunny)[0], "bad")
+        self.assertEqual(combine(judge("Village gets its first library"), sunny)[0], "good")
+        self.assertEqual(combine(judge("Rare bone condition baffles town"), grim)[0], "bad")
+    def test_failed_source_keeps_its_last_stories(self):
+        import tempfile
+        old, build.LAST = build.LAST, Path(tempfile.mkdtemp()) / "last.json"
+        try:
+            src = {"id": "x"}
+            item = {"title": "Good day", "link": "https://a.example/", "date": build.NOW, "pub": "", "summary": ""}
+            build.remember([(src, [item], "direct", "")])
+            again = build.remember([(src, [], "failed", "429")])[0]
+            self.assertEqual((again[1][0]["title"], again[1][0]["date"], again[2]), ("Good day", build.NOW, "remembered"))
+        finally:
+            build.LAST = old
+    def test_atom(self):
+        raw = b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Hi</title><link rel="alternate" href="https://a.example/"/><updated>2026-12-01T00:00:00Z</updated></entry></feed>'
+        self.assertEqual(build.parse(raw)[0]["link"], "https://a.example/")
+unittest.main()

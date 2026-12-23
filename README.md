@@ -1,0 +1,42 @@
+# Sunny Side News
+
+A phone page that gathers headlines from many sources, holds back the gloomy ones, and shows what is left by topic, newsmaker and source. It needs no paid service, key or hosting.
+
+Each headline is judged twice: by word rules, and by a small open AI model that runs on GitHub's machine. In a check on 130 hand-labelled headlines kept out of its tuning, 24 of the 28 it showed were good news, 4 were neutral, and none were gloomy. It also passed over almost half of the good ones, mostly mild ones, so it is choosy. That is a small test, so expect the odd miss.
+
+## What it needs to run by itself
+
+1. Put this folder in a **public** GitHub repository, on the `main` branch.
+2. In the repository, open Settings, then Pages, and set Source to **GitHub Actions**.
+3. Open Actions, choose "Update the news", and press Run workflow once.
+
+It then refreshes every hour. The page address appears on the finished run. On a phone, open it and use "Add to Home Screen".
+
+## What it produces
+
+| File | Use |
+|---|---|
+| `index.html` | The page |
+| `feed.xml`, `feed-ai.xml`, `feed-science.xml` and one per topic | Filtered feeds for any RSS reader |
+| `feeds.opml` | The unfiltered source list, to import into an RSS reader |
+| `digest.txt` | The top 15 stories as plain text |
+| `news.json`, `held.json` | What was kept, and what was held back and why |
+
+## What you can change
+
+- `sources.json`: the news sources. If one breaks, the page fetches that site through Google News instead.
+- `people.json`: the newsmakers.
+- `goodnews.py`: the word lists.
+- `weights.json`: raise `cut` for fewer, sunnier stories; lower it for more.
+
+If the AI model cannot load, the page still updates using the word rules alone.
+
+Topics, sources, muted words, follows and saved stories are changed on the page and stay on that phone.
+
+## Known limits
+
+- It judges headlines, not whole articles, so it makes mistakes. "Show held-back headlines" lets you check.
+- Apple News has no feed to read from. The publishers it carries can be added as sources.
+- The Google News feeds are described as being for personal, non-commercial use. A paid product would need licensed or publisher-approved feeds.
+
+Test with `python3 tests/test_goodnews.py`; build with `python3 build.py site`.

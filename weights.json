@@ -1,0 +1,41 @@
+{
+ "version": "1",
+ "_help": "Learned from 260 hand-labelled headlines (Dec 2026). cut: raise (max 1) for fewer, sunnier stories. gloom_cut: lower to hold more back.",
+ "cut": 0.6,
+ "statements": [
+  "This is good news.",
+  "This is bad news.",
+  "This story is uplifting or inspiring.",
+  "This story is about death, crime, war, illness or disaster.",
+  "This story is about conflict, criticism or something going wrong.",
+  "This story is about a discovery, a breakthrough or an improvement.",
+  "This story is about people being helped."
+ ],
+ "weights": [
+  0.513,
+  -0.204,
+  0.663,
+  -0.08,
+  -0.434,
+  0.464,
+  0.395,
+  0.557,
+  0.755,
+  0.057,
+  0.366
+ ],
+ "gloom": [
+  -0.113,
+  0.648,
+  -0.797,
+  0.156,
+  0.73,
+  -0.329,
+  -0.207,
+  -1.135,
+  -0.199,
+  0.548,
+  -1.669
+ ],
+ "gloom_cut": 0.2
+}

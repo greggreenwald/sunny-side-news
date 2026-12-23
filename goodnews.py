@@ -1,0 +1,105 @@
+"""Decides whether a headline is good news. Plain word rules, no AI, so every
+decision can be explained and changed by editing the lists below."""
+import re
+
+# Phrases where a grim word is actually good news. Checked first, then removed
+# from the text so the grim word inside them is not counted against the story.
+GOOD_PHRASES = r"""
+(kill|destroy|attack|fight|shrink|eliminat|target)\w* (\w+ ){0,3}(cancer|tumou?rs?|bacteria|virus\w*|superbugs?|malaria|parasites?|cells)
+(cancer|disease|death|deaths|mortality|poverty|crime|murder|homicide|homicides|violence|overdose|overdoses|suicide|unemployment|inflation|emissions|pollution|hunger|deforestation|extinction|infection|infections|malaria|hiv|smoking|shootings) (\w+ ){0,3}(fall|falls|fell|falling|drop|drops|dropped|decline|declines|declined|declining|plunge|plunges|plummet|plummets|plummeted|halved|eliminated|eradicated|down|lowest|cured?|treatment|vaccine|survivors?|breakthrough|free)
+(fall|drop|decline|reduction|reduc\w+|cut\w*|lower\w*|prevent\w*|slash\w*|halv\w+|end\w*|fewer|less|beat\w*|cur\w+|treat\w*|surviv\w+|revers\w+|eradicat\w+|eliminat\w+|detect\w*|against|slow\w*|stop\w*) (\w+ ){0,3}(cancer|disease|deaths?|mortality|poverty|crime|homicides?|violence|overdoses?|suicides?|emissions|pollution|hunger|deforestation|extinction|infections?|malaria|hiv|alzheimer\w*|parkinson\w*|dementia|diabetes|seizures|pain|stroke|depression)
+(back|return\w*|sav\w+|rescu\w+|recover\w*|pulled) (\w+ ){0,3}(from )?(\w+ ){0,2}(extinction|brink|death|fire|flood\w*|drowning)
+no longer (endangered|extinct)
+(lower|reduc|cut|revers|prevent|slow|treat|slash)\w* ([\w’',-]+ ){0,6}(risk|loss|failure|stress|decline|addiction|injur\w+)
+(ceasefire|peace deal|peace agreement)
+""".strip().splitlines()
+
+# Phrases where a grim word means nothing grim. Removed without adding a point.
+NEUTRAL_PHRASES = r"""
+hits? (milestone|record)s?|cold war|star wars|dying wish|weight[- ]loss( drugs?)?|losing weight|low[- ]risk|exploding stars?|supernova\w*|black holes?|secret weapon|launch vehicles?|pull requests?|(space|titan|lunar|mars) probes?
+(health|mental health|public health|healthcare)
+""".strip().splitlines()
+
+# Not really news.
+JUNK = re.compile(r"horoscope|\bannual report\b|memo series|^release: |^a quote from |\bepisode \d+|more headlines$|\((nasdaq|nyse)?:? ?[A-Z]{3,5}\)|nasdaq:|nyse:|market cap\b.*[:/]|undervalued|opens in new tab|^clarification|volunteers? (are )?(sought|needed|wanted)|\b(seek|seeks|seeking|needs?)\b.*volunteers|^the latest news$|better buy|stocks? to buy|\bstock(s)?\b.*\bbuy\b", re.I)
+
+# Any one of these in a headline holds the story back.
+HARD = r"""
+dead|die|dies|died|deceased|dying|deaths?|deadly|killed|killing|kills|killer|fatal\w*|murder\w*|homicide\w*|manslaughter|slain|corpse|obituary|mourn\w*|grief|posthumous\w*|remembering|in memoriam|legacy of|the late|late (singer|actor|actress|star|musician|founder|president|father|mother)|griev\w+|passed away|funeral
+wars?|warfare|airstrikes?|air strikes?|missiles?|bomb\w*|troops|invasion|invade\w*|hostages?|militants?|terror\w*|genocide|drone strikes?|casualt\w+|nuclear weapons?|military strikes?
+shooting|shootings|gunman|gunmen|shot (at|by|in|during)|stabb\w+|assault\w*|rape\w*|raping|abus\w+|kidnap\w*|abduct\w*|traffick\w+|molest\w*|robber\w*|arrest\w*|convicted|sentenced|prison|jailed|indict\w*|felony|manhunt|suspects?|police say|violen\w+|torture\w*
+suicid\w*|self-harm|overdos\w+
+earthquake|tsunami|hurricane|tornado\w*|wildfires?|floods|flooding|landslide|derail\w*|plane crash|crash(es|ed)?|explosion|explod\w+|collaps\w+|evacuat\w+|famine|disaster\w*|catastroph\w+
+layoffs?|laid off|lays off|laying off|job cuts|cuts? \S+ jobs|slash\w* jobs|bankrupt\w*|recession|foreclos\w+|shutdown|shuts down|shutting down
+lawsuit\w*|sues|sued|suing|fraud\w*|scam\w*|scandal\w*|corrupt\w*|bribe\w*|impeach\w*|deport\w*|racis\w+|extort\w*|ransomware|data breach\w*|hacked|hackers|cyberattack\w*|deepfake\w*|blackmail\w*
+(cancer|tumou?r)s?( to)? (growth|grow|grows|spread|spreads)|outbreaks?|ebola|measles|mpox|bird flu|\d+ (new |more |confirmed )*(\w+ )?cases|pandemic|epidemic|contaminat\w+|recalls?|toxic
+doom\w*|apocalyp\w+|horrif\w+|horror|tragic\w*|tragedy|devastat\w+|heartbreak\w*|nightmare
+""".strip().splitlines()
+
+# Softer signs. Each takes a point off.
+SOFT = r"""
+warn\w*|threat\w*|fears?|afraid|worr\w+|concern\w*|anxi\w+|alarm\w*|danger\w*|risks?|risky|crisis|crises|panic|scar(y|es|ed)|unsafe|harm\w*|hurt|hurts|hurting|injur\w+|suffer\w*|victims?|chaos|turmoil|dire
+fail\w*|loss|losses|lose|loses|losing|lost|worst|worse\w*|bad|terrible|awful|struggl\w+|declin\w+|plung\w+|plummet\w*|slump\w*|tumbl\w+|sinks?|crackdown|bubble|backlash|outrage\w*|anger\w*|angry|furious|slam\w*|blast(s|ed)?|condemn\w*|critici\w+|critics|accus\w+|alleg\w+|den(y|ies|ied)|blam\w+|feud|clash\w*|protest\w*|dispute\w*|controvers\w+|sanctions?|tariffs?|ban|bans|banned|probes? into|probed|investigated|investigation into|under investigation|fined|penalt\w+|violat\w+|mislead\w*|misinformation|hallucinat\w*|cheat\w*|steal\w*|stole\w*|theft|jobless|replac(e|es|ing) (workers|jobs|humans)|slop|ruin\w*|destroy\w*|kill|poison\w*|addicted|addictive|hacking|offensive|malware|curbs|ultimatum|escalat\w+|nuclear forces|strikes? (on|in|by)|on strike|hospitali[sz]ed|clusters?|infections|virus(es)?|surges?|severe|storms?|roadblock|uneasy|slides?|slid|falls?|fell|unemployed|defeat\w*|topple\w*|hits?|overturn\w*|illegal\w*|suspend\w*|secret meetings?|dysfunction|sociopath\w*|regime|annexed|occupied|disorder|problems?|cancell?ed|will not take place|deficit|debt|outage\w*|vulnerab\w+|exploit\w*|attack\w*|weapons?|military|disturbing|grim|bleak|gloom\w*|sad|cruel\w*|hate|toll|meltdown|shortage\w*|delay\w*|reject\w*|quit|quits|resign\w*|fired|ousted
+""".strip().splitlines()
+
+# Signs of good news. Each adds a point.
+GOOD = r"""
+breakthrough\w*|cure[sd]?|heals?|healed|healing|recover(s|ed|y|ing)|surviv(es|ed|or|ors)|saves?|saved|saving|rescu\w+|reunit\w+|protect\w*|restor\w+|reviv\w+|thriv\w+|flourish\w*|rebound\w*|comeback
+kind|kindness|generous\w*|generosity|donat\w+|volunteer\w*|charit\w+|helps?|helped|helping|heartwarming|uplifting|inspir\w+|hero|heroes|heroic|grateful|gratitude|joy\w*|happy|happier|happiness|delight\w*|smil\w+|love[sd]?|celebrat\w+|surpris(es|ed) \w+ with|friend\w*|hope|hopeful|optimis\w+|good samaritan
+wins?|winner\w*|won|award\w*|prize|milestone|record-breaking|first-ever|first ever|for the first time|success\w*|achiev\w+|triumph\w*|graduat\w+|champion\w*|medal
+discover\w*|unlock\w*|solv(e|es|ed|ing)|improv\w+|boost\w*|better|best|faster|easier|smarter|cheaper|affordable|free (tool|tools|access|course|courses|meals?|rides?|tuition|school|clinic|books?|for)|safer|cleaner|healthier|promising|advanc(e|es|ed|ement|ements|ing)|innovat\w+|efficient|efficiency|progress|approv(es|ed|al)|effective|accura(te|cy)|accelerat\w+|early detection|transform\w*|empower\w*|expand\w*|partner\w*|collaborat\w+|open[- ]source\w*|opens
+launch\w*|introduc\w+|unveil\w*|releas(es|ed|ing)|debuts?|announc(es|ed|ing)|new (tool|model|feature|way|treatment|drug|therapy|species|study|school|park)\w*|now available|beautiful|stunning|amazing|remarkable|incredible|spectacular|renewable|solar|clean energy|conservation|endangered species|rewild\w*
+""".strip().splitlines()
+
+def _rx(lines):
+    return re.compile(r"\b(?:" + "|".join(lines) + r")\b", re.I)
+
+RX_PHRASE, RX_PLAIN, RX_HARD, RX_SOFT, RX_GOOD = map(_rx, (GOOD_PHRASES, NEUTRAL_PHRASES, HARD, SOFT, GOOD))
+
+TOPICS = [
+    ("ai", r"\bA\.?I\.?\b|artificial intelligence|machine learning|\bLLMs?\b|chatbot|ChatGPT|OpenAI|Anthropic|\bClaude\b|Gemini|DeepMind|neural network|generative|\bGPT\b|\bGPT-\w+|Copilot|Hugging Face|Nvidia"),
+    ("space", r"\bNASA\b|astronaut|telescope|galax|\bMars\b|\bmoon\b|lunar|asteroid|spacecraft|SpaceX|orbit|cosmic|\bWebb\b|Hubble|Artemis"),
+    ("health", r"cancer|vaccin|patient|hospital|therap|medical|medicine|\bFDA\b|disease|doctor|surgery|surgeon|health|alzheimer|diabetes|\bdrug\b|treatment"),
+    ("planet", r"climate|solar|renewable|wildlife|forest|ocean|species|endangered|conservation|whale|\bdogs?\b|\bcats?\b|puppy|animal|\bbirds?\b|coral|wind power|clean energy|recycl|\bzoo\b|turtle|elephant|\bbees?\b|river|nature"),
+    ("science", r"scientist|researcher|physic|chemis|fossil|archaeolog|quantum|laborator|universit|dinosaur|ancient|genetic|\bDNA\b"),
+    ("culture", r"\bfilm\b|movie|music|album|concert|museum|\bart\b|artist|\bbook\b|football|basketball|baseball|soccer|olympic|\bNFL\b|\bNBA\b|champion|athlete|marathon"),
+    ("people", r"neighbou?r|volunteer|kindness|teacher|student|family|community|strangers?|firefighter|veteran|grandm|grandf|donat|charity|\bkids?\b|children"),
+]
+TOPICS = [(k, re.compile(p, re.I if k != "ai" else 0)) for k, p in TOPICS]
+
+def topic_of(title, summary="", default=None):
+    if TOPICS[0][1].search(title):
+        return "ai"
+    if default == "ai":
+        return "space" if TOPICS[1][1].search(title) else "ai"
+    if default and default != "people":
+        return default
+    for text in (title, summary):
+        for key, rx in TOPICS:
+            if rx.search(text):
+                return key
+    return default or "other"
+
+def judge(title, summary="", trust=0):
+    """Return (verdict, score, why). verdict: good, neutral or bad."""
+    phrases = [m.group(0) for m in RX_PHRASE.finditer(title)]
+    t = RX_PLAIN.sub(" ", RX_PHRASE.sub(" ", title))
+    s = RX_PLAIN.sub(" ", RX_PHRASE.sub(" ", summary[:300]))
+    hard = RX_HARD.search(t)
+    if hard:
+        return "bad", -5, hard.group(0).lower()
+    # Good-news publishers use words like "risk" and "loss" kindly, so only hard words count there.
+    soft = set() if trust == 2 else {m.group(0).lower() for m in RX_SOFT.finditer(t)}
+    good = {m.group(0).lower() for m in RX_GOOD.finditer(t)} | {p.lower() for p in phrases}
+    score = trust + 2 * len(good) - 2 * len(soft)
+    # The summary counts for less, but a grim one still sinks an ordinary story.
+    sum_bad = {m.group(0).lower() for m in RX_HARD.finditer(s)}
+    sum_soft = {m.group(0).lower() for m in RX_SOFT.finditer(s)}
+    sum_good = {m.group(0).lower() for m in RX_GOOD.finditer(s)}
+    if trust < 2:
+        score += min(2, len(sum_good)) - 2 * len(sum_bad) - min(2, len(sum_soft))
+    if score >= 2:
+        return "good", score, ", ".join(sorted(good)[:3]) or ("from a good-news publisher" if trust == 2 else "good signs in the summary")
+    if score >= 0 and not soft:
+        return "neutral", score, "nothing upsetting, nothing clearly good"
+    return "bad", score, ", ".join(sorted(soft | sum_bad | sum_soft)[:3])

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sunny Side News</title>
+<meta name="claude:search" content="A phone-friendly good news reader. It gathers headlines from many news sources, holds back the grim ones, and lets you switch topics and sources on and off, mute words, save stories and copy a digest. Sunrise-yellow header with a drawn sun over hills and a plain list of stories. Also known as a positive news app, news aggregator or RSS reader.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffc928">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sunny Side">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="alternate" type="application/rss+xml" title="Sunny Side" href="feed.xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17202b);--ink:light-dark(#1b1a17,#f4efe2);--dim:light-dark(#5d5a52,#b3b6b8);--line:light-dark(#e4e0d5,#33404e);--sky:light-dark(#ffc928,#24405f);--skyink:light-dark(#1b1a17,#fff3cf);--sun:light-dark(#ff7a2f,#ffc928);--h1:light-dark(#2f9e6b,#1d6b4c);--h2:light-dark(#1f7a52,#14513a);--act:light-dark(#0b5fb0,#8cc4ff);--field:light-dark(#f6f3ea,#202c39)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;background:none;padding:0 14px;border-radius:22px}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.in{max-width:820px;margin:auto;padding-inline:max(18px,4vw)}
+header{background:var(--sky);color:var(--skyink);position:relative;overflow:hidden;padding-bottom:84px}
+header .in{position:relative;z-index:1;padding-top:20px}
+h1{font-size:clamp(36px,9vw,52px)}
+header p{margin:8px 0 0;font-weight:600}
+.hill{position:absolute;inset:auto 0 0;width:100%;height:96px;display:block}
+nav{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.row button,.chip{flex:none;background:var(--field);font-weight:600}
+[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)}
+.who{padding-top:16px}.who h3{font-size:19px}.who .row{padding-bottom:4px}
+.tools{display:flex;overflow-x:auto;scrollbar-width:none;gap:8px;align-items:center;padding-block:14px 4px}
+.tools button{flex:none;border:1.5px solid var(--line);font-weight:600}
+#qf{margin:10px 0 0}#q{border-radius:22px;padding:0 16px}
+#say:empty{display:none}#say{color:var(--dim);margin:10px 0 0;font-size:15px}
+article{padding:20px 0;border-bottom:1px solid var(--line)}
+article h2{font-size:21px;line-height:1.25}article:first-child h2{font-size:clamp(27px,6.4vw,36px);line-height:1.12}
+article a{color:inherit;text-decoration:none}article a:hover{text-decoration:underline}
+article p{margin:8px 0 0;color:var(--dim)}
+.by{display:flex;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:14px;color:var(--dim)}
+.by span{flex:1 1 180px}.by button{color:var(--act);font-weight:600;padding:0 10px}
+.mute{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px;background:var(--field);border-radius:14px;margin-top:8px}
+.mute button{background:var(--bg)}
+.none{padding:40px 0;text-align:center;color:var(--dim)}
+#more{display:block;margin:22px auto;border:1.5px solid var(--line);font-weight:600}
+dialog{border:0;padding:0;width:min(620px,100%);max-width:100%;max-height:92%;margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+@media(min-width:700px){dialog{margin:auto;border-radius:22px}}
+dialog header{padding:18px 18px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2}
+dialog h2{font-size:25px}dialog h3{font-size:19px;margin:24px 0 6px}
+.body{padding:0 18px 30px}.body p{margin:4px 0 8px;color:var(--dim);font-size:15px}
+label.sw{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--line)}
+label.sw span{flex:1}label.sw small{display:block;color:var(--dim);font-size:13px}
+input[type=checkbox]{appearance:none;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;margin:0;flex:none;cursor:pointer}
+input[type=checkbox]::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}
+input[type=checkbox]:checked{background:var(--h2)}input[type=checkbox]:checked::after{left:23px}
+.seg{display:flex;background:var(--field);border-radius:22px}.seg button{flex:1;font-weight:600;padding:0 8px}
+form{display:flex;gap:8px;margin-block:8px}form input{flex:1;height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px}
+form button{background:var(--ink);color:var(--bg);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.body a{color:var(--act);overflow-wrap:anywhere}
+.held li{margin-bottom:8px;font-size:15px}.held{padding-left:20px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="in"><h1>Sunny Side News</h1><p id="lede">Gathering today’s good news…</p></div>
+  <svg class="hill" viewBox="0 0 800 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="560" cy="104" r="62" style="fill:var(--sun)"/>
+    <path d="M0 128C130 70 270 82 400 118S660 150 800 88V170H0Z" style="fill:var(--h1)"/>
+    <path d="M0 158C180 118 330 140 480 150S700 140 800 126V170H0Z" style="fill:var(--h2)"/>
+  </svg>
+</header>
+<nav aria-label="Topics"><div class="in row" id="topics"></div></nav>
+<div class="in who"><h3>Newsmakers</h3><div class="row" id="who"></div></div>
+<main class="in">
+  <div class="tools">
+    <button id="open">Filters</button>
+    <button id="sort">Best first</button>
+    <button id="savedBtn" aria-pressed="false">Saved</button>
+    <button id="fresh" hidden>Find fresh stories</button>
+    <button id="copy">Copy digest</button>
+  </div>
+  <form id="qf" role="search"><input id="q" type="search" autocomplete="off" placeholder="Search these stories" aria-label="Search these stories"></form>
+  <p id="say" role="status"></p>
+  <div id="list"></div>
+  <button id="more" hidden>Show more</button>
+</main>
+<dialog id="set" aria-labelledby="setT">
+  <header><h2 id="setT">Filters</h2><button id="close" class="chip">Done</button></header>
+  <div class="body">
+    <h3>How sunny?</h3>
+    <div class="seg" id="strict"><button data-v="good">Only clearly good</button><button data-v="neutral">Good and neutral</button></div>
+    <p>“Only clearly good” is the safest. Neutral adds everyday updates, and some gloomy politics or business can slip in.</p>
+    <h3>Words to mute</h3>
+    <form id="mf"><input id="mw" autocomplete="off" placeholder="election" aria-label="Word to mute"><button>Mute</button></form>
+    <div class="chips" id="muted"></div>
+    <h3>Follow someone else</h3>
+    <form id="wf"><input id="ww" autocomplete="off" placeholder="Jane Smith" aria-label="Person or company to follow"><button>Follow</button></form>
+    <p>Adds a button that finds their name in the stories already gathered.</p>
+    <div class="chips" id="mine"></div>
+    <h3>Topics in your feed</h3>
+    <div id="tops"></div>
+    <div id="srcs"></div>
+    <h3>Read it elsewhere</h3>
+    <p id="feeds"></p>
+    <h3>Check the filter</h3>
+    <p>See the headlines that were held back, in case one was good. You only see them if you ask.</p>
+    <button id="heldBtn" class="chip">Show held-back headlines</button>
+    <ul class="held" id="held"></ul>
+  </div>
+</dialog>
+<script>
+{
+const $=i=>document.getElementById(i), KEY='sunny-side-v1';
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const safe=u=>/^https?:\/\//.test(u)?u:'#';
+let q='';
+let P={sort:'best',offT:[],offS:[],mute:[],hide:[],saved:[],extra:[],level:'good',topic:'',who:'',follow:[]}, D=null, n=25, savedView=false, asking=null;
+try{P={...P,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const keep=()=>{P.hide=P.hide.slice(-500);try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}};
+const flip=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
+const ago=d=>{const m=(Date.now()-new Date(d))/6e4;return m<60?Math.max(1,Math.round(m))+' min ago':m<1440?Math.round(m/60)+' hr ago':Math.round(m/1440)+(m<2160?' day ago':' days ago')};
+const hasWord=(i,w)=>(' '+(i.t+' '+i.s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ')+' ').includes(' '+w+' ');
+const hit=i=>q.split(' ').every(w=>(i.t+' '+i.s+' '+i.pub).toLowerCase().includes(w));
+const all=()=>[...P.extra,...D.items].sort((a,b)=>b.d<a.d?-1:1);
+// Best first: strength of the good news, fading with age, with topics and publishers mixed so nothing crowds the top.
+function best(L){
+  const pool=L.map(i=>({i,w:(i.r??1.6)-(Date.now()-new Date(i.d))/864e5*.28})).sort((a,b)=>b.w-a.w), out=[], T=[], S=[];
+  while(pool.length&&out.length<120){
+    let k=0,top=-1e9;
+    pool.slice(0,60).forEach((x,j)=>{const v=x.w-.5*T.slice(-3).filter(t=>t===x.i.topic).length-.45*S.slice(-8).filter(s=>s===x.i.pub).length;if(v>top){top=v;k=j}});
+    const[x]=pool.splice(k,1);out.push(x.i);T.push(x.i.topic);S.push(x.i.pub);
+  }
+  return out.concat(pool.map(x=>x.i));
+}
+const isWho=(i,w)=>w.startsWith('m:')?hasWord(i,w.slice(2)):(i.who||[]).includes(w);
+const shown=()=>savedView?P.saved:all().filter(i=>(!q||hit(i))&&(P.level==='neutral'||i.v==='good')&&(P.who?isWho(i,P.who):P.topic?i.topic===P.topic:!P.offT.includes(i.topic))&&!P.offS.includes(i.src)&&!P.hide.includes(i.id)&&!P.mute.some(w=>hasWord(i,w)));
+const topics=()=>Object.keys(D.topics).filter(t=>all().some(i=>i.topic===t));
+const pick=(label,on,go)=>{const b=el('button',{textContent:label,onclick(){savedView=false;n=25;go();draw()}});b.setAttribute('aria-pressed',on);return b};
+
+function draw(){
+  keep();
+  let L=shown();if(P.sort==='best'&&!savedView)L=best(L);
+  $('sort').textContent=P.sort==='best'?'Best first':'Newest first';
+  if(P.topic&&!topics().includes(P.topic))P.topic='';
+  $('topics').replaceChildren(pick('All good news',!P.topic&&!P.who&&!savedView,()=>{P.topic=P.who=''}),...topics().map(t=>pick(D.topics[t],P.topic===t&&!P.who&&!savedView,()=>{P.topic=t;P.who=''})));
+  const W=[...P.follow.map(w=>({id:'m:'+w,name:w})),...(D.people||[]).filter(p=>!P.topic||p.topic===P.topic||p.id===P.who).map(p=>({...p,c:D.items.filter(i=>i.v==='good'&&i.who.includes(p.id)).length})).sort((a,b)=>b.c-a.c).map(p=>({...p,name:p.c?`${p.name} (${p.c})`:p.name}))];
+  $('who').parentNode.hidden=!W.length;
+  $('who').replaceChildren(...W.map(w=>pick(w.name,P.who===w.id&&!savedView,()=>{P.who=P.who===w.id?'':w.id})));
+  $('savedBtn').setAttribute('aria-pressed',savedView);
+  $('savedBtn').textContent=P.saved.length?`Saved (${P.saved.length})`:'Saved';
+  $('lede').textContent=`Updated ${ago(D.built)}. ${D.held} gloomy stories held.`;
+  $('list').replaceChildren(...(L.length?L.slice(0,n).map(card):[el('p',{className:'none',textContent:q?'No stories match that search.':savedView?'Nothing saved yet. Tap Save under a story to keep it here.':P.who?'No clearly good news about them this week. Choose “Good and neutral” under Filters to see more.':'No stories match. Turn on more topics or sources, or choose “Good and neutral” under Filters.'})]));
+  $('more').hidden=L.length<=n;
+}
+function card(i){
+  const a=el('article'), isS=P.saved.some(s=>s.id===i.id);
+  a.append(el('h2',{},el('a',{href:safe(i.u),target:'_blank',rel:'noopener noreferrer',textContent:i.t})));
+  if(i.s)a.append(el('p',{textContent:i.s}));
+  const by=el('div',{className:'by'},el('span',{textContent:`${i.pub}${i.also?.length?` and ${i.also.length} more`:''}, ${ago(i.d)}`,title:(i.also||[]).join(', ')}));
+  by.append(el('button',{textContent:isS?'Saved':'Save',onclick(){P.saved=isS?P.saved.filter(s=>s.id!==i.id):[i,...P.saved];draw()}}));
+  if(!savedView)by.append(el('button',{textContent:'Not good news',onclick(){asking=asking===i.id?null:i.id;draw()}}));
+  a.append(by);
+  if(asking===i.id){
+    const ws=[...new Set(i.t.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu)||[])].filter(w=>!/^(that|this|with|from|have|will|your|they|their|what|when|into|more|than|after|about|could|says)$/.test(w)).slice(0,8);
+    a.append(el('div',{className:'mute'},el('button',{textContent:'Hide this story',onclick(){P.hide.push(i.id);asking=null;draw()}}),'or mute every story with:',...ws.map(w=>el('button',{textContent:w,onclick(){P.hide.push(i.id);P.mute=[...new Set([...P.mute,w])];asking=null;panel();draw()}}))));
+  }
+  return a;
+}
+function panel(){
+  for(const b of $('strict').children)b.setAttribute('aria-pressed',b.dataset.v===P.level);
+  $('muted').replaceChildren(...P.mute.map(w=>{const b=el('button',{className:'chip',textContent:w+' ×',onclick(){P.mute=P.mute.filter(x=>x!==w);panel();draw()}});b.setAttribute('aria-label','Stop muting '+w);return b}));
+  $('mine').replaceChildren(...P.follow.map(w=>{const b=el('button',{className:'chip',textContent:w+' ×',onclick(){P.follow=P.follow.filter(x=>x!==w);if(P.who==='m:'+w)P.who='';panel();draw()}});b.setAttribute('aria-label','Stop following '+w);return b}));
+  $('tops').replaceChildren(...Object.entries(D.topics).map(([t,name])=>el('label',{className:'sw'},el('span',{textContent:name}),el('input',{type:'checkbox',id:'t-'+t,checked:!P.offT.includes(t),onchange(){P.offT=flip(P.offT,t);draw()}}))));
+  const g={};D.sources.forEach(s=>(g[s.group]??=[]).push(s));
+  $('srcs').replaceChildren(...Object.entries(g).flatMap(([k,v])=>[el('h3',{textContent:k}),...v.map(s=>{
+    const c=el('input',{type:'checkbox',id:'s-'+s.id,checked:!P.offS.includes(s.id),onchange(){P.offS=flip(P.offS,s.id);draw()}});
+    return el('label',{className:'sw'},el('span',{},s.name,el('small',{textContent:s.how==='failed'?'Not reachable at the last update':s.how==='remembered'?'Not reachable just now, showing its earlier stories':`${s.good} good, ${s.neutral} neutral, ${s.bad} held back`})),c)})]));
+}
+$('savedBtn').onclick=()=>{savedView=!savedView;draw()};
+$('sort').onclick=()=>{P.sort=P.sort==='best'?'new':'best';n=25;draw()};
+$('q').oninput=()=>{q=$('q').value.toLowerCase().trim();n=25;draw()};
+$('qf').onsubmit=e=>{e.preventDefault();$('q').blur()};
+$('more').onclick=()=>{n+=25;draw()};
+$('open').onclick=()=>{panel();$('set').showModal()};
+$('close').onclick=()=>$('set').close();
+$('set').onclick=e=>{if(e.target===$('set'))$('set').close()};
+$('strict').onclick=e=>{const v=e.target.dataset.v;if(v){P.level=v;panel();draw()}};
+$('mf').onsubmit=e=>{e.preventDefault();const w=$('mw').value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();if(w){P.mute=[...new Set([...P.mute,w])];$('mw').value='';panel();draw()}};
+$('wf').onsubmit=e=>{e.preventDefault();const w=$('ww').value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();if(w){P.follow=[...new Set([w,...P.follow])];P.who='m:'+w;$('ww').value='';panel();draw()}};
+$('copy').onclick=async()=>{const L=(P.sort==='best'&&!savedView?best(shown()):shown()).slice(0,15);try{await navigator.clipboard.writeText('Good news, '+new Date().toLocaleDateString(undefined,{dateStyle:'long'})+'\n\n'+L.map(i=>`${i.t} (${i.pub})\n${i.u}`).join('\n\n'));$('say').textContent=`Copied ${L.length} stories. Paste them into an email, text or note.`}catch{$('say').textContent='This browser blocked copying.'}};
+$('heldBtn').onclick=async()=>{try{const h=await(await fetch('held.json')).json();$('held').replaceChildren(...h.slice(0,150).map(i=>el('li',{},el('a',{href:safe(i.u),target:'_blank',rel:'noopener noreferrer',textContent:i.t}),` (held for: ${i.why})`)))}catch{$('held').replaceChildren(el('li',{textContent:'Could not load the list.'}))}};
+
+// Inside Claude the page cannot reach news sites itself, so this button asks Claude to search instead.
+async function claudeSetup(){
+  const s=await window.claude?.use?.('sample');if(!s)return;
+  if(!(await s.limits()).webSearch)return;
+  $('fresh').hidden=false;
+  $('fresh').onclick=async()=>{
+    const b=$('fresh');b.disabled=true;$('say').textContent='Searching the web for good news. This can take a minute.';
+    const on=P.topic?[P.topic]:Object.keys(D.topics).filter(t=>!P.offT.includes(t)&&t!=='other'), who=P.who.startsWith('m:')?P.who.slice(2):(D.people||[]).find(p=>p.id===P.who)?.name;
+    try{
+      const r=await s(`Today is ${new Date().toDateString()}. Search the web for genuinely good news published in the last ${who?'7':'3'} days ${who?`about ${who}, `:''}on these topics: ${on.map(t=>D.topics[t]).join(', ')||'any'}. Leave out anything about death, crime, war, disaster, layoffs, lawsuits, scandal or fear. Reply with only a JSON array of up to 12 objects: {"t": headline, "s": one plain sentence, "u": exact URL of the article you found, "pub": publisher, "topic": one of ${JSON.stringify(on)}}.`,{webSearch:true,cache:false});
+      const norm=u=>u.replace(/[?#].*$/,'').replace(/\/$/,''), real=new Set((r.sources||[]).map(x=>norm(x.url)));
+      const got=JSON.parse(r.text.slice(r.text.indexOf('['),r.text.lastIndexOf(']')+1)).filter(x=>x.t&&x.u&&real.has(norm(x.u)));
+      const now=new Date().toISOString(), have=new Set(all().map(i=>i.u));
+      const add=got.filter(x=>!have.has(x.u)).map(x=>({id:'c'+norm(x.u),t:String(x.t),s:String(x.s||''),u:x.u,d:now,src:'claude',pub:String(x.pub||'Web')+', found by Claude',topic:D.topics[x.topic]?x.topic:'other',v:'good',why:'',who:P.who&&!P.who.startsWith('m:')?[P.who]:[]}));
+      P.extra=[...add,...P.extra].slice(0,60);n=25;draw();
+      $('say').textContent=add.length?`Added ${add.length} fresh stories at the top.`:'Nothing new found this time.';
+    }catch(e){$('say').textContent=e?.code==='rate_limited'?'Claude is busy or your limit is reached. Try later.':'The search did not work this time. Try again later.'}
+    b.disabled=false;
+  };
+}
+fetch('news.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+  D=d;draw();
+  const live=location.protocol==='https:'&&location.hostname.endsWith('github.io');
+  $('feeds').replaceChildren(...(live?['Paste an address into your RSS reader. ',...['feed.xml','feed-ai.xml'].flatMap((f,i)=>[i?'AI only: ':'Everything: ',el('a',{href:f,textContent:new URL(f,location.href).href}),el('br')]),'Plain-text digest: ',el('a',{href:'digest.txt',textContent:'digest.txt'}),el('br'),'All sources, unfiltered, to import into a reader: ',el('a',{href:'feeds.opml',textContent:'feeds.opml'})]:['Copy digest puts today’s stories on your clipboard. Filtered RSS feeds for your reader switch on when this page runs on GitHub.']));
+  claudeSetup().catch(()=>{});
+}).catch(()=>{$('lede').textContent='The news could not be loaded. Check your connection and reload.'});
+}
+</script>
+</body>
+</html>

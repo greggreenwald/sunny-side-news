@@ -1,0 +1,61 @@
+name: Update the news
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: news
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install the AI reader (optional, the word rules work without it)
+        continue-on-error: true
+        run: pip install --only-binary :all: -r requirements.txt
+      # The model is kept between runs, and so are answers for headlines already read.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .cache/onnx_model.onnx
+            .cache/tokenizer.json
+          key: model-1
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .cache/scores.json
+            .cache/last.json
+          key: scores-${{ github.run_id }}
+          restore-keys: scores-
+      - run: python3 tests/test_goodnews.py
+      - run: python3 build.py site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      # GitHub switches off schedules after 60 days without a commit, so make one a month.
+      - name: Monthly heartbeat
+        run: |
+          month=$(date +%Y-%m)
+          if [ "$(cat .heartbeat 2>/dev/null)" != "$month" ]; then
+            echo "$month" > .heartbeat
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .heartbeat && git commit -m "Monthly heartbeat" && git push
+          fi
