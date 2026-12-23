@@ -4,7 +4,8 @@
   "name": "good-news-page",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./site" },
-  "routes": [{ "pattern": "andnowgoodnews.com", "custom_domain": true }],
+  // Takes over once the domain's DNS records are set to "Proxied" in Cloudflare. "DNS only" goes back to GitHub Pages.
+  "routes": [{ "pattern": "andnowgoodnews.com/*", "zone_name": "andnowgoodnews.com" }],
   "workers_dev": true,
   "preview_urls": false
 }

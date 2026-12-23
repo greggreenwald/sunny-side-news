@@ -53,6 +53,7 @@ jobs:
           key: scores-${{ github.run_id }}-${{ github.run_attempt }}
       # The page readers see. It needs a repository secret named CLOUDFLARE_API_TOKEN.
       - name: Send the page to Cloudflare
+        continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           WRANGLER_SEND_METRICS: "false"
