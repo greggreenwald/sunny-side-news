@@ -1,4 +1,4 @@
-// Counts thumbs up for Sunny Side News, and starts its hourly update. It keeps no names or addresses.
+// Counts thumbs up for And Now, Good News, and starts its hourly update. It keeps no names or addresses.
 //   POST /like  {"id": story, "on": true or false, "me": random id made on the device}
 //   GET  /top?days=7   the most liked stories published in the last 1, 3, 7 or 30 days
 const DAYS = [1, 3, 7, 30], SAME_NETWORK = 20;   // most likes one network can give one story

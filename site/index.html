@@ -2,18 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Sunny Side News</title>
+<title>And Now, Good News</title>
 <meta name="claude:search" content="A phone-friendly good news reader. It gathers headlines from many news sources, holds back the grim ones, and lets you switch topics and sources on and off, mute words, save stories and copy a digest. A photo of the sun over a golden field sits above a plain list of stories. Also known as a positive news app, news aggregator or RSS reader.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#2b6480">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Sunny Side">
+<meta name="apple-mobile-web-app-title" content="Good News">
 <meta name="description" content="Real news, minus the gloom. Good stories from dozens of publishers, updated through the day. Free, with no ads.">
-<meta property="og:type" content="website"><meta property="og:title" content="Sunny Side News"><meta property="og:description" content="Real news, minus the gloom. Good stories from dozens of publishers, updated through the day. Free, with no ads.">
-<meta property="og:url" content="https://greggreenwald.github.io/sunny-side-news/"><meta property="og:image" content="https://greggreenwald.github.io/sunny-side-news/header.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="And Now, Good News"><meta property="og:description" content="Real news, minus the gloom. Good stories from dozens of publishers, updated through the day. Free, with no ads.">
+<meta property="og:url" content="https://andnowgoodnews.com/"><meta property="og:image" content="https://andnowgoodnews.com/header.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="alternate" type="application/rss+xml" title="Sunny Side" href="feed.xml">
+<link rel="alternate" type="application/rss+xml" title="And Now, Good News" href="feed.xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17202b);--ink:light-dark(#1b1a17,#f4efe2);--dim:light-dark(#5d5a52,#b3b6b8);--soft:light-dark(#403d37,#cfd1d0);--line:light-dark(#e4e0d5,#33404e);--sky:light-dark(#ffc928,#24405f);--skyink:light-dark(#1b1a17,#fff3cf);--sun:light-dark(#ff7a2f,#ffc928);--h1:light-dark(#2f9e6b,#1d6b4c);--h2:light-dark(#1f7a52,#14513a);--act:light-dark(#0b5fb0,#8cc4ff);--field:light-dark(#f6f3ea,#202c39)}
@@ -76,7 +76,7 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
 </head>
 <body>
 <header class="top">
-  <div class="in"><h1>Sunny Side News</h1><p><span id="lede">Gathering today’s good news…</span> <button id="again" hidden>Refresh</button></p></div>
+  <div class="in"><h1>And Now, <span style="white-space:nowrap">Good News</span></h1><p><span id="lede">Gathering today’s good news…</span> <button id="again" hidden>Refresh</button></p></div>
 </header>
 <nav aria-label="Topics"><div class="in row" id="topics"></div></nav>
 <div class="in who"><h3>Newsmakers</h3><div class="row" id="who"></div></div>
@@ -335,7 +335,7 @@ async function claudeSetup(){
 fetch('news.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(async d=>{
   if(await renew(d))return;
   D=d;draw();$('again').hidden=false;
-  const live=location.protocol==='https:'&&location.hostname.endsWith('github.io');
+  const live=location.protocol==='https:'&&!window.claude;
   $('feeds').replaceChildren(...(live?['Paste an address into your RSS reader. ',...['feed.xml','feed-ai.xml','feed-ufo.xml'].flatMap((f,i)=>[['Everything: ','AI only: ','UFOs only: '][i],el('a',{href:f,textContent:new URL(f,location.href).href}),el('br')]),'Plain-text digest: ',el('a',{href:'digest.txt',textContent:'digest.txt'}),el('br'),'All sources, unfiltered, to import into a reader: ',el('a',{href:'feeds.opml',textContent:'feeds.opml'})]:['Filtered RSS feeds for your reader switch on when this page runs on GitHub.']));
   claudeSetup().catch(()=>{});
 }).catch(()=>{$('lede').textContent='The news could not be loaded. Check your connection and reload.'});

@@ -218,7 +218,7 @@ def rss(title, rows):
         f"<category>{escape(TOPIC_NAMES[r['topic']])}</category><description>{escape((r['s'] + ' ' if r['s'] else '') + '(' + r['pub'] + ')')}</description></item>"
         for r in rows)
     return (f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{escape(title)}</title>'
-            f"<link>https://github.com</link><description>Only the good news</description>"
+            f"<link>https://andnowgoodnews.com/</link><description>Only the good news</description>"
             f"<lastBuildDate>{email.utils.format_datetime(NOW)}</lastBuildDate>{body}</channel></rss>")
 
 def main(out):
@@ -247,9 +247,9 @@ def main(out):
     dump("held.json", held)
     good = [r for r in kept if r["v"] == "good" and not r.get("m")]
     top = sorted(good, key=lambda r: r["r"] - .28 * (NOW - dt.datetime.fromisoformat(r["d"].replace("Z", "+00:00"))).total_seconds() / 86400, reverse=True)
-    (out / "feed.xml").write_text(rss("Sunny Side", good[:100]))
+    (out / "feed.xml").write_text(rss("And Now, Good News", good[:100]))
     for k, name in TOPIC_NAMES.items():
-        (out / f"feed-{k}.xml").write_text(rss(f"Sunny Side: {name}", [r for r in kept if r["topic"] == k and r["v"] in ("good", "open")][:60]))
+        (out / f"feed-{k}.xml").write_text(rss(f"And Now, Good News: {name}", [r for r in kept if r["topic"] == k and r["v"] in ("good", "open")][:60]))
     (out / "feeds.opml").write_text('<?xml version="1.0" encoding="UTF-8"?><opml version="2.0"><head><title>My news sources</title></head><body>' + "".join(
         f'<outline type="rss" text={quoteattr(s["name"])} xmlUrl={quoteattr(s["url"])}/>' for s in sources if s.get("url")) + "</body></opml>")
     seen_topics, digest = collections.Counter(), []

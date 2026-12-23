@@ -1,4 +1,6 @@
-# Sunny Side News
+# And Now, Good News
+
+Live at https://andnowgoodnews.com/
 
 A phone page that gathers headlines from many sources, holds back the gloomy ones, and shows what is left by topic, newsmaker and source. It needs no paid service, key or hosting.
 
