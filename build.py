@@ -45,7 +45,7 @@ def parse(raw):
     for node in ET.fromstring(raw.strip()).iter():
         if node.tag.split("}")[-1] not in ("item", "entry"):
             continue
-        f, link, home = {}, "", ""
+        f, link, home, media = {}, "", "", ""
         for c in node:
             k = c.tag.split("}")[-1]
             if k == "link":
@@ -55,10 +55,11 @@ def parse(raw):
                 elif c.text:
                     link = c.text.strip()
             else:
+                media = media or (c.get("url") or "" if k == "enclosure" else "")
                 home = home or (c.get("url") or "" if k == "source" else "")
                 f.setdefault(k, "".join(c.itertext()))
         date = when(f.get("pubDate") or f.get("published") or f.get("updated") or f.get("date"))
-        out.append({"title": clean(f.get("title")), "link": link, "date": date,
+        out.append({"title": clean(f.get("title")), "link": link if link.startswith("http") else media, "date": date,
                     "pub": clean(f.get("source")), "home": home, "summary": clean(f.get("description") or f.get("summary") or f.get("encoded"))})
     return out
 
@@ -200,6 +201,8 @@ def collect(results, people=(), scorer=None):
                    "topic": "ufo" if is_ufo else topic_of(title, summary, who[0]["topic"] if who else src.get("topic")), "also": [], "_trust": src["trust"], "who": list(dict.fromkeys([p["id"] for p in people if p["rx"].search(title)] + src.get("who", [])))}
             seen.append((w, row))
             rows.append(row)
+        if src.get("ufo") in ("all", "about") and items and not any(r["src"] == src["id"] for r in rows):
+            print(f"{src['name']}: nothing used. Newest items: " + "; ".join(f"{str(i['date'])[:10]} {i['title'][:70]} {i['link'][:40]}" for i in items[:3]))
         status.append({"id": src["id"], "name": src["name"], "group": src["group"], "how": how, "err": err})
     status.sort(key=lambda s: order.index(s["id"]))
     # UFO stories are not judged good or bad. Verdict "open" keeps them under their own button.

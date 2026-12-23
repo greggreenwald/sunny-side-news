@@ -38,5 +38,5 @@ def allowed(title, summary, domain, how):
         return True
     on_topic = bool(ABOUT.search(title) or NAMES.search(title))
     if how == "about":
-        return on_topic or bool(ABOUT.search(summary))
+        return on_topic or bool(ABOUT.search(summary) or re.search(r"\baliens?\b", title, re.I))
     return on_topic and trusted(domain)

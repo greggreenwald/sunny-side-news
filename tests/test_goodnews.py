@@ -90,6 +90,9 @@ class T(unittest.TestCase):
     def test_atom(self):
         raw = b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Hi</title><link rel="alternate" href="https://a.example/"/><updated>2026-12-01T00:00:00Z</updated></entry></feed>'
         self.assertEqual(build.parse(raw)[0]["link"], "https://a.example/")
+    def test_podcast_without_a_web_link(self):
+        raw = b'<rss><channel><item><title>A UFO case reopened</title><enclosure url="https://a.example/1.mp3"/></item></channel></rss>'
+        self.assertEqual(build.parse(raw)[0]["link"], "https://a.example/1.mp3")
     def test_ufo_topic(self):
         def run(title, link, how="search", summary="", topic="ufo"):
             src = {"id": "u", "name": "U", "group": "G", "trust": 0, "topic": topic, **({"ufo": how} if how else {})}
@@ -97,6 +100,8 @@ class T(unittest.TestCase):
         ok = run("Senators press Pentagon on missing UAP reports", "https://www.politico.com/x")
         self.assertEqual((ok[0]["topic"], ok[0]["v"]), ("ufo", "open"))
         self.assertTrue(run("Ross Coulthart: Pentagon is playing games with disclosure", "https://www.newsnationnow.com/x"))
+        self.assertTrue(run("Fighter describes ALIEN contact", "https://pod.example/x", how="about"))
+        self.assertEqual(run("Epstein's secret science network exposed", "https://pod.example/x", how="about"), [])
         self.assertTrue(run("81 new UAP files go online", "https://www.war.gov/x"))
         self.assertTrue(run("Army helicopter nearly crashed into UAP, files show", "https://thehill.com/x"))
         for title, link in [("Senators press Pentagon on missing UAP reports", "https://curiosmos.com/x"),
