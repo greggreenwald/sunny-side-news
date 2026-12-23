@@ -62,3 +62,9 @@ These stories are not sorted into good and bad, so they appear only under their 
 ## Credits
 
 Header photo from [Unsplash](https://unsplash.com), used under the [Unsplash License](https://unsplash.com/license).
+
+## Sunday newsletter (optional)
+
+The same counter can send a weekly email through [Resend](https://resend.com) (`votes/letter.js`). Each Saturday at about 9 am Ohio time it picks the week's stories and emails you a link to check them, add a line and approve. Approved issues go out Sunday at about 8 am. It needs three more secrets in Cloudflare: `RESEND_KEY` (a Resend key with full access), `ADDRESS` (the postal address printed in every issue) and `OWNER` (your email address, never shown to readers). Add a fourth, `AUTO` set to `yes`, to send without waiting for approval.
+
+Open the counter's own address to see whether the newsletter is on or what it still needs. Then set `LETTER` to `true` in `site/index.html` to show the sign-up box. Subscribers are kept in Resend. The counter holds an address only until it is confirmed, for about two days at most.

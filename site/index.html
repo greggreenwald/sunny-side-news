@@ -47,7 +47,7 @@ article{padding:20px 0;border-bottom:1px solid var(--line)}
 #list{zoom:var(--big,1)}article h2{font-size:22px;line-height:1.28}article:first-child h2{font-size:clamp(27px,6.4vw,36px);line-height:1.15}
 article a{color:inherit;text-decoration:none}article a:hover{text-decoration:underline}
 article p{margin:8px 0 0;color:var(--soft);font-size:17px;line-height:1.5}
-.a2h{padding:16px;margin:16px 0;background:var(--field);border-radius:14px}.a2h h3{font-size:19px}.a2h p{margin:6px 0 12px}.a2h button{background:var(--bg);font-weight:600;margin-right:8px}
+.letter input{display:block;width:100%;box-sizing:border-box;margin:6px 0 10px}.letter .fine{margin:10px 0 0}.letter form{display:block}.letter label{font-weight:600}.a2h.letter button{background:var(--ink);color:var(--bg);padding-inline:20px}.a2h{padding:16px;margin:16px 0;background:var(--field);border-radius:14px}.a2h h3{font-size:19px}.a2h p{margin:6px 0 12px}.a2h button{background:var(--bg);font-weight:600;margin-right:8px}
 footer{border-top:1px solid var(--line);color:var(--dim);font-size:15px;padding-block:20px 40px}footer p{margin:0}
 .by{display:flex;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:14px;color:var(--dim)}
 .by span{flex:1 0 100%}.by button:first-of-type{margin-left:-10px}#forget{margin-top:14px}.by button{color:var(--act);font-weight:600;padding:0 10px}
@@ -137,6 +137,7 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
 {
 // The address of the like counter in votes/. If it is empty, likes stay on the device and "Most liked" is hidden.
 const LIKES='https://sunny-side-likes.rapid-glitter-07f1.workers.dev';
+const LETTER=false;   // the newsletter sign-up box: turn on once the counter says its newsletter is on
 const $=i=>document.getElementById(i), KEY='sunny-side-v1';
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const safe=u=>/^https?:\/\//.test(u)?u:'#';
@@ -192,6 +193,7 @@ function draw(){
   $('more').hidden=L.length<=n;
   if(L.length&&L.length<=n&&!q&&!savedView&&!topView)$('list').append(el('p',{className:'none',textContent:'You’re all caught up.'}));
   homeHelp();
+  if(LETTER&&!P.joined&&!savedView&&!topView&&!ufo()&&!q)[...$('list').querySelectorAll('article')].at(5)?.after(letterBox);
 }
 // Show the names that fit on one line, with a More button for the rest.
 let whoOpen=false;
@@ -205,6 +207,16 @@ function fitWho(){
   const off=all.filter(b=>b.hidden).length;if(!whoOpen)m.textContent=off===all.length?`Show all ${off}`:`More (${off})`;
 }
 addEventListener('resize',()=>{if(D)fitWho()});document.fonts?.ready.then(()=>{if(D)fitWho()});
+// The Sunday newsletter. One box is kept and moved, so a half-typed address survives a redraw.
+const letterBox=(()=>{
+  const inp=el('input',{type:'email',id:'mail',required:true,autocomplete:'email',maxLength:254}), go=el('button',{textContent:'Sign me up'}), msg=el('p',{className:'fine',textContent:'Free, no ads. Stop any time with one tap.'}), f=el('form',{},el('label',{htmlFor:'mail',textContent:'Your email address'}),inp,go), box=el('div',{className:'a2h letter'},el('h3',{textContent:'Five good things, every Sunday'}),el('p',{textContent:'Our five favorite stories of the week, in your inbox on Sunday morning.'}),f,msg);
+  msg.setAttribute('role','status');
+  f.onsubmit=async e=>{e.preventDefault();go.disabled=true;msg.textContent='One moment…';
+    let s=0;try{s=(await fetch(LIKES+'/join',{method:'POST',body:JSON.stringify({email:inp.value})})).status}catch{}
+    go.disabled=false;
+    if(s===200){f.remove();msg.textContent='Almost done. Check your email and tap the button in it. It can land in spam or junk.';P.joined=1;keep()}
+    else msg.textContent=s===400?'That address does not look right. Please check it.':s===429?'Too many sign-ups right now. Please try again tomorrow.':'That did not work. Please try again in a minute.'};
+  return box})();
 // Android and desktop Chrome can add the page for you. An iPhone cannot, so it gets the steps.
 let offer=null;
 const atHome=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches, iphone=/iPhone|iPod/.test(navigator.userAgent);
@@ -275,7 +287,7 @@ async function loadTops(){
   catch{if(d===P.days&&topView){tops=[];draw();$('list').replaceChildren(el('p',{className:'none',textContent:'Could not reach the like counter. Try again in a minute.'}))}}
 }
 $('topBtn').hidden=!LIKES;
-if(LIKES)$('priv').textContent='What you save or mute stays on this device. A like adds one to a shared count, without your name.';
+if(LIKES)$('priv').textContent='What you save or mute stays on this device. A like adds one to a shared count, without your name.'+(LETTER?' If you sign up for the newsletter, your address is used only for that.':'');
 $('topBtn').onclick=()=>{topView=!topView;savedView=false;asking=null;n=25;$('say').textContent='';topView?loadTops():draw()};
 $('days').onclick=e=>{const v=+e.target.dataset.v;if(v){P.days=v;n=25;loadTops()}};
 $('sort').onclick=()=>{P.sort=P.sort==='best'?'new':'best';n=25;draw()};
