@@ -139,7 +139,7 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
 {
 // The address of the like counter in votes/. If it is empty, likes stay on the device and "Most liked" is hidden.
 const LIKES='https://go.andnowgoodnews.com';
-const LETTER=false;   // the newsletter sign-up box: turn on once the counter says its newsletter is on
+const LETTER=location.search==='?letter';   // the newsletter sign-up box: turn on once the counter says its newsletter is on
 const $=i=>document.getElementById(i), KEY='sunny-side-v1';
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const safe=u=>/^https?:\/\//.test(u)?u:'#';
