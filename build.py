@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fetch every source, keep the good news, write the site's data and RSS feeds.
 Standard library only. Usage: python build.py [output folder]"""
-import collections, concurrent.futures as cf, datetime as dt, email.utils, gzip, hashlib, html, json, re, sys, threading, time
+import collections, concurrent.futures as cf, datetime as dt, email.utils, gzip, hashlib, html, json, re, sys
 import urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -13,7 +13,7 @@ ROOT = Path(__file__).parent
 LAST = ROOT / ".cache" / "last.json"
 MAX_AGE_DAYS, UFO_AGE_DAYS, PER_SOURCE = 10, 21, 30
 TOPIC_NAMES = {"ai": "AI", "science": "Science", "ufo": "UFOs and paranormal", "space": "Space", "health": "Health",
-               "planet": "Nature", "people": "People", "culture": "Arts and sport", "other": "Everything else"}
+               "planet": "Nature", "people": "People", "culture": "Arts and sport", "other": "Other"}
 NOW = dt.datetime.now(dt.timezone.utc)
 
 def get(url):
@@ -24,7 +24,7 @@ def get(url):
     return gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
 
 def clean(s):
-    s = re.sub(r"<[^>]+>", " ", html.unescape(s or ""))
+    s = re.sub(r"<[^>]+>", " ", html.unescape((s or "").replace("and#039;", "'")))
     return re.sub(r"\s+", " ", html.unescape(s)).strip()
 
 def when(s):
@@ -63,59 +63,19 @@ def parse(raw):
                     "pub": clean(f.get("source")), "home": home, "summary": clean(f.get("description") or f.get("summary") or f.get("encoded"))})
     return out
 
-def google_site(site):
-    domain, _, words = site.partition(" ")
-    q = f"site:{domain} {words} when:7d".replace("  ", " ")
-    return "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q, "hl": "en-US", "gl": "US", "ceid": "US:en"})
-
-def google_find(q):
-    return "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q + " when:7d", "hl": "en-US", "gl": "US", "ceid": "US:en"})
-
 def load_sources():
     src = json.loads((ROOT / "sources.json").read_text())["sources"]
     people = json.loads((ROOT / "people.json").read_text())["people"]
     for p in people:
         p["rx"] = re.compile(r"\b(" + "|".join(map(re.escape, p["match"])) + r")\b", re.I)
-    # Three names share one Google News search, to keep the number of requests low.
-    for i in range(0, len(people), 3):
-        three = people[i:i + 3]
-        src.append({"id": f"p-{i // 3}", **({"topic": "ufo", "ufo": "search"} if three[0]["topic"] == "ufo" else {}), "name": ", ".join(p["name"].split(",")[0] for p in three), "group": "Newsmakers",
-                    "url": google_find(" OR ".join(p["find"] for p in three)), "trust": 0, "people": three})
     return src, people
 
-GOOGLE = threading.Lock()
-
-def get_politely(url):
-    """Google News refuses bursts, so ask it one thing at a time and try once more if refused."""
-    if "news.google.com" not in url:
-        return get(url)
-    with GOOGLE:
-        time.sleep(1)
-        try:
-            return get(url)
-        except urllib.error.HTTPError as e:
-            if e.code not in (429, 503) or GOOGLE_REFUSED:
-                raise
-            GOOGLE_REFUSED.append(1)
-            time.sleep(20)
-            return get(url)
-
-GOOGLE_REFUSED = []
-
 def fetch(src):
-    tries = [("direct", src.get("url"))] + ([("via Google News", google_site(src["site"]))] if src.get("site") else [])
-    err = "no feed address"
-    for how, url in tries:
-        if not url:
-            continue
-        try:
-            items = parse(get_politely(url))
-            if items:
-                return src, items, how, ""
-            err = "feed was empty"
-        except Exception as e:
-            err = f"{type(e).__name__}: {e}"[:120]
-    return src, [], "failed", err
+    try:
+        items = parse(get(src["url"]))
+        return (src, items, "direct", "") if items else (src, [], "failed", "feed was empty")
+    except Exception as e:
+        return src, [], "failed", f"{type(e).__name__}: {e}"[:120]
 
 def remember(results):
     """Where a source failed this time, use what it gave last time. Old stories still expire by age."""
@@ -142,8 +102,8 @@ def tidy(src, it):
     title, summary, pub = it["title"], it["summary"], it["pub"]
     if pub and title.endswith(" - " + pub):
         title = title[: -len(pub) - 3].strip()
-    if "news.google.com" in it["link"] or src["id"] == "hn":
-        summary = ""            # Google and Hacker News put links there, not a summary
+    if src["id"] == "hn":
+        summary = ""            # Hacker News puts links there, not a summary
     if summary.lower().startswith(title.lower()):
         summary = summary[len(title):].strip(" -:|")
     summary = re.sub(r"\s*(The post .* appeared first on .*|Read more\.*|Continue reading.*|\[(…|\.\.\.|&#8230;)\])\s*$", "", summary)

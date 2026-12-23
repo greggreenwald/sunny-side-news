@@ -13,9 +13,9 @@
 <link rel="alternate" type="application/rss+xml" title="Sunny Side" href="feed.xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17202b);--ink:light-dark(#1b1a17,#f4efe2);--dim:light-dark(#5d5a52,#b3b6b8);--line:light-dark(#e4e0d5,#33404e);--sky:light-dark(#ffc928,#24405f);--skyink:light-dark(#1b1a17,#fff3cf);--sun:light-dark(#ff7a2f,#ffc928);--h1:light-dark(#2f9e6b,#1d6b4c);--h2:light-dark(#1f7a52,#14513a);--act:light-dark(#0b5fb0,#8cc4ff);--field:light-dark(#f6f3ea,#202c39)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17202b);--ink:light-dark(#1b1a17,#f4efe2);--dim:light-dark(#5d5a52,#b3b6b8);--soft:light-dark(#403d37,#cfd1d0);--line:light-dark(#e4e0d5,#33404e);--sky:light-dark(#ffc928,#24405f);--skyink:light-dark(#1b1a17,#fff3cf);--sun:light-dark(#ff7a2f,#ffc928);--h1:light-dark(#2f9e6b,#1d6b4c);--h2:light-dark(#1f7a52,#14513a);--act:light-dark(#0b5fb0,#8cc4ff);--field:light-dark(#f6f3ea,#202c39)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
 button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;background:none;padding:0 14px;border-radius:22px}
@@ -34,15 +34,17 @@ nav{background:var(--bg);border-bottom:1px solid var(--line)}
 #topics{flex-wrap:wrap;overflow:visible}
 .row button,.chip{flex:none;background:var(--field);font-weight:600}
 [aria-pressed=true]{background:var(--ink)!important;color:var(--bg)}
-.who{padding-top:16px}.who h3{font-size:19px}.who .row{padding-bottom:4px}
+.who{padding-top:12px;display:flex;align-items:center;gap:12px}.who h3{font-size:17px;flex:none}.who .row{padding-block:2px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:14px 4px}
 .tools button{flex:none;border:1.5px solid var(--line);font-weight:600}
 #qf{margin:10px 0 0}#q{border-radius:22px;padding:0 16px}
 #say:empty{display:none}#say{color:var(--dim);margin:10px 0 0;font-size:15px}
 article{padding:20px 0;border-bottom:1px solid var(--line)}
-article h2{font-size:21px;line-height:1.25}article:first-child h2{font-size:clamp(27px,6.4vw,36px);line-height:1.12}
+#list{zoom:var(--big,1)}article h2{font-size:22px;line-height:1.28}article:first-child h2{font-size:clamp(27px,6.4vw,36px);line-height:1.15}
 article a{color:inherit;text-decoration:none}article a:hover{text-decoration:underline}
-article p{margin:8px 0 0;color:var(--dim)}
+article p{margin:8px 0 0;color:var(--soft);font-size:17px;line-height:1.5}
+.a2h{padding:16px;margin:16px 0;background:var(--field);border-radius:14px}.a2h h3{font-size:19px}.a2h p{margin:6px 0 12px}.a2h button{background:var(--bg);font-weight:600;margin-right:8px}
+footer{border-top:1px solid var(--line);color:var(--dim);font-size:15px;padding-block:20px 40px}footer p{margin:0}
 .by{display:flex;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:14px;color:var(--dim)}
 .by span{flex:1 0 100%}.by button:first-of-type{margin-left:-10px}#forget{margin-top:14px}.by button{color:var(--act);font-weight:600;padding:0 10px}
 .mute{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px;background:var(--field);border-radius:14px;margin-top:8px}
@@ -81,17 +83,20 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
     <button id="sort">Best first</button>
     <button id="savedBtn" aria-pressed="false">Saved</button>
     <button id="fresh" hidden>Find fresh stories</button>
-    <button id="copy">Copy digest</button>
+    <button id="find" aria-expanded="false">Search</button>
   </div>
-  <form id="qf" role="search"><input id="q" type="search" autocomplete="off" placeholder="Search these stories" aria-label="Search these stories"></form>
+  <form id="qf" role="search" hidden><input id="q" type="search" autocomplete="off" placeholder="Search these stories" aria-label="Search these stories"></form>
   <p id="say" role="status"></p>
   <p id="note" hidden>Newest first, from trusted outlets and named reporters only. These are not sorted into good and bad, and being here does not mean a claim is proven.</p>
   <div id="list"></div>
   <button id="more" hidden>Show more</button>
 </main>
+<footer class="in"><p>Headlines and extracts belong to their publishers. Tap one to read the full story on their site. What you save, like or mute stays on this device.</p></footer>
 <dialog id="set" aria-labelledby="setT">
   <header><h2 id="setT">Filters</h2><button id="close" class="chip">Done</button></header>
   <div class="body">
+    <h3>Text size</h3>
+    <div class="seg" id="size"><button data-v="1">Normal</button><button data-v="1.15">Large</button><button data-v="1.3">Largest</button></div>
     <h3>How sunny?</h3>
     <div class="seg" id="strict"><button data-v="good">Only clearly good</button><button data-v="neutral">Good and neutral</button></div>
     <p>“Only clearly good” is the safest. Neutral adds everyday updates, and some gloomy politics or business can slip in.</p>
@@ -113,6 +118,7 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
     <div id="tops"></div>
     <div id="srcs"></div>
     <h3>Read it elsewhere</h3>
+    <button id="copy" class="chip">Copy the top 15 stories</button>
     <p id="feeds"></p>
     <h3>Check the filter</h3>
     <p id="heldN"></p>
@@ -127,7 +133,7 @@ const $=i=>document.getElementById(i), KEY='sunny-side-v1';
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const safe=u=>/^https?:\/\//.test(u)?u:'#';
 let q='';
-let P={sort:'best',offT:[],offS:[],mute:[],hide:[],saved:[],extra:[],level:'good',topic:'',who:'',follow:[],no:[],yes:[],seen:[],ok:[]}, D=null, L8=new Map(), n=25, savedView=false, asking=null;
+let P={sort:'best',offT:[],offS:[],mute:[],hide:[],saved:[],extra:[],level:'good',topic:'',who:'',follow:[],size:'1',home:0,no:[],yes:[],seen:[],ok:[]}, D=null, L8=new Map(), n=25, savedView=false, asking=null;
 try{P={...P,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const keep=()=>{P.hide=P.hide.slice(-500);P.no=P.no.slice(0,300);P.yes=P.yes.slice(0,300);P.seen=P.seen.slice(0,300);try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}};
 const brief=i=>({id:i.id,t:i.t,s:i.s,pub:i.pub,topic:i.topic});
@@ -157,13 +163,14 @@ const topics=()=>Object.keys(D.topics).filter(t=>all().some(i=>i.topic===t));
 const pick=(label,on,go)=>{const b=el('button',{textContent:label,onclick(){savedView=false;n=25;go();draw()}});b.setAttribute('aria-pressed',on);return b};
 
 function draw(){
+  document.documentElement.style.setProperty('--big',P.size);
   keep();L8=study();
   let L=shown();if(P.sort==='best'&&!savedView&&!ufo())L=best(L);
   $('sort').hidden=ufo();$('note').hidden=!ufo()||savedView;
   $('sort').textContent=P.sort==='best'?'Best first':'Newest first';
   if(P.topic&&!topics().includes(P.topic))P.topic='';
   $('topics').replaceChildren(pick('All good news',!P.topic&&!P.who&&!savedView,()=>{P.topic=P.who=''}),...topics().map(t=>pick(D.topics[t],P.topic===t&&!P.who&&!savedView,()=>{P.topic=t;P.who=''})));
-  const W=[...P.follow.map(w=>({id:'m:'+w,name:w})),...(D.people||[]).filter(p=>P.topic?p.topic===P.topic||p.id===P.who:p.topic!=='ufo'||p.id===P.who).map(p=>({...p,c:D.items.filter(i=>(i.v==='good'||i.v==='open'&&p.topic==='ufo')&&i.who.includes(p.id)).length})).sort((a,b)=>b.c-a.c).map(p=>({...p,name:p.c?`${p.name} (${p.c})`:p.name}))];
+  const W=[...P.follow.map(w=>({id:'m:'+w,name:w})),...(D.people||[]).filter(p=>P.topic?p.topic===P.topic||p.id===P.who:p.topic!=='ufo'||p.id===P.who).map(p=>({...p,c:D.items.filter(i=>(i.v==='good'||i.v==='open'&&p.topic==='ufo')&&i.who.includes(p.id)).length})).filter(p=>p.c||P.topic==='ufo'||p.id===P.who).sort((a,b)=>b.c-a.c).map(p=>({...p,name:p.c?`${p.name} (${p.c})`:p.name}))];
   $('who').parentNode.hidden=!W.length;
   $('who').replaceChildren(...W.map(w=>pick(w.name,P.who===w.id&&!savedView,()=>{P.who=P.who===w.id?'':w.id})));
   $('savedBtn').setAttribute('aria-pressed',savedView);
@@ -171,6 +178,19 @@ function draw(){
   $('lede').textContent=`Updated ${ago(D.built)}`;
   $('list').replaceChildren(...(L.length?L.slice(0,n).map(card):[el('p',{className:'none',textContent:q?'No stories match that search.':savedView?'Nothing saved yet. Tap Save under a story to keep it here.':P.who&&P.topic==='ufo'?'No headline from the last three weeks names them.':P.who?'No clearly good news about them this week. Choose “Good and neutral” under Filters to see more.':'No stories match. Turn on more topics or sources, or choose “Good and neutral” under Filters.'})]));
   $('more').hidden=L.length<=n;
+  homeHelp();
+}
+// Android and desktop Chrome can add the page for you. An iPhone cannot, so it gets the steps.
+let offer=null;
+const atHome=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches, iphone=/iPhone|iPod/.test(navigator.userAgent);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;if(D&&asking===null)draw()});
+function homeHelp(){
+  if(P.home||atHome()||savedView||!(offer||iphone&&!window.claude)||$('list').children.length<4)return;
+  const done=()=>{P.home=1;draw()}, box=el('div',{className:'a2h'},el('h3',{textContent:'Keep this on your Home Screen'}));
+  if(offer)box.append(el('p',{textContent:'It opens like an app, with no app store.'}),el('button',{textContent:'Add it',async onclick(){const o=offer;offer=null;o.prompt();await o.userChoice;done()}}));
+  else box.append(el('p',{textContent:'Tap the Share button in your browser (a square with an arrow pointing up), then “Add to Home Screen”. If you do not see it, scroll the list or tap More.'}));
+  box.append(el('button',{textContent:offer?'Not now':'Got it',onclick:done}));
+  $('list').children[2].after(box);
 }
 function card(i){
   const a=el('article'), isS=P.saved.some(s=>s.id===i.id);
@@ -192,6 +212,7 @@ function undo(i){
   $('say').replaceChildren(i.v==='open'?'Hidden. ':'Hidden. Similar stories will move down as you mark more. ',el('button',{className:'chip',textContent:'Undo',onclick(){P.hide=P.hide.filter(x=>x!==i.id);P.no=drop(P.no,i);$('say').textContent='Put back.';draw()}}));
 }
 function panel(){
+  for(const b of $('size').children)b.setAttribute('aria-pressed',b.dataset.v===P.size);
   const W=[...study()].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])), any=P.no.length+P.yes.length+P.seen.length+P.saved.length;
   const chips=(id,L)=>{$(id).replaceChildren(...L.slice(0,20).map(([w])=>{const b=el('button',{className:'chip',textContent:w+' ×',onclick(){P.ok=[...new Set([...P.ok,w])];panel();draw()}});b.setAttribute('aria-label','Forget '+w);return b}));$(id+'H').hidden=!L.length};
   $('learnN').textContent=W.length?'Best first uses these. Tap one to forget it.':any?'Nothing in common yet. It needs a few more taps on similar stories.':'Tap “More like this” or “Not good news” under a few stories. Saving and opening stories count as liking them too. It all stays on this device.';
@@ -213,13 +234,15 @@ $('sort').onclick=()=>{P.sort=P.sort==='best'?'new':'best';n=25;draw()};
 $('q').oninput=()=>{q=$('q').value.toLowerCase().trim();n=25;draw()};
 $('qf').onsubmit=e=>{e.preventDefault();$('q').blur()};
 $('more').onclick=()=>{n+=25;draw()};
-$('open').onclick=()=>{panel();$('set').showModal()};
+$('open').onclick=()=>{$('copy').textContent='Copy the top 15 stories';panel();$('set').showModal()};
 $('close').onclick=()=>$('set').close();
 $('set').onclick=e=>{if(e.target===$('set'))$('set').close()};
+$('size').onclick=e=>{const v=e.target.dataset.v;if(v){P.size=v;panel();draw()}};
+$('find').onclick=()=>{const f=$('qf');f.hidden=!f.hidden;$('find').setAttribute('aria-expanded',!f.hidden);if(f.hidden){q=$('q').value='';draw()}else $('q').focus()};
 $('strict').onclick=e=>{const v=e.target.dataset.v;if(v){P.level=v;panel();draw()}};
 $('mf').onsubmit=e=>{e.preventDefault();const w=$('mw').value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();if(w){P.mute=[...new Set([...P.mute,w])];$('mw').value='';panel();draw()}};
 $('wf').onsubmit=e=>{e.preventDefault();const w=$('ww').value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();if(w){P.follow=[...new Set([w,...P.follow])];P.who='m:'+w;$('ww').value='';panel();draw()}};
-$('copy').onclick=async()=>{const L=(P.sort==='best'&&!savedView&&!ufo()?best(shown()):shown()).slice(0,15);try{await navigator.clipboard.writeText((ufo()?'UFO news, ':'Good news, ')+new Date().toLocaleDateString(undefined,{dateStyle:'long'})+'\n\n'+L.map(i=>`${i.t} (${i.pub})\n${i.u}`).join('\n\n'));$('say').textContent=`Copied ${L.length} stories. Paste them into an email, text or note.`}catch{$('say').textContent='This browser blocked copying.'}};
+$('copy').onclick=async()=>{const L=(P.sort==='best'&&!savedView&&!ufo()?best(shown()):shown()).slice(0,15);try{await navigator.clipboard.writeText((ufo()?'UFO news, ':'Good news, ')+new Date().toLocaleDateString(undefined,{dateStyle:'long'})+'\n\n'+L.map(i=>`${i.t} (${i.pub})\n${i.u}`).join('\n\n'));$('copy').textContent=`Copied ${L.length} stories, ready to paste`}catch{$('copy').textContent='This browser blocked copying'}};
 $('heldBtn').onclick=async()=>{try{const h=await(await fetch('held.json')).json();$('held').replaceChildren(...h.slice(0,150).map(i=>el('li',{},el('a',{href:safe(i.u),target:'_blank',rel:'noopener noreferrer',textContent:i.t}),` (held for: ${i.why})`)))}catch{$('held').replaceChildren(el('li',{textContent:'Could not load the list.'}))}};
 
 // When the page itself has changed since this device last saw it, load the new version, once.
@@ -280,7 +303,7 @@ fetch('news.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}
   if(await renew(d))return;
   D=d;draw();$('again').hidden=false;
   const live=location.protocol==='https:'&&location.hostname.endsWith('github.io');
-  $('feeds').replaceChildren(...(live?['Paste an address into your RSS reader. ',...['feed.xml','feed-ai.xml','feed-ufo.xml'].flatMap((f,i)=>[['Everything: ','AI only: ','UFOs only: '][i],el('a',{href:f,textContent:new URL(f,location.href).href}),el('br')]),'Plain-text digest: ',el('a',{href:'digest.txt',textContent:'digest.txt'}),el('br'),'All sources, unfiltered, to import into a reader: ',el('a',{href:'feeds.opml',textContent:'feeds.opml'})]:['Copy digest puts today’s stories on your clipboard. Filtered RSS feeds for your reader switch on when this page runs on GitHub.']));
+  $('feeds').replaceChildren(...(live?['Paste an address into your RSS reader. ',...['feed.xml','feed-ai.xml','feed-ufo.xml'].flatMap((f,i)=>[['Everything: ','AI only: ','UFOs only: '][i],el('a',{href:f,textContent:new URL(f,location.href).href}),el('br')]),'Plain-text digest: ',el('a',{href:'digest.txt',textContent:'digest.txt'}),el('br'),'All sources, unfiltered, to import into a reader: ',el('a',{href:'feeds.opml',textContent:'feeds.opml'})]:['Filtered RSS feeds for your reader switch on when this page runs on GitHub.']));
   claudeSetup().catch(()=>{});
 }).catch(()=>{$('lede').textContent='The news could not be loaded. Check your connection and reload.'});
 }

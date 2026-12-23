@@ -24,7 +24,7 @@ It then refreshes every hour. The page address appears on the finished run. On a
 
 ## What you can change
 
-- `sources.json`: the news sources. If one breaks, the page fetches that site through Google News instead.
+- `sources.json`: the news sources. Every one is the publisher's own feed. If one breaks, the page keeps its last stories for a while.
 - `people.json`: the newsmakers.
 - `goodnews.py`: the word lists.
 - `weights.json`: raise `cut` for fewer, sunnier stories; lower it for more.
@@ -37,7 +37,7 @@ Topics, sources, muted words, follows and saved stories are changed on the page 
 
 - It judges headlines, not whole articles, so it makes mistakes. "Show held-back headlines" lets you check.
 - Apple News has no feed to read from. The publishers it carries can be added as sources.
-- The Google News feeds are described as being for personal, non-commercial use. A paid product would need licensed or publisher-approved feeds.
+- Publishers set their own rules for their feeds, and many allow only non-commercial use. Check them before charging money or running ads. The page shows a headline, a short extract and a link, and never the whole article.
 
 Test with `python3 tests/test_goodnews.py`; build with `python3 build.py site`.
 
