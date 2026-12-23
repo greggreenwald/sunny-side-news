@@ -31,7 +31,7 @@ It then refreshes every hour. The page address appears on the finished run. On a
 
 If the AI model cannot load, the page still updates using the word rules alone.
 
-Topics, sources, muted words, follows and saved stories are changed on the page and stay on that phone.
+Topics, sources, muted words, follows and saved stories are changed on the page and stay on that phone. The page also learns there (`site/learn.js`): in best-first order, stories like the ones you liked, saved or opened move up, and stories like the ones you marked "Not good news" move down.
 
 ## Known limits
 

@@ -42,7 +42,7 @@ article h2{font-size:21px;line-height:1.25}article:first-child h2{font-size:clam
 article a{color:inherit;text-decoration:none}article a:hover{text-decoration:underline}
 article p{margin:8px 0 0;color:var(--dim)}
 .by{display:flex;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:14px;color:var(--dim)}
-.by span{flex:1 1 180px}.by button{color:var(--act);font-weight:600;padding:0 10px}
+.by span{flex:1 0 100%}.by button:first-of-type{margin-left:-10px}#forget{margin-top:14px}.by button{color:var(--act);font-weight:600;padding:0 10px}
 .mute{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px;background:var(--field);border-radius:14px;margin-top:8px}
 .mute button{background:var(--bg)}
 .none{padding:40px 0;text-align:center;color:var(--dim)}
@@ -94,6 +94,13 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
     <h3>Words to mute</h3>
     <form id="mf"><input id="mw" autocomplete="off" placeholder="election" aria-label="Word to mute"><button>Mute</button></form>
     <div class="chips" id="muted"></div>
+    <h3>What it has learned from you</h3>
+    <p id="learnN"></p>
+    <p id="upsH" hidden>Shows you more:</p>
+    <div class="chips" id="ups"></div>
+    <p id="downsH" hidden>Shows you less:</p>
+    <div class="chips" id="downs"></div>
+    <button id="forget" class="chip" hidden>Forget all of this</button>
     <h3>Follow someone else</h3>
     <form id="wf"><input id="ww" autocomplete="off" placeholder="Jane Smith" aria-label="Person or company to follow"><button>Follow</button></form>
     <p>Adds a button that finds their name in the stories already gathered.</p>
@@ -109,15 +116,20 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
     <ul class="held" id="held"></ul>
   </div>
 </dialog>
+<script src="learn.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), KEY='sunny-side-v1';
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const safe=u=>/^https?:\/\//.test(u)?u:'#';
 let q='';
-let P={sort:'best',offT:[],offS:[],mute:[],hide:[],saved:[],extra:[],level:'good',topic:'',who:'',follow:[]}, D=null, n=25, savedView=false, asking=null;
+let P={sort:'best',offT:[],offS:[],mute:[],hide:[],saved:[],extra:[],level:'good',topic:'',who:'',follow:[],no:[],yes:[],seen:[],ok:[]}, D=null, L8=new Map(), n=25, savedView=false, asking=null;
 try{P={...P,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
-const keep=()=>{P.hide=P.hide.slice(-500);try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}};
+const keep=()=>{P.hide=P.hide.slice(-500);P.no=P.no.slice(0,300);P.yes=P.yes.slice(0,300);P.seen=P.seen.slice(0,300);try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}};
+const brief=i=>({id:i.id,t:i.t,s:i.s,pub:i.pub,topic:i.topic});
+const add1=(a,i)=>[brief(i),...a.filter(x=>x.id!==i.id)], drop=(a,i)=>a.filter(x=>x.id!==i.id);
+// Liked and saved stories count in full, opened ones less than half. Each story counts once.
+const study=()=>{const y=new Map();for(const i of P.seen)y.set(i.id,{...i,w:.4});for(const i of [...P.saved,...P.yes])y.set(i.id,{...i,w:1});for(const i of P.no)y.delete(i.id);return LEARN.study(P.no,[...y.values()],all(),P.ok)};
 const flip=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
 const ago=d=>{const m=(Date.now()-new Date(d))/6e4;return m<60?Math.max(1,Math.round(m))+' min ago':m<1440?Math.round(m/60)+' hr ago':Math.round(m/1440)+(m<2160?' day ago':' days ago')};
 const hasWord=(i,w)=>(' '+(i.t+' '+i.s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ')+' ').includes(' '+w+' ');
@@ -125,7 +137,7 @@ const hit=i=>q.split(' ').every(w=>(i.t+' '+i.s+' '+i.pub).toLowerCase().include
 const all=()=>[...P.extra,...D.items].sort((a,b)=>b.d<a.d?-1:1);
 // Best first: strength of the good news, fading with age, with topics and publishers mixed so nothing crowds the top.
 function best(L){
-  const pool=L.map(i=>({i,w:(i.r??1.6)-(Date.now()-new Date(i.d))/864e5*.28})).sort((a,b)=>b.w-a.w), out=[], T=[], S=[];
+  const pool=L.map(i=>({i,w:(i.r??1.6)-(Date.now()-new Date(i.d))/864e5*.28+LEARN.move(i,L8)})).sort((a,b)=>b.w-a.w), out=[], T=[], S=[];
   while(pool.length&&out.length<120){
     let k=0,top=-1e9;
     pool.slice(0,60).forEach((x,j)=>{const v=x.w-.5*T.slice(-3).filter(t=>t===x.i.topic).length-.45*S.slice(-8).filter(s=>s===x.i.pub).length;if(v>top){top=v;k=j}});
@@ -139,7 +151,7 @@ const topics=()=>Object.keys(D.topics).filter(t=>all().some(i=>i.topic===t));
 const pick=(label,on,go)=>{const b=el('button',{textContent:label,onclick(){savedView=false;n=25;go();draw()}});b.setAttribute('aria-pressed',on);return b};
 
 function draw(){
-  keep();
+  keep();L8=study();
   let L=shown();if(P.sort==='best'&&!savedView)L=best(L);
   $('sort').textContent=P.sort==='best'?'Best first':'Newest first';
   if(P.topic&&!topics().includes(P.topic))P.topic='';
@@ -155,19 +167,29 @@ function draw(){
 }
 function card(i){
   const a=el('article'), isS=P.saved.some(s=>s.id===i.id);
-  a.append(el('h2',{},el('a',{href:safe(i.u),target:'_blank',rel:'noopener noreferrer',textContent:i.t})));
+  a.append(el('h2',{},el('a',{href:safe(i.u),target:'_blank',rel:'noopener noreferrer',textContent:i.t,onclick(){P.seen=add1(P.seen,i);keep()},onauxclick(e){if(e.button===1){P.seen=add1(P.seen,i);keep()}}})));
   if(i.s)a.append(el('p',{textContent:i.s}));
   const by=el('div',{className:'by'},el('span',{textContent:`${i.pub}${i.also?.length?` and ${i.also.length} more`:''}, ${ago(i.d)}`,title:(i.also||[]).join(', ')}));
   by.append(el('button',{textContent:isS?'Saved':'Save',onclick(){P.saved=isS?P.saved.filter(s=>s.id!==i.id):[i,...P.saved];draw()}}));
+  const isY=P.yes.some(s=>s.id===i.id);
+  if(!savedView)by.append(el('button',{textContent:isY?'Liked':'More like this',onclick(){P.yes=isY?drop(P.yes,i):add1(P.yes,i);$('say').textContent='';draw()}}));
   if(!savedView)by.append(el('button',{textContent:'Not good news',onclick(){asking=asking===i.id?null:i.id;draw()}}));
   a.append(by);
   if(asking===i.id){
     const ws=[...new Set(i.t.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu)||[])].filter(w=>!/^(that|this|with|from|have|will|your|they|their|what|when|into|more|than|after|about|could|says)$/.test(w)).slice(0,8);
-    a.append(el('div',{className:'mute'},el('button',{textContent:'Hide this story',onclick(){P.hide.push(i.id);asking=null;draw()}}),'or mute every story with:',...ws.map(w=>el('button',{textContent:w,onclick(){P.hide.push(i.id);P.mute=[...new Set([...P.mute,w])];asking=null;panel();draw()}}))));
+    a.append(el('div',{className:'mute'},el('button',{textContent:'Hide it and learn from it',onclick(){P.hide.push(i.id);P.no=add1(P.no,i);P.yes=drop(P.yes,i);asking=null;draw();undo(i)}}),'or mute every story with:',...ws.map(w=>el('button',{textContent:w,onclick(){P.hide.push(i.id);P.mute=[...new Set([...P.mute,w])];asking=null;panel();draw()}}))));
   }
   return a;
 }
+function undo(i){
+  $('say').replaceChildren('Hidden. Similar stories will move down as you mark more. ',el('button',{className:'chip',textContent:'Undo',onclick(){P.hide=P.hide.filter(x=>x!==i.id);P.no=drop(P.no,i);$('say').textContent='Put back.';draw()}}));
+}
 function panel(){
+  const W=[...study()].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])), any=P.no.length+P.yes.length+P.seen.length+P.saved.length;
+  const chips=(id,L)=>{$(id).replaceChildren(...L.slice(0,20).map(([w])=>{const b=el('button',{className:'chip',textContent:w+' ×',onclick(){P.ok=[...new Set([...P.ok,w])];panel();draw()}});b.setAttribute('aria-label','Forget '+w);return b}));$(id+'H').hidden=!L.length};
+  $('learnN').textContent=W.length?'Best first uses these. Tap one to forget it.':any?'Nothing in common yet. It needs a few more taps on similar stories.':'Tap “More like this” or “Not good news” under a few stories. Saving and opening stories count as liking them too. It all stays on this device.';
+  chips('ups',W.filter(x=>x[1]>0));chips('downs',W.filter(x=>x[1]<0));
+  $('forget').hidden=!(P.no.length+P.yes.length+P.seen.length+P.ok.length);
   for(const b of $('strict').children)b.setAttribute('aria-pressed',b.dataset.v===P.level);
   $('muted').replaceChildren(...P.mute.map(w=>{const b=el('button',{className:'chip',textContent:w+' ×',onclick(){P.mute=P.mute.filter(x=>x!==w);panel();draw()}});b.setAttribute('aria-label','Stop muting '+w);return b}));
   $('heldN').textContent=`${D.held} gloomy stories are held back right now. You can look through them in case one was good.`;
@@ -178,6 +200,7 @@ function panel(){
     const c=el('input',{type:'checkbox',id:'s-'+s.id,checked:!P.offS.includes(s.id),onchange(){P.offS=flip(P.offS,s.id);draw()}});
     return el('label',{className:'sw'},el('span',{},s.name,el('small',{textContent:s.how==='failed'?'Not reachable at the last update':s.how==='remembered'?'Not reachable just now, showing its earlier stories':`${s.good} good, ${s.neutral} neutral, ${s.bad} held back`})),c)})]));
 }
+$('forget').onclick=()=>{P.no=[];P.yes=[];P.seen=[];P.ok=[];panel();draw()};
 $('savedBtn').onclick=()=>{savedView=!savedView;draw()};
 $('sort').onclick=()=>{P.sort=P.sort==='best'?'new':'best';n=25;draw()};
 $('q').oninput=()=>{q=$('q').value.toLowerCase().trim();n=25;draw()};

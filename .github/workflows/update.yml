@@ -42,6 +42,7 @@ jobs:
           key: scores-${{ github.run_id }}
           restore-keys: scores-
       - run: python3 tests/test_goodnews.py
+      - run: node tests/test_learn.js
       - run: python3 build.py site
       - name: Save what was read, even if a later step fails
         uses: actions/cache/save@v4
