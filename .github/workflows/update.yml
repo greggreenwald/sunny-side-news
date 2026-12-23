@@ -34,7 +34,7 @@ jobs:
             .cache/onnx_model.onnx
             .cache/tokenizer.json
           key: model-1
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: |
             .cache/scores.json
@@ -43,7 +43,13 @@ jobs:
           restore-keys: scores-
       - run: python3 tests/test_goodnews.py
       - run: python3 build.py site
-      - uses: actions/configure-pages@v5
+      - name: Save what was read, even if a later step fails
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .cache/scores.json
+            .cache/last.json
+          key: scores-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
