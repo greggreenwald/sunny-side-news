@@ -26,7 +26,7 @@ jobs:
           python-version: "3.13"
       - name: Install the AI reader (optional, the word rules work without it)
         continue-on-error: true
-        run: pip install --only-binary :all: -r requirements.txt
+        run: "pip install --only-binary=:all: -r requirements.txt"
       # The model is kept between runs, and so are answers for headlines already read.
       - uses: actions/cache@v4
         with:
