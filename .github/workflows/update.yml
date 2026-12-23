@@ -1,7 +1,7 @@
 name: Update the news
 on:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "11 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
