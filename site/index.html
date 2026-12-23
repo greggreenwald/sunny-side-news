@@ -199,7 +199,7 @@ function card(i){
   const by=el('div',{className:'by'},el('span',{textContent:`${i.pub}${i.also?.length?` and ${i.also.length} more`:''}, ${ago(i.d)}`,title:(i.also||[]).join(', ')}));
   by.append(el('button',{textContent:isS?'Saved':'Save',onclick(){P.saved=isS?P.saved.filter(s=>s.id!==i.id):[i,...P.saved];draw()}}));
   const isY=P.yes.some(s=>s.id===i.id);
-  if(!savedView&&i.v!=='open')by.append(el('button',{textContent:isY?'Liked':'More like this',onclick(){P.yes=isY?drop(P.yes,i):add1(P.yes,i);$('say').textContent='';draw()}}));
+  if(!savedView&&i.v!=='open')by.append(el('button',{textContent:isY?'👍 Liked':'👍 Like',onclick(){P.yes=isY?drop(P.yes,i):add1(P.yes,i);$('say').textContent='';draw()}}));
   if(!savedView)by.append(el('button',{textContent:i.v==='open'?'Not for me':'Not good news',onclick(){asking=asking===i.id?null:i.id;draw()}}));
   a.append(by);
   if(asking===i.id){
@@ -215,7 +215,7 @@ function panel(){
   for(const b of $('size').children)b.setAttribute('aria-pressed',b.dataset.v===P.size);
   const W=[...study()].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])), any=P.no.length+P.yes.length+P.seen.length+P.saved.length;
   const chips=(id,L)=>{$(id).replaceChildren(...L.slice(0,20).map(([w])=>{const b=el('button',{className:'chip',textContent:w+' ×',onclick(){P.ok=[...new Set([...P.ok,w])];panel();draw()}});b.setAttribute('aria-label','Forget '+w);return b}));$(id+'H').hidden=!L.length};
-  $('learnN').textContent=W.length?'Best first uses these. Tap one to forget it.':any?'Nothing in common yet. It needs a few more taps on similar stories.':'Tap “More like this” or “Not good news” under a few stories. Saving and opening stories count as liking them too. It all stays on this device.';
+  $('learnN').textContent=W.length?'Best first uses these. Tap one to forget it.':any?'Nothing in common yet. It needs a few more taps on similar stories.':'Tap 👍 or “Not good news” under a few stories. Saving and opening stories count as liking them too. It all stays on this device.';
   chips('ups',W.filter(x=>x[1]>0));chips('downs',W.filter(x=>x[1]<0));
   $('forget').hidden=!(P.no.length+P.yes.length+P.seen.length+P.ok.length);
   for(const b of $('strict').children)b.setAttribute('aria-pressed',b.dataset.v===P.level);
