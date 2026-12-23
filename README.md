@@ -33,6 +33,14 @@ If the AI model cannot load, the page still updates using the word rules alone.
 
 Topics, sources, muted words, follows and saved stories are changed on the page and stay on that phone. The page also learns there (`site/learn.js`): in best-first order, stories like the ones you liked, saved or opened move up, and stories like the ones you marked "Not good news" move down.
 
+## Most liked (optional)
+
+The "Most liked" button needs a shared count of everyone's thumbs up. `votes/` holds a small counter for a free Cloudflare account:
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/greggreenwald/sunny-side-news/tree/main/votes)
+
+Then put the address it gives you into `LIKES` near the top of the script in `site/index.html`. Until then the button stays hidden and likes stay on the device. The counter stores the story, a random id made on the reader's device, and a scrambled form of their network address that limits repeat likes. It stores no names.
+
 ## Known limits
 
 - It judges headlines, not whole articles, so it makes mistakes. "Show held-back headlines" lets you check.

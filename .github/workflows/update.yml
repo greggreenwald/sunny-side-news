@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 25
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.again.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -55,6 +55,13 @@ jobs:
         with:
           path: site
       - id: deploy
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # GitHub sometimes loses the upload for a moment, so try once more.
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+      - if: steps.deploy.outcome == 'failure'
+        id: again
         uses: actions/deploy-pages@v4
       # GitHub switches off schedules after 60 days without a commit, so make one a month.
       - name: Monthly heartbeat

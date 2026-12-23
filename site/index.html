@@ -62,7 +62,7 @@ label.sw span{flex:1}label.sw small{display:block;color:var(--dim);font-size:13p
 input[type=checkbox]{appearance:none;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;margin:0;flex:none;cursor:pointer}
 input[type=checkbox]::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}
 input[type=checkbox]:checked{background:var(--h2)}input[type=checkbox]:checked::after{left:23px}
-.seg{display:flex;background:var(--field);border-radius:22px}.seg button{flex:1;font-weight:600;padding:0 8px}
+#days{margin-top:10px}.seg{display:flex;background:var(--field);border-radius:22px}.seg button{flex:1;font-weight:600;padding:0 8px}
 form{display:flex;gap:8px;margin-block:8px}form input{flex:1;height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px}
 form button{background:var(--ink);color:var(--bg);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.body a{color:var(--act);overflow-wrap:anywhere}
@@ -82,16 +82,18 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
     <button id="open">Filters</button>
     <button id="sort">Best first</button>
     <button id="savedBtn" aria-pressed="false">Saved</button>
+    <button id="topBtn" aria-pressed="false" hidden>Most liked</button>
     <button id="fresh" hidden>Find fresh stories</button>
     <button id="find" aria-expanded="false">Search</button>
   </div>
+  <div class="seg" id="days" hidden><button data-v="1">Today</button><button data-v="3">3 days</button><button data-v="7">7 days</button><button data-v="30">30 days</button></div>
   <form id="qf" role="search" hidden><input id="q" type="search" autocomplete="off" placeholder="Search these stories" aria-label="Search these stories"></form>
   <p id="say" role="status"></p>
   <p id="note" hidden>Newest first, from trusted outlets and named reporters only. These are not sorted into good and bad, and being here does not mean a claim is proven.</p>
   <div id="list"></div>
   <button id="more" hidden>Show more</button>
 </main>
-<footer class="in"><p>Headlines and extracts belong to their publishers. Tap one to read the full story on their site. What you save, like or mute stays on this device.</p></footer>
+<footer class="in"><p>Headlines and extracts belong to their publishers. Tap one to read the full story on their site. <span id="priv">What you save, like or mute stays on this device.</span></p></footer>
 <dialog id="set" aria-labelledby="setT">
   <header><h2 id="setT">Filters</h2><button id="close" class="chip">Done</button></header>
   <div class="body">
@@ -129,11 +131,13 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
 <script src="learn.js"></script>
 <script>
 {
+// The address of the like counter in votes/. While it is empty, likes stay on the device and "Most liked" is hidden.
+const LIKES='';
 const $=i=>document.getElementById(i), KEY='sunny-side-v1';
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 const safe=u=>/^https?:\/\//.test(u)?u:'#';
 let q='';
-let P={sort:'best',offT:[],offS:[],mute:[],hide:[],saved:[],extra:[],level:'good',topic:'',who:'',follow:[],size:'1',home:0,no:[],yes:[],seen:[],ok:[]}, D=null, L8=new Map(), n=25, savedView=false, asking=null;
+let P={sort:'best',offT:[],offS:[],mute:[],hide:[],saved:[],extra:[],level:'good',topic:'',who:'',follow:[],size:'1',home:0,days:7,me:'',no:[],yes:[],seen:[],ok:[]}, D=null, L8=new Map(), n=25, savedView=false, topView=false, tops=null, asking=null;
 try{P={...P,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 const keep=()=>{P.hide=P.hide.slice(-500);P.no=P.no.slice(0,300);P.yes=P.yes.slice(0,300);P.seen=P.seen.slice(0,300);try{localStorage.setItem(KEY,JSON.stringify(P))}catch{}};
 const brief=i=>({id:i.id,t:i.t,s:i.s,pub:i.pub,topic:i.topic});
@@ -158,25 +162,27 @@ function best(L){
 // UFO stories (verdict "open") are not judged good or bad, so they appear only under their own button and newsmakers.
 const ufo=()=>P.topic==='ufo'&&!P.who, seen1=i=>i.v==='open'?ufo()||!!P.who||!!q&&!P.topic:P.level==='neutral'&&i.v==='neutral'||i.v==='good';
 const isWho=(i,w)=>w.startsWith('m:')?hasWord(i,w.slice(2)):(i.who||[]).includes(w);
-const shown=()=>savedView?P.saved:all().filter(i=>(!q||hit(i))&&seen1(i)&&(P.who?isWho(i,P.who):P.topic?i.topic===P.topic:!P.offT.includes(i.topic))&&!P.offS.includes(i.src)&&!P.hide.includes(i.id)&&!P.mute.some(w=>hasWord(i,w)));
+const shown=()=>savedView?P.saved:topView?(tops||[]).filter(i=>(!q||hit(i))&&!P.offS.includes(i.src)&&!P.hide.includes(i.id)&&!P.mute.some(w=>hasWord(i,w))):all().filter(i=>(!q||hit(i))&&seen1(i)&&(P.who?isWho(i,P.who):P.topic?i.topic===P.topic:!P.offT.includes(i.topic))&&!P.offS.includes(i.src)&&!P.hide.includes(i.id)&&!P.mute.some(w=>hasWord(i,w)));
 const topics=()=>Object.keys(D.topics).filter(t=>all().some(i=>i.topic===t));
-const pick=(label,on,go)=>{const b=el('button',{textContent:label,onclick(){savedView=false;n=25;go();draw()}});b.setAttribute('aria-pressed',on);return b};
+const pick=(label,on,go)=>{const b=el('button',{textContent:label,onclick(){savedView=topView=false;n=25;go();draw()}});b.setAttribute('aria-pressed',on);return b};
 
 function draw(){
   document.documentElement.style.setProperty('--big',P.size);
   keep();L8=study();
-  let L=shown();if(P.sort==='best'&&!savedView&&!ufo())L=best(L);
-  $('sort').hidden=ufo();$('note').hidden=!ufo()||savedView;
+  let L=shown();if(P.sort==='best'&&!savedView&&!topView&&!ufo())L=best(L);
+  $('sort').hidden=ufo()||topView;$('note').hidden=!ufo()||savedView||topView;
+  $('days').hidden=!topView;$('topBtn').setAttribute('aria-pressed',topView);
+  for(const b of $('days').children)b.setAttribute('aria-pressed',+b.dataset.v===P.days);
   $('sort').textContent=P.sort==='best'?'Best first':'Newest first';
   if(P.topic&&!topics().includes(P.topic))P.topic='';
-  $('topics').replaceChildren(pick('All good news',!P.topic&&!P.who&&!savedView,()=>{P.topic=P.who=''}),...topics().map(t=>pick(D.topics[t],P.topic===t&&!P.who&&!savedView,()=>{P.topic=t;P.who=''})));
+  $('topics').replaceChildren(pick('All good news',!P.topic&&!P.who&&!savedView&&!topView,()=>{P.topic=P.who=''}),...topics().map(t=>pick(D.topics[t],P.topic===t&&!P.who&&!savedView&&!topView,()=>{P.topic=t;P.who=''})));
   const W=[...P.follow.map(w=>({id:'m:'+w,name:w})),...(D.people||[]).filter(p=>P.topic?p.topic===P.topic||p.id===P.who:p.topic!=='ufo'||p.id===P.who).map(p=>({...p,c:D.items.filter(i=>(i.v==='good'||i.v==='open'&&p.topic==='ufo')&&i.who.includes(p.id)).length})).filter(p=>p.c||P.topic==='ufo'||p.id===P.who).sort((a,b)=>b.c-a.c).map(p=>({...p,name:p.c?`${p.name} (${p.c})`:p.name}))];
   $('who').parentNode.hidden=!W.length;
-  $('who').replaceChildren(...W.map(w=>pick(w.name,P.who===w.id&&!savedView,()=>{P.who=P.who===w.id?'':w.id})));
+  $('who').replaceChildren(...W.map(w=>pick(w.name,P.who===w.id&&!savedView&&!topView,()=>{P.who=P.who===w.id?'':w.id})));
   $('savedBtn').setAttribute('aria-pressed',savedView);
   $('savedBtn').textContent=P.saved.length?`Saved (${P.saved.length})`:'Saved';
   $('lede').textContent=`Updated ${ago(D.built)}`;
-  $('list').replaceChildren(...(L.length?L.slice(0,n).map(card):[el('p',{className:'none',textContent:q?'No stories match that search.':savedView?'Nothing saved yet. Tap Save under a story to keep it here.':P.who&&P.topic==='ufo'?'No headline from the last three weeks names them.':P.who?'No clearly good news about them this week. Choose “Good and neutral” under Filters to see more.':'No stories match. Turn on more topics or sources, or choose “Good and neutral” under Filters.'})]));
+  $('list').replaceChildren(...(L.length?L.slice(0,n).map(card):[el('p',{className:'none',textContent:q?'No stories match that search.':savedView?'Nothing saved yet. Tap Save under a story to keep it here.':topView?(tops?'No likes on stories from this time yet. Tap 👍 under a story you enjoy to start the list.':'Counting the likes…'):P.who&&P.topic==='ufo'?'No headline from the last three weeks names them.':P.who?'No clearly good news about them this week. Choose “Good and neutral” under Filters to see more.':'No stories match. Turn on more topics or sources, or choose “Good and neutral” under Filters.'})]));
   $('more').hidden=L.length<=n;
   homeHelp();
 }
@@ -185,7 +191,7 @@ let offer=null;
 const atHome=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches, iphone=/iPhone|iPod/.test(navigator.userAgent);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;if(D&&asking===null)draw()});
 function homeHelp(){
-  if(P.home||atHome()||savedView||!(offer||iphone&&!window.claude)||$('list').children.length<4)return;
+  if(P.home||atHome()||savedView||topView||!(offer||iphone&&!window.claude)||$('list').children.length<4)return;
   const done=()=>{P.home=1;draw()}, box=el('div',{className:'a2h'},el('h3',{textContent:'Keep this on your Home Screen'}));
   if(offer)box.append(el('p',{textContent:'It opens like an app, with no app store.'}),el('button',{textContent:'Add it',async onclick(){const o=offer;offer=null;o.prompt();await o.userChoice;done()}}));
   else box.append(el('p',{textContent:'Tap the Share button in your browser (a square with an arrow pointing up), then “Add to Home Screen”. If you do not see it, scroll the list or tap More.'}));
@@ -199,7 +205,7 @@ function card(i){
   const by=el('div',{className:'by'},el('span',{textContent:`${i.pub}${i.also?.length?` and ${i.also.length} more`:''}, ${ago(i.d)}`,title:(i.also||[]).join(', ')}));
   by.append(el('button',{textContent:isS?'Saved':'Save',onclick(){P.saved=isS?P.saved.filter(s=>s.id!==i.id):[i,...P.saved];draw()}}));
   const isY=P.yes.some(s=>s.id===i.id);
-  if(!savedView&&i.v!=='open')by.append(el('button',{textContent:isY?'👍 Liked':'👍 Like',onclick(){P.yes=isY?drop(P.yes,i):add1(P.yes,i);$('say').textContent='';draw()}}));
+  if(!savedView&&i.v!=='open')by.append(el('button',{textContent:(isY?'👍 Liked':'👍 Like')+(topView&&i.n?` (${i.n})`:''),onclick(){tell(i,!isY);P.yes=isY?drop(P.yes,i):add1(P.yes,i);$('say').textContent='';draw()}}));
   if(!savedView)by.append(el('button',{textContent:i.v==='open'?'Not for me':'Not good news',onclick(){asking=asking===i.id?null:i.id;draw()}}));
   a.append(by);
   if(asking===i.id){
@@ -215,7 +221,7 @@ function panel(){
   for(const b of $('size').children)b.setAttribute('aria-pressed',b.dataset.v===P.size);
   const W=[...study()].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])), any=P.no.length+P.yes.length+P.seen.length+P.saved.length;
   const chips=(id,L)=>{$(id).replaceChildren(...L.slice(0,20).map(([w])=>{const b=el('button',{className:'chip',textContent:w+' ×',onclick(){P.ok=[...new Set([...P.ok,w])];panel();draw()}});b.setAttribute('aria-label','Forget '+w);return b}));$(id+'H').hidden=!L.length};
-  $('learnN').textContent=W.length?'Best first uses these. Tap one to forget it.':any?'Nothing in common yet. It needs a few more taps on similar stories.':'Tap 👍 or “Not good news” under a few stories. Saving and opening stories count as liking them too. It all stays on this device.';
+  $('learnN').textContent=W.length?'Best first uses these. Tap one to forget it.':any?'Nothing in common yet. It needs a few more taps on similar stories.':'Tap 👍 or “Not good news” under a few stories. Saving and opening stories count as liking them too. What it learns stays on this device.';
   chips('ups',W.filter(x=>x[1]>0));chips('downs',W.filter(x=>x[1]<0));
   $('forget').hidden=!(P.no.length+P.yes.length+P.seen.length+P.ok.length);
   for(const b of $('strict').children)b.setAttribute('aria-pressed',b.dataset.v===P.level);
@@ -229,7 +235,23 @@ function panel(){
     return el('label',{className:'sw'},el('span',{},s.name,el('small',{textContent:s.how==='failed'?'Not reachable at the last update':s.how==='remembered'?'Not reachable just now, showing its earlier stories':`${D.topics.ufo===s.group?`${s.neutral} stories`:`${s.good} good, ${s.neutral} neutral, ${s.bad} held back`}`})),c)})]));
 }
 $('forget').onclick=()=>{P.no=[];P.yes=[];P.seen=[];P.ok=[];panel();draw()};
-$('savedBtn').onclick=()=>{savedView=!savedView;draw()};
+$('savedBtn').onclick=()=>{savedView=!savedView;topView=false;draw()};
+// Shared likes. Each device makes up a random id, so it counts once per story. Nothing else about the reader is sent.
+async function tell(i,on){
+  if(!LIKES)return;
+  P.me=P.me||crypto.randomUUID();
+  const row=tops?.find(x=>x.id===i.id);if(row)row.n=Math.max(0,row.n+(on?1:-1));
+  try{await fetch(LIKES+'/like',{method:'POST',keepalive:true,body:JSON.stringify({id:i.id,on,me:P.me})})}catch{}
+}
+async function loadTops(){
+  const d=P.days;tops=null;draw();
+  try{const r=await fetch(`${LIKES}/top?days=${d}`);if(!r.ok)throw 0;const j=await r.json();if(d===P.days&&topView){tops=j.items;draw()}}
+  catch{if(d===P.days&&topView){tops=[];draw();$('list').replaceChildren(el('p',{className:'none',textContent:'Could not reach the like counter. Try again in a minute.'}))}}
+}
+$('topBtn').hidden=!LIKES;
+if(LIKES)$('priv').textContent='What you save or mute stays on this device. A like adds one to a shared count, without your name.';
+$('topBtn').onclick=()=>{topView=!topView;savedView=false;asking=null;n=25;$('say').textContent='';topView?loadTops():draw()};
+$('days').onclick=e=>{const v=+e.target.dataset.v;if(v){P.days=v;n=25;loadTops()}};
 $('sort').onclick=()=>{P.sort=P.sort==='best'?'new':'best';n=25;draw()};
 $('q').oninput=()=>{q=$('q').value.toLowerCase().trim();n=25;draw()};
 $('qf').onsubmit=e=>{e.preventDefault();$('q').blur()};
@@ -242,7 +264,7 @@ $('find').onclick=()=>{const f=$('qf');f.hidden=!f.hidden;$('find').setAttribute
 $('strict').onclick=e=>{const v=e.target.dataset.v;if(v){P.level=v;panel();draw()}};
 $('mf').onsubmit=e=>{e.preventDefault();const w=$('mw').value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();if(w){P.mute=[...new Set([...P.mute,w])];$('mw').value='';panel();draw()}};
 $('wf').onsubmit=e=>{e.preventDefault();const w=$('ww').value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();if(w){P.follow=[...new Set([w,...P.follow])];P.who='m:'+w;$('ww').value='';panel();draw()}};
-$('copy').onclick=async()=>{const L=(P.sort==='best'&&!savedView&&!ufo()?best(shown()):shown()).slice(0,15);try{await navigator.clipboard.writeText((ufo()?'UFO news, ':'Good news, ')+new Date().toLocaleDateString(undefined,{dateStyle:'long'})+'\n\n'+L.map(i=>`${i.t} (${i.pub})\n${i.u}`).join('\n\n'));$('copy').textContent=`Copied ${L.length} stories, ready to paste`}catch{$('copy').textContent='This browser blocked copying'}};
+$('copy').onclick=async()=>{const L=(P.sort==='best'&&!savedView&&!topView&&!ufo()?best(shown()):shown()).slice(0,15);try{await navigator.clipboard.writeText((ufo()?'UFO news, ':'Good news, ')+new Date().toLocaleDateString(undefined,{dateStyle:'long'})+'\n\n'+L.map(i=>`${i.t} (${i.pub})\n${i.u}`).join('\n\n'));$('copy').textContent=`Copied ${L.length} stories, ready to paste`}catch{$('copy').textContent='This browser blocked copying'}};
 $('heldBtn').onclick=async()=>{try{const h=await(await fetch('held.json')).json();$('held').replaceChildren(...h.slice(0,150).map(i=>el('li',{},el('a',{href:safe(i.u),target:'_blank',rel:'noopener noreferrer',textContent:i.t}),` (held for: ${i.why})`)))}catch{$('held').replaceChildren(el('li',{textContent:'Could not load the list.'}))}};
 
 // When the page itself has changed since this device last saw it, load the new version, once.
@@ -266,7 +288,7 @@ document.addEventListener('visibilitychange',async()=>{
 let busy=false;
 async function refresh(){
   if(busy||!D)return;busy=true;$('again').textContent='Checking…';
-  try{const how=await latest();if(how==='reload')return;asking=null;n=25;draw();$('say').textContent=how==='same'?'You have the latest. New stories are gathered about once an hour.':'New stories are in.'}
+  try{const how=await latest();if(how==='reload')return;asking=null;n=25;topView?await loadTops():draw();$('say').textContent=how==='same'?'You have the latest. New stories are gathered about once an hour.':'New stories are in.'}
   catch{$('say').textContent='Could not reach the news. Check your connection and try again.'}
   $('again').textContent='Refresh';busy=false;
 }
@@ -293,7 +315,7 @@ async function claudeSetup(){
       const got=JSON.parse(r.text.slice(r.text.indexOf('['),r.text.lastIndexOf(']')+1)).filter(x=>x.t&&x.u&&real.has(norm(x.u)));
       const now=new Date().toISOString(), have=new Set(all().map(i=>i.u));
       const add=got.filter(x=>!have.has(x.u)).map(x=>({id:'c'+norm(x.u),t:String(x.t),s:String(x.s||''),u:x.u,d:now,src:'claude',pub:String(x.pub||'Web')+', found by Claude',topic:D.topics[x.topic]?x.topic:'other',v:'good',why:'',who:P.who&&!P.who.startsWith('m:')?[P.who]:[]}));
-      P.extra=[...add,...P.extra].slice(0,60);n=25;draw();
+      P.extra=[...add,...P.extra].slice(0,60);topView=false;n=25;draw();
       $('say').textContent=add.length?`Added ${add.length} fresh stories at the top.`:'Nothing new found this time.';
     }catch(e){$('say').textContent=e?.code==='rate_limited'?'Claude is busy or your limit is reached. Try later.':'The search did not work this time. Try again later.'}
     b.disabled=false;
