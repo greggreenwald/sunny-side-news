@@ -140,4 +140,20 @@ class Tidy(unittest.TestCase):
         self.assertTrue(build.mild("Bracketology: Houston, Arizona have the Big 12 thriving", "", "culture"))
         self.assertFalse(build.mild("School launches farm program for 75 girls", "", "people"))
 
+class Gentle(unittest.TestCase):
+    def test_grim_opening_is_not_shown(self):
+        oil = "Nivatha Balendra was only 17 in 2013, when a train carrying crude oil derailed in Quebec. Less than 160 miles from her home, the crash killed 47 people and spilled millions of liters of oil."
+        self.assertEqual(build.shorten(oil, gentle=True), "")
+        self.assertEqual(build.shorten(oil + " Balendra now turns used cooking oil into soap.", gentle=True), "Balendra now turns used cooking oil into soap.")
+        self.assertEqual(build.shorten("A dying woman didn't want a stranger in her house. She changed her mind.", gentle=True), "")
+        kind = "The students sold hot chocolate. They raised $4,500 for their teacher."
+        self.assertEqual(build.shorten(kind, gentle=True), kind)
+
+    def test_end_to_end(self):
+        src = {"id": "g", "name": "G", "group": "G", "trust": 2, "topic": "people"}
+        it = {"title": "Today's cooking oil could become tomorrow's soap", "link": "https://g.example/a?utm_source=rss&id=7&adt_ei={{ subscriber.email_address }}#top", "date": build.NOW, "pub": "", "summary": "The crash killed 47 people. Volunteers now make soap from old oil. The post Soap appeared first on G ."}
+        row = build.collect([(src, [it], "direct", "")])[0][0]
+        self.assertEqual((row["s"], row["u"]), ("Volunteers now make soap from old oil.", "https://g.example/a?id=7#top"))
+        self.assertFalse([k for k in row if k.startswith("_")])
+
 unittest.main()

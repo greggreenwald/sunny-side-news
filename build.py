@@ -6,7 +6,7 @@ import urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
-from goodnews import JUNK, judge, mild, topic_of
+from goodnews import JUNK, grim, judge, mild, topic_of
 import ufo
 
 ROOT = Path(__file__).parent
@@ -110,17 +110,39 @@ def sentences(s):
             out.append(part)
     return out
 
-def shorten(s, most=280):
-    """Whole sentences, up to about three lines. Only a very long first sentence is cut."""
+# A sentence that leans on the one before it, so it cannot open an extract.
+LEANS = re.compile(r"^[\"“‘]?(he|she|they|it|his|her|their|its|this|that|these|those|but|and|so|yet|however|instead|then|now|each|both|there)\b", re.I)
+def shorten(s, most=280, gentle=False):
+    """Whole sentences, up to about three lines. Only a very long first sentence is cut.
+    gentle leaves out sentences that are grim by themselves. If nothing is left, the headline stands alone."""
     parts = [p for p in sentences(s) if not PLUG.search(p)]
     if len(parts) > 1 and not re.search(r"[.!?][\"”’)]*$", parts[-1].replace("...", "…")):
         parts.pop()             # the feed stopped partway through this one
+    if gentle and any(grim(p) for p in parts[:4]):
+        whole, parts = parts, []
+        for i, p in enumerate(whole[:6]):
+            follows = i and parts and parts[-1] is whole[i - 1]
+            if not grim(p) and (follows or not i or not LEANS.search(p)):
+                parts.append(p)
     text = ""
     for p in parts:
         if text and len(text) + len(p) >= most:
             break
         text = (text + " " + p).strip()
     return text if len(text) <= most + 60 else text[:most].rsplit(" ", 1)[0].rstrip(",.;:") + "…"
+
+def trim(summary):
+    """Drop the publisher's sign-off at the end."""
+    return re.sub(r"\s*(The post .* (appeared first|first appeared) on .*|Read more\.*|Continue reading.*|\[(…|\.\.\.|&#8230;)\])\s*$", "", summary)
+
+def plain_link(u):
+    """Drop tracking codes and unfilled newsletter placeholders from an address."""
+    if "?" not in u:
+        return u
+    base, _, query = u.partition("?")
+    query, hash_, frag = query.partition("#")
+    keep = [q for q in query.split("&") if q and not re.match(r"(utm_\w+|at_\w+|adt_\w+|mc_\w+|fbclid|gclid|source)=", q, re.I) and "{" not in q and "%7B" not in q]
+    return base + ("?" + "&".join(keep) if keep else "") + hash_ + frag
 
 def tidy(src, it):
     title, summary, pub = it["title"], it["summary"], it["pub"]
@@ -132,7 +154,7 @@ def tidy(src, it):
         summary = summary[len(title):].strip(" -:|")
     if re.match(r"https?:", pub):
         pub = ""                # some feeds put a picture's address where the publisher goes
-    summary = re.sub(r"\s*(The post .* (appeared first|first appeared) on .*|Read more\.*|Continue reading.*|\[(…|\.\.\.|&#8230;)\])\s*$", "", summary)
+    summary = trim(summary)
     summary = shorten(summary)
     if pub == "YouTube" and "newsnationnow.com" in it.get("home", ""):
         pub = "NewsNation"
@@ -181,7 +203,7 @@ def collect(results, people=(), scorer=None):
                 if pub != twin["pub"] and pub not in twin["also"]:
                     twin["also"].append(pub)
                 continue
-            row = {"id": hashlib.sha1(it["link"].encode()).hexdigest()[:10], "t": title, "s": summary, "u": it["link"],
+            row = {"id": hashlib.sha1(it["link"].encode()).hexdigest()[:10], "t": title, "s": summary, "u": plain_link(it["link"]), "_raw": it["summary"],
                    "d": date.strftime("%Y-%m-%dT%H:%M:%SZ"), "src": src["id"], "pub": pub,
                    "topic": "ufo" if is_ufo else topic_of(title, summary, who[0]["topic"] if who else src.get("topic")), "also": [], "_trust": src["trust"], "who": list(dict.fromkeys([p["id"] for p in people if p["rx"].search(title)] + src.get("who", [])))}
             seen.append((w, row))
@@ -192,7 +214,7 @@ def collect(results, people=(), scorer=None):
     status.sort(key=lambda s: order.index(s["id"]))
     # UFO stories are not judged good or bad. Verdict "open" keeps them under their own button.
     for row in [r for r in rows if r["topic"] == "ufo"]:
-        row.pop("_trust")
+        row.pop("_trust"); row.pop("_raw")
         row.update(v="open", why="", r=1.6)
         counts[row["src"]]["neutral"] += 1
         kept.append(row)
@@ -202,6 +224,9 @@ def collect(results, people=(), scorer=None):
         counts[row["src"]][verdict] += 1
         row.update(v=verdict, why=why, _score=score)
         row["r"] = rank(row)
+        raw = row.pop("_raw")
+        if row["s"] and verdict != "bad":
+            row["s"] = shorten(re.sub(r"^" + re.escape(row["t"]) + r"[\s\-:|]*", "", trim(raw)), gentle=True) if any(map(grim, sentences(row["s"]))) else row["s"]
         if verdict == "good" and mild(row["t"], row["s"], row["topic"]):
             row["m"] = 1        # shown under its own topic, not in All good news
         (held if verdict == "bad" else kept).append(row)
