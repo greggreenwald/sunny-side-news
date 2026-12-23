@@ -306,6 +306,9 @@ def main(out):
     (out / "feed.xml").write_text(rss("And Now, Good News", good[:100]))
     for k, name in TOPIC_NAMES.items():
         (out / f"feed-{k}.xml").write_text(rss(f"And Now, Good News: {name}", [r for r in kept if r["topic"] == k and r["v"] in ("good", "open")][:60]))
+    day = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
+    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        f"<url><loc>https://andnowgoodnews.com/</loc><lastmod>{day}</lastmod></url><url><loc>https://andnowgoodnews.com/about</loc></url></urlset>\n")
     (out / "feeds.opml").write_text('<?xml version="1.0" encoding="UTF-8"?><opml version="2.0"><head><title>My news sources</title></head><body>' + "".join(
         f'<outline type="rss" text={quoteattr(s["name"])} xmlUrl={quoteattr(s["url"])}/>' for s in sources if s.get("url")) + "".join(f'<outline type="rss" text={quoteattr(n)} xmlUrl={quoteattr(u)}/>' for s in sources for n, u in s.get("feeds", {}).items()) + "</body></opml>")
     seen_topics, digest = collections.Counter(), []
