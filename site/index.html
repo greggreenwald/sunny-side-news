@@ -213,7 +213,7 @@ function fitWho(){
 addEventListener('resize',()=>{if(D)fitWho()});document.fonts?.ready.then(()=>{if(D)fitWho()});
 // The Sunday newsletter. One box is kept and moved, so a half-typed address survives a redraw.
 const letterBox=(()=>{
-  const inp=el('input',{type:'email',id:'mail',required:true,autocomplete:'email',maxLength:254}), go=el('button',{textContent:'Sign me up'}), msg=el('p',{className:'fine',textContent:'Free, no ads. Stop any time with one tap.'}), f=el('form',{},el('label',{htmlFor:'mail',textContent:'Your email address'}),inp,go), box=el('div',{className:'a2h letter'},el('h3',{textContent:'Five good things, every Sunday'}),el('p',{textContent:'Our five favorite stories of the week, in your inbox on Sunday morning.'}),f,msg);
+  const inp=el('input',{type:'email',id:'mail',required:true,autocomplete:'email',maxLength:254}), go=el('button',{textContent:'Sign me up'}), msg=el('p',{className:'fine',textContent:'Free, no ads. Now and then, a note from Greg too. Stop any time with one tap.'}), f=el('form',{},el('label',{htmlFor:'mail',textContent:'Your email address'}),inp,go), box=el('div',{className:'a2h letter'},el('h3',{textContent:'Five good things, every Sunday'}),el('p',{textContent:'Our five favorite stories of the week, in your inbox on Sunday morning.'}),f,msg);
   msg.setAttribute('role','status');
   f.onsubmit=async e=>{e.preventDefault();go.disabled=true;msg.textContent='One moment…';
     let s=0,j={};try{const r=await fetch(LIKES+'/join',{method:'POST',body:JSON.stringify({email:inp.value})});s=r.status;j=await r.json()}catch{}
@@ -311,7 +311,7 @@ async function loadTops(){
   catch{if(d===P.days&&topView){tops=[];draw();$('list').replaceChildren(el('p',{className:'none',textContent:'Could not reach the like counter. Try again in a minute.'}))}}
 }
 $('topBtn').hidden=!LIKES;
-if(LIKES)$('priv').textContent='What you save or mute stays on this device. A like adds one to a shared count, without your name.'+(LETTER?' If you sign up for the newsletter, your address is used only for that.':'');
+if(LIKES)$('priv').textContent='What you save or mute stays on this device. A like adds one to a shared count, without your name.'+(LETTER?' If you sign up for the newsletter, you get the Sunday email and, now and then, a note from Greg about this page. Your address is never sold or given away.':'');
 $('topBtn').onclick=()=>{topView=!topView;savedView=false;asking=null;n=25;$('say').textContent='';topView?loadTops():draw()};
 $('days').onclick=e=>{const v=+e.target.dataset.v;if(v){P.days=v;n=25;loadTops()}};
 $('sort').onclick=()=>{P.sort=P.sort==='best'?'new':'best';n=25;draw()};
