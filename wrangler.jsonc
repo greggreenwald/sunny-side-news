@@ -1,0 +1,9 @@
+{
+  // The page itself on Cloudflare: plain files, no code. .github/workflows/update.yml sends them each hour.
+  // The like counter is a separate program, in votes/.
+  "name": "good-news-page",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site" },
+  "workers_dev": true,
+  "preview_urls": false
+}
