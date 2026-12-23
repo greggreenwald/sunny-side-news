@@ -90,4 +90,24 @@ class T(unittest.TestCase):
     def test_atom(self):
         raw = b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Hi</title><link rel="alternate" href="https://a.example/"/><updated>2026-12-01T00:00:00Z</updated></entry></feed>'
         self.assertEqual(build.parse(raw)[0]["link"], "https://a.example/")
+    def test_ufo_topic(self):
+        def run(title, link, how="search", summary="", topic="ufo"):
+            src = {"id": "u", "name": "U", "group": "G", "trust": 0, "topic": topic, **({"ufo": how} if how else {})}
+            return build.collect([(src, [{"title": title, "link": link, "date": build.NOW, "pub": "", "summary": summary}], "direct", "")])[0]
+        ok = run("Senators press Pentagon on missing UAP reports", "https://www.politico.com/x")
+        self.assertEqual((ok[0]["topic"], ok[0]["v"]), ("ufo", "open"))
+        self.assertTrue(run("Ross Coulthart: Pentagon is playing games with disclosure", "https://www.newsnationnow.com/x"))
+        self.assertTrue(run("81 new UAP files go online", "https://www.war.gov/x"))
+        self.assertTrue(run("Army helicopter nearly crashed into UAP, files show", "https://thehill.com/x"))
+        for title, link in [("Senators press Pentagon on missing UAP reports", "https://curiosmos.com/x"),
+                            ("LEGO UFO flyer is a set close to our hearts", "https://www.space.com/x"),
+                            ("From smoke object to missile lock: 10 weirdest UFO reports", "https://www.foxnews.com/x"),
+                            ("Senate passes farm bill after long debate", "https://www.politico.com/x"),
+                            ("Senators press Pentagon on missing UAP reports", "https://notpolitico.com/x")]:
+            self.assertEqual(run(title, link), [], title)
+        self.assertEqual(run("Reiki studio called UFO wins award for kindness", "https://blog.example/x", how=None, topic="people"), [])
+        srcs = [({"id": i, "name": i, "group": "G", "trust": 0, "topic": "ufo", "ufo": "search"}, [{"title": t, "link": u, "date": build.NOW, "pub": i, "summary": ""}], "direct", "")
+                for i, t, u in [("A", "Pentagon releases declassified UFO files from federal agencies", "https://apnews.com/1"), ("B", "Trump administration unveils new batch of UAP footage", "https://www.cnn.com/2")]]
+        kept = build.collect(srcs)[0]
+        self.assertEqual((len(kept), kept[0]["also"]), (1, ["B"]))
 unittest.main()

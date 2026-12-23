@@ -27,6 +27,12 @@
     {"id": "wwf", "name": "World Wildlife Fund", "topic": "planet", "find": "\"World Wildlife Fund\"", "match": ["World Wildlife Fund", "WWF"]},
     {"id": "andres", "name": "José Andrés, World Central Kitchen", "topic": "people", "find": "\"World Central Kitchen\" OR \"José Andrés\"", "match": ["World Central Kitchen", "José Andrés", "Jose Andres"]},
     {"id": "scott", "name": "MacKenzie Scott", "topic": "people", "find": "\"MacKenzie Scott\"", "match": ["MacKenzie Scott"]},
-    {"id": "specialolympics", "name": "Special Olympics", "topic": "culture", "find": "\"Special Olympics\"", "match": ["Special Olympics"]}
+    {"id": "specialolympics", "name": "Special Olympics", "topic": "culture", "find": "\"Special Olympics\"", "match": ["Special Olympics"]},
+    {"id": "coulthart", "name": "Ross Coulthart", "topic": "ufo", "find": "\"Ross Coulthart\"", "match": ["Coulthart"]},
+    {"id": "knapp", "name": "George Knapp", "topic": "ufo", "find": "\"George Knapp\" UFO", "match": ["George Knapp"]},
+    {"id": "corbell", "name": "Jeremy Corbell", "topic": "ufo", "find": "\"Jeremy Corbell\"", "match": ["Corbell"]},
+    {"id": "michels", "name": "Jesse Michels", "topic": "ufo", "find": "\"Jesse Michels\"", "match": ["Jesse Michels"]},
+    {"id": "loeb", "name": "Avi Loeb, Harvard", "topic": "ufo", "find": "\"Avi Loeb\"", "match": ["Loeb"]},
+    {"id": "nolan", "name": "Garry Nolan, Stanford", "topic": "ufo", "find": "\"Garry Nolan\"", "match": ["Garry Nolan"]}
   ]
 }

@@ -41,6 +41,10 @@ Topics, sources, muted words, follows and saved stories are changed on the page 
 
 Test with `python3 tests/test_goodnews.py`; build with `python3 build.py site`.
 
+## The UFO topic
+
+These stories are not sorted into good and bad, so they appear only under their own button. A story gets in when it comes from an outlet marked `"ufo": "all"` in `sources.json`, or from a publisher on the `TRUSTED` list in `ufo.py` with a headline on the subject. Listicles, games, films and repeats of the same Pentagon file release are left out or folded together. Being listed does not mean a claim is proven.
+
 ## Credits
 
 Header photo from [Unsplash](https://unsplash.com), used under the [Unsplash License](https://unsplash.com/license).
