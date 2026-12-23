@@ -47,7 +47,7 @@ article{padding:20px 0;border-bottom:1px solid var(--line)}
 #list{zoom:var(--big,1)}article h2{font-size:22px;line-height:1.28}article:first-child h2{font-size:clamp(27px,6.4vw,36px);line-height:1.15}
 article a{color:inherit;text-decoration:none}article a:hover{text-decoration:underline}
 article p{margin:8px 0 0;color:var(--soft);font-size:17px;line-height:1.5}
-.joke p{margin:4px 0;font-size:1.06em}.joke button{margin-top:10px}.letter input{display:block;width:100%;box-sizing:border-box;margin:6px 0 10px}.letter .fine{margin:10px 0 0}.letter form{display:block}.letter label{font-weight:600}.a2h.letter button{background:var(--ink);color:var(--bg);padding-inline:20px}.a2h{padding:16px;margin:16px 0;background:var(--field);border-radius:14px}.a2h h3{font-size:19px}.a2h p{margin:6px 0 12px}.a2h button{background:var(--bg);font-weight:600;margin-right:8px}
+.joke p{margin:4px 0;font-size:1.06em}.joke .punch{font-weight:600;margin-top:12px}.joke button{margin-top:10px}.letter input{display:block;width:100%;box-sizing:border-box;margin:6px 0 10px}.letter .fine{margin:10px 0 0}.letter form{display:block}.letter label{font-weight:600}.a2h.letter button{background:var(--ink);color:var(--bg);padding-inline:20px}.a2h{padding:16px;margin:16px 0;background:var(--field);border-radius:14px}.a2h h3{font-size:19px}.a2h p{margin:6px 0 12px}.a2h button{background:var(--bg);font-weight:600;margin-right:8px}
 footer{border-top:1px solid var(--line);color:var(--dim);font-size:15px;padding-block:20px 40px}footer p{margin:0}
 .by{display:flex;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:14px;color:var(--dim)}
 .by span{flex:1 0 100%}.by button:first-of-type{margin-left:-10px}#forget{margin-top:14px}.by button{color:var(--act);font-weight:600;padding:0 10px}
@@ -227,7 +227,7 @@ async function joke(){
   try{jokes??=await(await fetch('jokes.json')).json()}catch{return}
   if(!spot.isConnected||$('list').querySelector('.joke'))return;
   const t=new Date(), day=Math.floor(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5), [a,b]=jokes[(day*17+more)%jokes.length];
-  spot.after(el('div',{className:'a2h joke'},el('h3',{textContent:'Today’s smile'}),el('p',{textContent:a}),el('p',{textContent:b}),el('button',{textContent:'Another one',onclick(){more++;$('list').querySelector('.joke').remove();joke()}})));
+  spot.after(el('div',{className:'a2h joke'},el('h3',{textContent:'Today’s smile'}),el('p',{textContent:a}),el('p',{className:'punch',textContent:b}),el('button',{textContent:'Another one',onclick(){more++;$('list').querySelector('.joke').remove();joke()}})));
 }
 // Quiet, at the very bottom, and never asked for.
 $('spread').onclick=async()=>{
