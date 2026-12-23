@@ -38,7 +38,7 @@ nav{background:var(--bg);border-bottom:1px solid var(--line)}
 #topics{flex-wrap:wrap;overflow:visible}
 .row button,.chip{flex:none;background:var(--field);font-weight:600}
 [aria-pressed=true]{background:var(--ink)!important;color:var(--bg)}
-.who{padding-top:12px;display:flex;align-items:center;gap:12px}.who h3{font-size:17px;flex:none}.who .row{flex:1;padding-block:2px;padding-right:36px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 44px),#0000);mask:linear-gradient(90deg,#000 calc(100% - 44px),#0000)}
+.who{padding-top:12px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:7px 8px}.who h3{line-height:44px;margin-right:4px}#who .more{background:none;border:1.5px solid var(--line)}.who h3{font-size:17px;flex:none}.who .row{display:contents}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:14px 4px}
 .tools button{flex:none;border:1.5px solid var(--line);font-weight:600}
 #qf{margin:10px 0 0}#q{border-radius:22px;padding:0 16px}
@@ -71,7 +71,7 @@ form{display:flex;gap:8px;margin-block:8px}form input{flex:1;height:44px;border:
 form button{background:var(--ink);color:var(--bg);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.body a{color:var(--act);overflow-wrap:anywhere}
 .held li{margin-bottom:8px;font-size:15px}.held{padding-left:20px}
-@media(max-width:480px){.top{height:168px;background-position:0 0,66% 70%}.top .in{padding-top:16px}#topics{gap:7px 6px}#topics button,.tools button{padding-inline:11px;font-size:15px}.tools{gap:6px}}
+@media(max-width:480px){.top{height:168px;background-position:0 0,66% 70%}.top .in{padding-top:16px}#topics{gap:7px 6px}#topics button,.tools button,#who button{padding-inline:11px;font-size:15px}.tools{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -182,7 +182,9 @@ function draw(){
   $('topics').replaceChildren(pick('All good news',!P.topic&&!P.who&&!savedView&&!topView,()=>{P.topic=P.who=''}),...topics().map(t=>pick(D.topics[t],P.topic===t&&!P.who&&!savedView&&!topView,()=>{P.topic=t;P.who=''})));
   const W=[...P.follow.map(w=>({id:'m:'+w,name:w})),...(D.people||[]).filter(p=>P.topic?p.topic===P.topic||p.id===P.who:p.topic!=='ufo'||p.id===P.who).map(p=>({...p,c:D.items.filter(i=>(i.v==='good'||i.v==='open'&&p.topic==='ufo')&&i.who.includes(p.id)).length})).filter(p=>p.c||P.topic==='ufo'||p.id===P.who).sort((a,b)=>b.c-a.c).map((p,j,A)=>({...p,k:P.topic?j:A.slice(0,j).filter(x=>x.topic===p.topic).length})).sort((a,b)=>a.k-b.k||b.c-a.c).map(p=>({...p,name:p.c?`${p.name} (${p.c})`:p.name}))];
   $('who').parentNode.hidden=!W.length;
-  $('who').replaceChildren(...W.map(w=>pick(w.name,P.who===w.id&&!savedView&&!topView,()=>{P.who=P.who===w.id?'':w.id})));
+  // A comma splits a person from their company. The button shows the person; the full name is read aloud and shown on hover.
+  $('who').replaceChildren(...W.sort((a,b)=>(b.id===P.who)-(a.id===P.who)).map(w=>{const b=pick(w.name.replace(/,[^(]*(?= \(|$)/,''),P.who===w.id&&!savedView&&!topView,()=>{P.who=P.who===w.id?'':w.id;whoOpen=false});b.title=w.name;b.setAttribute('aria-label',w.name);return b}));
+  fitWho();
   $('savedBtn').setAttribute('aria-pressed',savedView);
   $('savedBtn').textContent=P.saved.length?`Saved (${P.saved.length})`:'Saved';
   $('lede').textContent=`Updated ${ago(D.built)}`;
@@ -191,6 +193,18 @@ function draw(){
   if(L.length&&L.length<=n&&!q&&!savedView&&!topView)$('list').append(el('p',{className:'none',textContent:'You’re all caught up.'}));
   homeHelp();
 }
+// Show the names that fit on one line, with a More button for the rest.
+let whoOpen=false;
+function fitWho(){
+  const R=$('who'), top=R.parentNode.querySelector('h3').offsetTop;R.querySelector('.more')?.remove();
+  const all=[...R.children];for(const b of all)b.hidden=false;
+  if(!all.length||all.at(-1).offsetTop===top)return;
+  const m=el('button',{className:'more',onclick(){whoOpen=!whoOpen;fitWho();$('who').querySelector('.more')?.focus()}});m.setAttribute('aria-expanded',whoOpen);
+  m.textContent=whoOpen?'Fewer':`More (${all.length})`;R.append(m);
+  if(!whoOpen)for(let k=all.length;k-->0&&m.offsetTop!==top;)all[k].hidden=true;
+  const off=all.filter(b=>b.hidden).length;if(!whoOpen)m.textContent=off===all.length?`Show all ${off}`:`More (${off})`;
+}
+addEventListener('resize',()=>{if(D)fitWho()});document.fonts?.ready.then(()=>{if(D)fitWho()});
 // Android and desktop Chrome can add the page for you. An iPhone cannot, so it gets the steps.
 let offer=null;
 const atHome=()=>navigator.standalone||matchMedia('(display-mode: standalone)').matches, iphone=/iPhone|iPod/.test(navigator.userAgent);
