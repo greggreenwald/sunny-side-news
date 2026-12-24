@@ -301,6 +301,8 @@ def collect(results, people=(), scorer=None):
             row = {"id": hashlib.sha1(it["link"].encode()).hexdigest()[:10], "t": title, "s": summary, "u": plain_link(it["link"]), "_raw": it["summary"],
                    "d": date.strftime("%Y-%m-%dT%H:%M:%SZ"), "src": src["id"], "pub": pub,
                    "topic": "ufo" if is_ufo else topic_of(title, summary, who[0]["topic"] if who else src.get("topic")), "also": [], "_trust": src["trust"], "who": list(dict.fromkeys([p["id"] for p in people if p["rx"].search(title)] + src.get("who", [])))}
+            if src.get("web_only"):      # permission covers a website, not a newsletter or an outgoing feed
+                row["w"] = 1
             if cleaner:         # the same story on a page with fewer ads: send readers there instead
                 row["also"] = [p for p in dict.fromkeys(twin["also"] + [twin["pub"]]) if p != pub]
                 row["who"] = list(dict.fromkeys(row["who"] + twin["who"]))
@@ -411,10 +413,11 @@ def main(out):
                        "held": len(held), "ai": ai, "items": kept})
     dump("held.json", held)
     good = [r for r in kept if r["v"] == "good" and not r.get("m")]
+    send = lambda rows: [r for r in rows if not r.get("w")]
     top = sorted(good, key=lambda r: r["r"] - .28 * (NOW - dt.datetime.fromisoformat(r["d"].replace("Z", "+00:00"))).total_seconds() / 86400, reverse=True)
-    (out / "feed.xml").write_text(rss("And Now, Good News", good[:100]))
+    (out / "feed.xml").write_text(rss("And Now, Good News", send(good)[:100]))
     for k, name in TOPIC_NAMES.items():
-        (out / f"feed-{k}.xml").write_text(rss(f"And Now, Good News: {name}", [r for r in kept if in_topic(r, k) and r["v"] in ("good", "open")][:60], "Listed because it is interesting. Being here does not mean a claim is proven." if k == "ufo" else "Only the good news"))
+        (out / f"feed-{k}.xml").write_text(rss(f"And Now, Good News: {name}", send(r for r in kept if in_topic(r, k) and r["v"] in ("good", "open"))[:60], "Listed because it is interesting. Being here does not mean a claim is proven." if k == "ufo" else "Only the good news"))
     day = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
         f"<url><loc>https://andnowgoodnews.com/</loc><lastmod>{day}</lastmod></url><url><loc>https://andnowgoodnews.com/about</loc></url><url><loc>https://andnowgoodnews.com/privacy</loc></url><url><loc>https://andnowgoodnews.com/send</loc></url></urlset>\n")

@@ -25,7 +25,7 @@ JUNK = re.compile(r"horoscope|\bannual report\b|memo series|^release: |^a quote 
 
 # Any one of these in a headline holds the story back.
 HARD = r"""
-dead|die|dies|died|deceased|dying|deaths?|deadly|killed|killing|kills|killer|fatal\w*|murder\w*|homicide\w*|manslaughter|slain|corpse|obituary|mourn\w*|grief|posthumous\w*|remembering|in memoriam|legacy of|the late|late (singer|actor|actress|star|musician|founder|president|father|mother)|griev\w+|passed away|funeral
+dead|die|dies|died|deceased|dying|deaths?|deadly|killed|killing|kills|killer|fatal\w*|murder\w*|homicide\w*|manslaughter|slain|corpse|obituary|mourn\w*|grief|posthumous\w*|pass(es|ed) away|remembering|in memoriam|legacy of|the late|late (singer|actor|actress|star|musician|founder|president|father|mother)|griev\w+|passed away|funeral
 wars?|warfare|airstrikes?|air strikes?|missiles?|bomb\w*|troops|invasion|invade\w*|hostages?|militants?|terror\w*|genocide|drone strikes?|casualt\w+|nuclear weapons?|military strikes?
 shooting|shootings|gunman|gunmen|shot (at|by|in|during)|stabb\w+|assault\w*|rape\w*|raping|abus\w+|kidnap\w*|abduct\w*|traffick\w+|molest\w*|robber\w*|arrest\w*|convicted|sentenced|prison|jailed|indict\w*|felony|manhunt|suspects?|police say|violen\w+|torture\w*
 suicid\w*|self-harm|overdos\w+

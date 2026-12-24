@@ -334,6 +334,16 @@ class Rules(unittest.TestCase):
         it = lambda t, by: {"title": t, "link": "https://a.example/" + t[:4], "date": build.NOW, "pub": "", "by": by, "summary": ""}
         rows = build.collect([(src, [it("Volunteers save beloved old forest", "Ann Lee"), it("Neighbors rebuild family's home together", ""), it("Best jobs help happy veterans", "Bo"), it("Town plants thousand trees together", "Guest Contributor")], "direct", "")])[0]
         self.assertEqual([r["pub"] for r in rows], ["Lib, by Ann Lee"])
+    def test_website_only_publishers_are_marked(self):
+        it = {"title": "Neighbors rescued a puppy", "link": "https://a.org/1", "date": build.NOW, "pub": "", "by": "", "home": "", "summary": ""}
+        for flag in (True, False):
+            src = {"id": "a", "name": "A", "group": "G", "trust": 0, "topic": "people", "web_only": flag}
+            row = build.collect([(src, [dict(it)], "direct", "")])[0][0]
+            self.assertEqual(row.get("w"), 1 if flag else None)
+
+    def test_passing_away_is_not_good_news(self):
+        self.assertNotEqual(judge("Dog rescued from pond passes away", "")[0], "good")
+
     def test_our_feeds_carry_no_publisher_sentences(self):
         r = {"id": "1", "t": "Good thing happens", "s": "A sentence they wrote.", "u": "https://a.example/", "pub": "Paper", "d": "2026-12-24T00:00:00Z", "topic": "people"}
         x = build.rss("T", [r])
