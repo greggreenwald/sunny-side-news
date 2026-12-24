@@ -138,6 +138,9 @@ def grim(sentence):
     t = RX_PLAIN.sub(" ", RX_PHRASE.sub(" ", sentence))
     return bool(RX_HARD.search(t)) or len(RX_SOFT.findall(t)) > good + len(RX_GOOD.findall(t))
 
+WISH = re.compile(r"make-a-wish|(gets?|has|have|had) (\w+ ){0,3}wish(es)? granted|wish(es)? (is |are |was |were )?(granted|come true|came true)|grant(s|ed|ing) (\w+['’]?s? ){0,4}wish(es)?", re.I)
+ILL = re.compile(r"cancer|tumou?r|leuk|illness|disease|disorder|syndrome|\bill\b|sick|battl|fight|terminal|critical|chemo|transplant|diagnos", re.I)
+
 def judge(title, summary="", trust=0):
     """Return (verdict, score, why). verdict: good, neutral or bad."""
     phrases = [m.group(0) for m in RX_PHRASE.finditer(title)]
@@ -149,6 +152,10 @@ def judge(title, summary="", trust=0):
     # Good-news publishers use words like "risk" and "loss" kindly, so only hard words count there.
     soft = set() if trust == 2 else {m.group(0).lower() for m in RX_SOFT.finditer(t)}
     good = {m.group(0).lower() for m in RX_GOOD.finditer(t)} | {p.lower() for p in phrases}
+    if WISH.search(t) and not re.search(r"\bneeds?\b|\bseeks?\b|\bgala\b|\bappoints?\b|\bnames\b", t, re.I):
+        left = {w for w in soft if not ILL.search(w)}      # the illness is why there is a wish
+        if not left:
+            soft = left; good.add("a wish granted")
     score = trust + 2 * len(good) - 2 * len(soft)
     # The summary counts for less, but a grim one still sinks an ordinary story.
     sum_bad = {m.group(0).lower() for m in RX_HARD.finditer(s)}

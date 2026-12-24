@@ -355,6 +355,15 @@ class Rules(unittest.TestCase):
         self.assertTrue(build.PROMO.search("Bobblehead giveaway for first 10,000 fans"))
         self.assertTrue(build.PROMO.search("Enter our ticket giveaway"))
 
+    def test_granted_wishes_are_good_news(self):
+        for t in ("Boy with leukemia gets Make-A-Wish trip to Disney World", "Girl battling cancer becomes firefighter for a day thanks to Make-A-Wish",
+                  "Make-A-Wish kid throws first pitch at ballpark", "Teen with cystic fibrosis has wish granted", "Community parade sends Make-A-Wish teen off to Hawaii"):
+            self.assertEqual(judge(t, "")[0], "good", t)
+            self.assertTrue(build.ONLY["kind"].search(t), t)
+        for t in ("Make-A-Wish teen dies weeks after wish trip", "Lawsuit filed over Make-A-Wish trip", "Make-A-Wish boy killed in crash, family says",
+                  "Former Make-A-Wish treasurer charged with stealing donations", "Make-A-Wish needs airline miles"):
+            self.assertNotEqual(judge(t, "")[0], "good", t)
+
     def test_passing_away_is_not_good_news(self):
         self.assertNotEqual(judge("Dog rescued from pond passes away", "")[0], "good")
 
