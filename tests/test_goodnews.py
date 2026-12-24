@@ -1,7 +1,7 @@
 import sys, unittest, datetime as dt
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from goodnews import judge, topic_of
+from goodnews import judge, topic_of, GIVING
 import build
 
 GOOD = """New drug kills cancer cells while sparing healthy tissue
@@ -237,6 +237,10 @@ class Rules(unittest.TestCase):
         old, build.BLOCKED = build.BLOCKED, ["a.example/forest-1"]
         try: self.assertEqual(run(), 0)
         finally: build.BLOCKED = old
+    def test_gifts_of_music_count_as_giving(self):
+        for t in ("NLE Choppa gives guitars to Memphis students", "Musicians fundraise to establish music library for Rapid City"):
+            self.assertTrue(GIVING.search(t), t)
+        self.assertFalse(GIVING.search("Guitarist gives a master class on the blues"))
     def test_mild_stories_stay_under_their_topic(self):
         src = {"id": "a", "name": "A", "group": "G", "trust": 0, "topic": "space", "mild_ok": True}
         items = [{"title": t, "link": f"https://a.example/{n}", "date": build.NOW, "pub": "", "summary": ""} for n, t in enumerate(["Quiet orbit continues above Mars", "Brave crew rescue saves telescope"])]
