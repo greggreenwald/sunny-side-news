@@ -6,13 +6,13 @@ import urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
-from goodnews import GIVING, JUNK, ONLY, PROMO, grim, judge, mild, topic_of
+from goodnews import GIVING, JUNK, ONLY, PROMO, grim, judge, mild, topic_of, warm_animal
 import ufo
 
 ROOT = Path(__file__).parent
 LAST = ROOT / ".cache" / "last.json"
 MAX_AGE_DAYS, UFO_AGE_DAYS, PER_SOURCE = 10, 21, 30
-TOPIC_NAMES = {"people": "People", "ai": "AI", "science": "Science", "health": "Health", "planet": "Nature", "space": "Space",
+TOPIC_NAMES = {"people": "People", "ai": "AI", "science": "Science", "health": "Health", "planet": "Animals & Nature", "space": "Space",
                "culture": "Arts & Music", "sports": "Sports", "ufo": "UFOs and paranormal", "other": "Other"}
 NOW = dt.datetime.now(dt.timezone.utc)
 
@@ -270,6 +270,8 @@ def collect(results, people=(), scorer=None):
         counts[row["src"]][verdict] += 1
         if verdict == "neutral" and row["topic"] == "sports" and GIVING.search(row["t"]):
             verdict, score, why = "good", max(score, 1.9), "giving back"
+        if verdict == "neutral" and row["topic"] not in ("sports", "ai") and warm_animal(row["t"]):
+            verdict, score, why = "good", max(score, 1.6), "a warm animal story"
         if kind[row["src"]].get("picked"):
             verdict, score, why = "good", max(score, 2), "picked by Greg"
         if verdict == "neutral" and kind[row["src"]].get("voice"):

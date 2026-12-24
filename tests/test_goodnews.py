@@ -1,7 +1,7 @@
 import sys, unittest, datetime as dt
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from goodnews import judge, topic_of, GIVING
+from goodnews import judge, topic_of, GIVING, warm_animal as goodnews_warm
 import build
 
 GOOD = """New drug kills cancer cells while sparing healthy tissue
@@ -214,7 +214,7 @@ class LocalNews(unittest.TestCase):
         src = {"id": "loc", "name": "L", "group": "G", "trust": 0, "topic": "people", "feeds": {"A": "x"}, "only": "kind", "each": 2, "good_only": True}
         items = [it("Volunteers rescue puppies trapped upstream", 1), it("Neighbors surprise beloved crossing guard", 2), it("Stranger donates kidney, saves teacher", 3)]
         call = lambda v: build.collect([(src, items, "direct", "")], (), lambda asks: [(v, 1, "")] * len(asks))[0]
-        self.assertEqual(len(call("good")), 2); self.assertEqual(call("neutral"), [])
+        self.assertEqual(len(call("good")), 2); self.assertEqual([r["t"] for r in call("neutral")], ["Volunteers rescue puppies trapped upstream"])   # a warm animal story stays, the rest go
     def test_busy_feeds_keep_what_they_found(self):
         import tempfile, pathlib
         src = {"id": "loc", "feeds": {"A": "x"}, "only": "kind", "keep": True}
@@ -237,6 +237,11 @@ class Rules(unittest.TestCase):
         old, build.BLOCKED = build.BLOCKED, ["a.example/forest-1"]
         try: self.assertEqual(run(), 0)
         finally: build.BLOCKED = old
+    def test_warm_animal_stories(self):
+        for t in ("Mother Dingo Leads Stranger To Her Trapped Puppy In The Australian Desert", "Giraffe baby welcomed at the zoo", "Orphaned elephant returned to her herd"):
+            self.assertTrue(goodnews_warm(t), t)
+        for t in ("Bears welcome new coach", "Dolphins released their playoff roster", "Why cats have slit-shaped pupils"):
+            self.assertFalse(goodnews_warm(t), t)
     def test_gifts_of_music_count_as_giving(self):
         for t in ("NLE Choppa gives guitars to Memphis students", "Musicians fundraise to establish music library for Rapid City"):
             self.assertTrue(GIVING.search(t), t)
