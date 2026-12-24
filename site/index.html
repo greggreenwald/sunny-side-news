@@ -36,7 +36,7 @@ nav{background:var(--bg);border-bottom:1px solid var(--line)}
 .row{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
 #again{color:#fff;background:#0b2f4699;border:1px solid #ffffff80;font-weight:600;padding:0 14px;height:44px;position:absolute;bottom:12px;right:max(18px,calc(50% - 359px))}
 #why{color:inherit;margin-left:12px;text-underline-offset:3px}@media(max-width:370px){#why{display:none}}
-#topics{flex-wrap:wrap;overflow:visible}#moreT{background:none;border:1.5px solid var(--line)}#sunday{margin-block:10px 0;font-weight:600}#sunday a{color:var(--act);display:inline-block;padding:4px 0}
+#topics{flex-wrap:wrap;overflow:visible}#moreT{background:none;border:1.5px solid var(--line)}#sunday,#games{margin-block:10px 0;font-weight:600}#games{margin-top:4px}#sunday a,#games a{color:var(--act);display:inline-block;padding:4px 0}
 details.g{border-bottom:1px solid var(--line)}details.g summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}details.g summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--dim)}details.g[open] summary::after{content:"–"}
 .row button,.chip{flex:none;background:var(--field);font-weight:600}
 [aria-pressed=true]{background:var(--ink)!important;color:var(--bg)}
@@ -84,6 +84,7 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
 </header>
 <nav aria-label="Topics"><div class="in row" id="topics"></div></nav>
 <p class="in" id="sunday" hidden><a href="#sunday">Five good stories by email every Sunday, free</a></p>
+<p class="in" id="games"><a href="bbs">BBS Games: dial in like it’s 1985</a></p>
 <div class="in who"><h3>Newsmakers</h3><div class="row" id="who"></div></div>
 <main class="in">
   <div class="tools">

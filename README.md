@@ -84,3 +84,7 @@ Open the counter's own address to see whether the newsletter is on or what it st
 ## Adding by hand
 
 `picks.json` holds stories chosen by hand, such as one a feed missed. `site/jokes.json` holds the joke of the day. Copy a line in either to add your own.
+
+## BBS Games
+
+`site/bbs.html` is one self-contained page: the modem, the sounds (made in the browser from the real tones), the text art, and Nobody Saw Nib. The game's days are the `DAYS` list; copy an entry to add one. Progress stays on the reader's device. The testers' tools at the bottom of the menu show only when the page is opened somewhere other than andnowgoodnews.com.

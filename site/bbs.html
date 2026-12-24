@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>BBS Games: And Now, Good News</title>
+<meta name="description" content="Dial in like it is 1985. A little bulletin board with a daily one-minute game about secret good deeds, the story of life before the internet, and the SysOp who ran one on an Atari.">
+<link rel="canonical" href="https://andnowgoodnews.com/bbs"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta property="og:title" content="And Now, Good News BBS"><meta property="og:description" content="Dial in like it is 1985. One small good deed a day."><meta property="og:url" content="https://andnowgoodnews.com/bbs">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#101614;--ink:#c4f2bd;--acc:#ffd76a}
+body.home{--bg:#0f3a86;--ink:#e2efff;--acc:#ffd76a}
+body.nib{--bg:#123f30;--ink:#eaf6df;--acc:#ffcf73}
+body.dusk{--bg:#3a2358;--ink:#f3e8ff;--acc:#ffc79a}
+body.notes{--bg:#5b3416;--ink:#fff1da;--acc:#ffdc8a}
+body.what{--bg:#0d4a55;--ink:#e2f8f8;--acc:#ffe08a}
+body.about{--bg:#6b1d25;--ink:#ffeeE6;--acc:#ffd27a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:min(calc((100vw - 18px)/20.7),23px)/1.3 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;overflow-x:clip}
+main{width:34ch;margin:0 auto;padding:14px 0 40px;cursor:default}
+.l{display:block;white-space:pre;height:1.3em}
+.a{color:var(--acc)}
+.pic{margin:12px 0 0;font-size:calc(34em/54);line-height:1.15;overflow:clip}.pic .l{height:1.15em}
+.l{width:var(--n);animation:type var(--d) steps(var(--k)) both;animation-delay:var(--t)}
+.now .l{animation:none}
+@keyframes type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+button,.go{display:block;width:100%;min-height:52px;margin:10px 0 0;padding:10px 1ch;font:inherit;font-weight:700;text-align:left;text-decoration:none;color:var(--bg);background:var(--ink);border:0;border-radius:0;cursor:pointer;touch-action:manipulation}
+button.q{background:transparent;color:var(--ink);border:2px solid var(--ink);font-weight:400}
+button:focus-visible,.go:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.go{padding-top:14px}
+.say{margin:12px 0 0;padding:10px 1ch;border:2px dashed var(--acc);white-space:normal}
+.on{color:var(--acc);font-weight:700}
+.blink{animation:bl 1.4s steps(1) infinite}
+@keyframes bl{50%{opacity:.25}}
+details{margin-top:34px;border-top:2px dotted var(--ink);padding-top:10px}summary{min-height:44px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.l,.blink{animation:none}}
+</style></head><body>
+<main id="m" aria-live="polite"><h1 style="font-size:1em">And Now, Good News BBS</h1><p>A bulletin board like the ones people dialed into before the internet, with a daily one-minute game about secret good deeds. It needs JavaScript turned on.</p><p><a href="./" style="color:inherit">Back to the good news</a></p></main>
+<script>
+{
+const W=34,R=String.raw,TRIAL=!/(^|\.)andnowgoodnews\.com$/.test(location.hostname);
+/* ---------- pictures: all drawn for this page ---------- */
+const ART={
+nib:R`
+     ()_()
+     (o.o)______
+      >^<       )~~~~
+      ""------""`,
+Rabbit:R`
+          /|  |\
+         ( |  | )
+          \|__|/
+          / oo \
+         (  =Y= )
+          \_--_/`,
+Owl:R`
+         /\___/\
+        ( O   O )      _||_
+        (   V   )     |====|
+        /\\|||//\     |(o)o|
+         \_____/      |____|
+          "   "      on the air`,
+Turtle:R`
+            _____
+          /_|_|_\    __
+         /__|_|__\__/o \
+         \_______/  \__=
+          U     U`,
+Bear:R`
+        (")_____(")
+         /  o o  \
+        (    @    )
+         \  '-'  /
+         /'-----'\
+        (_)     (_)`,
+village:R`
+        *       .     *      .
+    .      _||_         .
+     /\   /    \    /\      _||_
+    /  \ /______\  /  \    /    \
+   /____\|[] []|  /____\  /______\
+     ||  | || |     ||    |[] || |`,
+night:R`
+   .   *       .      *     .
+      .    .        ___    .
+   *           .   (   '-.    *
+     /\    .        '-.___)
+    /  \  /\   .            /\  .
+   /____\/__\  shh...      /__\ `,
+ship:R`
+         .        *         .
+   *           ___
+         .  __/ o \__     .
+  ~ ~ ~ ===<__________>==-
+             \_\  /_/        *
+      .                 .`,
+tube:R`
+     .----------------------.
+     |  READY               |
+     |  RUN "GOODNEWS"      |
+     |  _                   |
+     '----------------------'
+    /========================\
+   / [][][][][][][][][][][]  /|
+  /____[__________________]_/ /`,
+box:R`
+      ____                ____
+     |    |              |    |
+     | :) |~~~~~~~~~~~~~~| :) |
+     |____|  phone line  |____|
+     /____\              /____\
+      YOU                 SYSOP`
+};
+/* the sysop, from a portrait Greg made of himself */
+const GREG=["                .-+*#%%#*+===+*#%%#*+-.", "             .+*#%#*+=-:.      .:-=+*#%#*+.", "           /#%#*+:  .-~~~~~~~~~~~~-.  :+*#%#\\", "          /#%#+:  .'                  '. :+#%#\\", "         |#%#*.  /                      \\ .*#%#|", "         |#%#=  |                        |  =#%#|", "         |#%#|  |   .----.    .----.    |  |#%#|", "         |#%#| .| .----------.  .----------. |. |#%#|", "        .-|#| / | |          \\/          | | \\ |#|-.", "       /  |/   | |   .--.   ||   .--.   | |  \\|  \\", "      |   |    | |   (o)    ||    (o)   | |   |   |", "      | .-|    | \\_________/\\_________/ |   |-. |", "      | | |    '------------------------'   | | |", "       \\ \\|              /\\                |/ /", "        \\ |             /  \\               | /", "         '-|            /_  _\\              |-'", "           |              \"\"                |", "           |        .-..........-.          |", "           |       /  \\________/  \\         |", "           |        '------------'           |", "            \\          .---.              /", "             \\                        /", "              '.                    .'", "                '-._            _.-'", "                    '----------'", "                    /  \\        /  \\", "                   /    '.____.'    \\", "              _.-'       \\__/       '-._", "         _.-'        .-========-.        '-._", "     _.-'           /  .------.  \\           '-._", "   .'              /  /        \\  \\              '.", "  /               /   '--------'   \\               \\", " /               /                  \\               \\", "|       .      /                    \\      .       |", "|       :     /                      \\     :       |", "|       :    /                        \\    :       |", "|        .                                  .      |", " \\__________________________________________________/"];
+/* ---------- a different frame for each kind of screen ---------- */
+const FR={
+home:['*.','* ',' *'],nib:['^v','} ',' {'],dusk:['.oO','( ',' )'],
+notes:['+-o-','| ',' |'],what:['=:',': ',' :'],about:['#=','# ',' #'],dial:['-','| ',' |']};
+const bar=p=>p.repeat(W).slice(0,W);
+const wrap=(t,n)=>t.split('\n').flatMap(p=>{const o=[];let l='';for(const w of p.split(' ')){if((l+' '+w).trim().length>n){o.push(l);l=w}else l=(l+' '+w).trim()}o.push(l);return o});
+const art=k=>ART[k].split('\n').slice(1);
+const mid=t=>' '.repeat(Math.max(0,(W-t.length)>>1))+t;
+/* ---------- the seven days ---------- */
+const DAYS=[
+{who:'A pair of long ears has been drooping all week.',opts:['Rabbit','Owl','Turtle'],is:'Rabbit',
+ want:'She keeps gazing out at the pond and sighing.',gifts:['A toy sailboat','A wool scarf','A jar of honey'],gift:0,no:'Nice, but it won\'t help anyone who is missing the pond.',
+ hide:'Where will a rabbit with a new boat go? And careful: Turtle is napping in the hollow log.',spots:['Pond lily pads','The hollow log','The tall meadow grass'],spot:2,
+ ok:'Dear Whoever You Are,\nI sailed my boat all afternoon. I named her the S.S. Carrot. She sank twice.\nBest day I\'ve had in ages.\nLove, Rabbit',
+ saw:'Dear Nib,\nI saw your tail. I have decided to tell no one, except Turtle, Bear and Owl.\nYou are First Mate now.\nLove, Rabbit'},
+{who:'Someone sits up all night, talking to friends far away.',opts:['Bear','Owl','Rabbit'],is:'Owl',
+ want:'His radio works fine. It\'s his feet that are freezing.',gifts:['A red kite','A brass trumpet','Thick wool socks'],gift:2,no:'Fun! But his toes would still be cold.',
+ hide:'He\'ll wear them straight up to his radio in the oak. Bear is picking berries in the brambles.',spots:['Behind the mailbox','Under the oak','In the brambles'],spot:0,
+ ok:'To my unknown friend:\nSocks received, loud and clear. I told a fellow in Antarctica about them. He is jealous.\n73 (that\'s radio for "best regards"),\nOwl',
+ saw:'Dear Nib:\nI can spot a mouse in the dark from the top of an oak. I said nothing, because you looked so pleased.\n73, Owl'},
+{who:'Someone who never hurries got to the sunset after it was over. Again.',opts:['Turtle','Rabbit','Bear'],is:'Turtle',
+ want:'He always means to leave sooner. He just loses track of time.',gifts:['A straw hat','A little alarm clock','A bag of marbles'],gift:1,no:'He\'d like it. He\'d still be late.',
+ hide:'Tonight he\'ll be on Sunset Hill, and early! Rabbit is digging in the garden.',spots:['On Sunset Hill','Under the footbridge','In the garden'],spot:1,
+ ok:'Dear Somebody,\nI made it with four minutes to spare. It was orange. I stayed for all of it.\nThen the clock went off and scared a duck.\nYours, Turtle',
+ saw:'Dear Nib,\nI wanted to thank you on the spot, but by the time I turned around you had gone home.\nSo: thank you.\nYours, Turtle'},
+{who:'Somebody big is baking, and there is smoke coming out the window.',opts:['Owl','Turtle','Bear'],is:'Bear',
+ want:'The pies are perfect until he grabs the hot pan with his bare paws.',gifts:['Oven mitts','A jump rope','A paint set'],gift:0,no:'Hmm. That pan is still hot.',
+ hide:'He\'ll be busy in his kitchen till supper. Turtle is crossing the lane, and may be a while.',spots:['Under his kitchen window','In the lane','In an empty flowerpot'],spot:2,
+ ok:'Dear Secret Friend,\nNO DROPPED PIES TODAY.\nOne got sat on. That was me.\nI left you a slice on the stump. It\'s the flat one.\nLove, Bear',
+ saw:'Dear Nib,\nI saw a very small somebody run by with very big mitts.\nCome for pie. Bring your small fork.\nLove, Bear'},
+{who:'Someone hopped to every door today, asking who wants to hear a story.',opts:['Turtle','Rabbit','Owl'],is:'Rabbit',
+ want:'She has so many stories that she keeps forgetting how they end.',gifts:['A teapot','A snow shovel','A blank notebook'],gift:2,no:'That won\'t help her remember.',
+ hide:'She does her best thinking on the garden bench. Owl is in the old oak with one eye open.',spots:['Behind the woodpile','Under the garden bench','Beside the old oak'],spot:0,
+ ok:'Dear Whoever,\nI wrote a whole book today. It is about a brave rabbit. Chapter Two is also about her.\nYou\'re in it, as "a mysterious breeze."\nLove, Rabbit',
+ saw:'Dear Nib,\nYou are in my book now.\nI made you taller.\nLove, Rabbit'},
+{who:'One window was dark last night. No beeps. No faraway voices.',opts:['Bear','Rabbit','Owl'],is:'Owl',
+ want:'The wind blew down the long wire that catches his signals.',gifts:['A bubble bath','A coil of copper wire','A marching drum'],gift:1,no:'Thoughtful, but his radio is still silent.',
+ hide:'He\'ll be up on his roof in a flash, fixing it. Rabbit is bouncing around the well.',spots:['On his roof','Beside the well','Under the porch steps'],spot:2,
+ ok:'To my unknown friend:\nBack on the air at 9:04. The first voice was a fellow in Ohio, asking how I was.\nI told him somebody here is very kind.\n73, Owl',
+ saw:'Dear Nib:\nYou held the other end of the wire for a full minute before you remembered you were hiding.\nBest helper I\'ve had.\n73, Owl'},
+{who:'Wait. There\'s a tiny scarf on YOUR doorstep! Giant paw prints lead away. Who was it?',opts:['Bear','Turtle','Owl'],is:'Bear',
+ want:'He used up his very last ball of yarn to make it for you.',gifts:['A red wagon','A tin whistle','A basket of yarn'],gift:2,no:'Kind! But he\'s out of yarn, and it\'s his favorite thing.',
+ hide:'He\'ll be knitting on his porch by noon. And why is everyone giggling in the barn?',spots:['On his porch','Behind the rain barrel','In the barn'],spot:1,
+ ok:'Dear Nib,\nWe all know it\'s you. We\'ve known since the boat.\nPlease don\'t stop.\nLove, Rabbit, Owl, Turtle and Bear\nP.S. Bear knitted you a hat, too. It\'s more of a tent.',
+ saw:'Dear Nib,\nWe all know it\'s you. We\'ve known since the boat.\nPlease don\'t stop.\nLove, Rabbit, Owl, Turtle and Bear\nP.S. Bear knitted you a hat, too. It\'s more of a tent.'}
+];
+/* ---------- progress, kept only on this device ---------- */
+const KEY='goodnewsbbs-trial-1',fresh=()=>({days:[],shift:0,fast:false,done:0,last:'',notes:[],read:0});
+let S=fresh();try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();d.setDate(d.getDate()+S.shift);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const visit=()=>{const t=today();if(!S.days.includes(t)){S.days.push(t);save()}};
+const modem=()=>{const n=S.days.length;return n>=7?14400:n>=5?2400:n>=3?1200:300};
+const waiting=()=>S.notes.length>S.read&&S.notes[S.notes.length-1].on!==today();
+const arrived=()=>S.notes.filter(n=>n.on!==today());
+/* ---------- drawing a screen ---------- */
+const m=document.getElementById('m');let T=0;
+/* true modem speed: ten bits per letter, so 300 baud is 30 letters a second */
+const cps=()=>S.fast?3000:modem()/10;
+const line=(t,c='',hide)=>{const e=document.createElement('span'),n=Math.max(1,t.trimEnd().length),d=n/cps();e.className='l '+c;
+  e.style.cssText=`--n:${n}ch;--k:${n};--d:${d.toFixed(3)}s;--t:${T.toFixed(3)}s`;T+=d;if(hide)e.setAttribute('aria-hidden','true');e.textContent=t;m.append(e);return e};
+function screen(skin,o){
+  document.body.className=skin;m.className='';m.textContent='';T=0;
+  const [p,L,RR]=FR[skin];
+  line(bar(p),'a',1);
+  if(o.title)line(L+mid(o.title).slice(2,W-2).padEnd(W-4)+RR,'on');
+  if(o.title)line(bar(p),'a',1);
+  if(o.art)art(o.art).forEach(t=>line(t,'a',1));
+  if(o.art)line('');
+  for(const para of [].concat(o.text||[])){wrap(para,W-4).forEach(t=>line(L+t.padEnd(W-4)+RR));line(L+' '.repeat(W-4)+RR,'',1)}
+  line(bar(p),'a',1);
+  (o.menu||[]).forEach(([t,f,q])=>btn(t,f,q));
+  if(o.after)o.after();
+  scrollTo(0,0);
+}
+const btn=(t,f,q)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(q)b.className='q';b.onclick=e=>{e.stopPropagation();f(b)};m.append(b);return b};
+const say=t=>{let s=m.querySelector('.say');if(!s){s=document.createElement('p');s.className='say';m.append(s)}s.textContent=t;s.scrollIntoView({block:'nearest'})};
+m.addEventListener('click',()=>m.classList.add('now'));
+/* ---------- the modem ---------- */
+let timers=[],ac=null;
+const hush=()=>{if(ac){ac.close().catch(()=>{});ac=null}};
+const stop=()=>{timers.forEach(clearTimeout);timers=[];hush()};
+/* The call, built from the real tones: dial tone, touch tones, ringing, pick-up, then each speed's own handshake. */
+const SR=22050,LEN=11.2;
+function callSound(B){
+  const x=new Float32Array(SR*LEN);
+  const put=(t,len,f)=>{const o=t*SR|0,n=len*SR|0;for(let i=0;i<n&&o+i<x.length;i++)x[o+i]+=f(i/SR,i)*Math.min(1,i/60,(n-i)/60)};
+  const tone=(t,len,fs,v)=>put(t,len,s=>v*fs.reduce((a,f)=>a+Math.sin(6.28318*f*s),0));
+  /* two-tone data warble, the 300 baud sound */
+  const fsk=(t,len,lo,hi,v)=>{let p=0,bit=1,k=-1;put(t,len,s=>{const c=s*300|0;if(c!==k){k=c;bit=Math.random()<.5}p+=6.28318*(bit?hi:lo)/SR;return v*Math.sin(p)})};
+  /* scrambled carrier, the hissing sound of the faster modems */
+  const hiss=(t,len,fc,baud,v)=>{let k=-1,q=0,r=1;put(t,len,s=>{const c=s*baud|0;if(c!==k){k=c;q=Math.random()*4|0;r=baud>1000?.4+Math.random()*.8:1}return v*r*Math.sin(6.28318*fc*s+q*1.5708)})};
+  tone(0,.8,[350,440],.13);
+  [[770,1336],[770,1336],[770,1336],[941,1336],[697,1209],[770,1209],[697,1336]].forEach((f,i)=>tone(.95+i*.17,.1,f,.16));
+  tone(2.6,1.1,[440,480],.1);tone(4.9,1.1,[440,480],.1);
+  put(6.4,.05,s=>.5*(Math.random()-.5)*Math.exp(-s*90));put(6.45,4.4,()=>.012*(Math.random()-.5));
+  if(B===300){tone(6.9,3.6,[2225],.12);tone(8.2,.9,[1270],.12);fsk(9.1,1.4,1070,1270,.12);fsk(9.5,1,2025,2225,.08)}
+  else if(B===1200){tone(6.9,1.7,[2225],.14);hiss(8.3,2.2,1200,600,.13);hiss(9,1.5,2400,600,.12)}
+  else if(B===2400){tone(6.9,1.5,[2100],.14);hiss(8.4,.5,2400,600,.1);tone(8.9,.25,[900,1500],.1);hiss(9.1,1.4,1200,600,.13);tone(9.3,.2,[2100,2700],.09);hiss(9.5,1,2400,600,.12)}
+  else{[0,.45,.9].forEach((o,i)=>put(6.9+o,.45,s=>.14*Math.sin(6.28318*2100*s+i*3.14159)));
+    tone(8.3,.35,[1800],.15);tone(8.65,.3,[600,3000],.1);tone(8.95,.12,[1800],.15);tone(9.07,.12,[600,3000],.1);tone(9.19,.12,[1800],.15);
+    hiss(9.35,.55,1800,2400,.22);hiss(9.98,.6,1800,2400,.17)}
+  return x}
+function modemBox(){
+  stop();visit();const B=modem();
+  document.body.className='dial';m.className='now';m.textContent='';T=0;
+  R`
+     __________________________
+    /                         /|
+   /_________________________/ |
+  |                          | |`.split('\n').slice(1).forEach(t=>line(t,'a',1));
+  line('  |'+('  GOOD NEWS MODEM  '+B).padEnd(26)+'| |','a');
+  line('  |  MR  AA  CD  OH  RD  SD  | |','a',1);
+  const lt=line('','a',1);
+  line('  |__________________________|/','a',1);line('');
+  const set=(on,bl='')=>{lt.textContent='';lt.append('  | ');['MR','AA','CD','OH','RD','SD'].forEach(k=>{const s=document.createElement('span');s.textContent=' (*)'.replace('*',on.includes(k)?'*':' ');if(bl.includes(k))s.className='blink on';lt.append(s)});lt.append(' | /')};
+  set('MR AA');scrollTo(0,0);return[B,set]}
+function dial(){
+  modemBox();line('Ready to call the board.');line('');
+  btn('Dial with the sound',()=>call(true));btn('Dial quietly',()=>call(false));btn('Skip the call >>',()=>home(),1)}
+function call(snd){
+  const [B,set]=modemBox();
+  if(snd)try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();const d=callSound(B),b=ac.createBuffer(1,d.length,SR);b.getChannelData(0).set(d);const n=ac.createBufferSource();n.buffer=b;n.connect(ac.destination);n.start()}catch(e){hush()}
+  let link;
+  /* what happens, when it happens with the sound, when it happens without */
+  [[0,200,()=>line('ATDT 555-0142')],[950,500,()=>set('MR AA OH SD','SD')],
+   [2600,1300,()=>{line('RINGING...');set('MR AA OH')}],[4900,2500,()=>line('RINGING...')],
+   [6400,3600,()=>line('*click* Somebody answered!')],
+   [6900,4000,()=>{line('');link=line('  YOU           <~~~~~~~~  BBS','a');set('MR AA OH RD','RD')}],
+   [8300,4700,()=>{link.textContent='  YOU  ~~~~~~~~>           BBS';set('MR AA OH SD','SD')}],
+   [9200,5400,()=>{link.textContent='  YOU  <~~ shaking hands ~~>  BBS';link.style.setProperty('--n','34ch');set('MR AA OH RD SD','RD SD')}],
+   [10600,6300,()=>{line('');line('CONNECT '+B,'on');set('MR AA CD OH RD SD')}],
+   [11900,7400,()=>{stop();home()}]]
+  .forEach(([a,b,f],i,all)=>timers.push(setTimeout(()=>{f();if(i<all.length-1)m.append(...m.querySelectorAll('button'))},snd?a:b)));
+  btn('Skip the call >>',()=>{stop();home()});
+}
+/* ---------- the screens ---------- */
+const back=['<< Main menu',()=>home(),1];
+function home(){
+  const n=S.days.length,up={3:1200,5:2400,7:14400}[n];
+  const t=['Welcome, caller. This is visit number '+n+'.'];
+  if(up)t.push('*** YOU EARNED A FASTER MODEM! You now connect at '+up+'. ***');
+  t.push(waiting()?'You have mail on the village board!':S.last===today()?'Nib is resting. A thank-you note should come tomorrow.':'Nib needs your help today.');
+  if(!S.fast&&modem()<2400)t.push('(Too slow? Tap the screen.)');
+  screen('home',{title:'AND NOW, GOOD NEWS BBS',art:'ship',text:t,menu:[
+   [waiting()?'[1] You have a thank-you note!':'[1] Nobody Saw Nib',()=>waiting()?letter():play()],
+   ['[2] Village bulletin board',()=>board()],['[3] What is a BBS?',()=>what()],['[4] About the SysOp',()=>about()],['[S] Speed: '+(S.fast?'instant':'real '+(modem()>9999?'14.4K':modem())+' baud'),()=>{S.fast=!S.fast;save();home()},1],['[G] Goodbye',()=>bye(),1]],after:tools});
+}
+function tools(){if(!TRIAL)return;const d=document.createElement('details'),s=document.createElement('summary');s.textContent='Trial tools (testers only)';d.append(s);m.append(d);
+  [['Make it tomorrow',()=>{S.shift++;save();dial()}],['Start over',()=>{S=fresh();save();dial()}]].forEach(([t,f])=>d.append(btn(t,f,1)));}
+function letter(){const n=S.notes[S.notes.length-1],D=DAYS[n.day];S.read=S.notes.length;save();
+  screen('notes',{title:'A NOTE FOR YOU',art:D.is,text:(n.ok?D.ok:D.saw).split('\n'),menu:[[S.done<DAYS.length?'Help someone today':'See all your notes',()=>S.done<DAYS.length?play():board()],back]})}
+function play(){
+  if(S.done>=DAYS.length)return screen('dusk',{title:'THE END, FOR NOW',art:'village',text:TRIAL?['You finished all seven days of the trial. The village thanks you.','Did you want another day? That is what we are trying to find out.']:['You have helped the whole village. Everyone is sleeping a little better.','Want more days with Nib? Tell the SysOp at hello@andnowgoodnews.com'],menu:[['See all your notes',()=>board()],back]});
+  if(S.last===today())return screen('dusk',{title:'SHH... NIB IS ASLEEP',art:'night',text:['One good deed a day is plenty for a small mouse.','Come back tomorrow to see what happened.'],menu:[back]});
+  const D=DAYS[S.done];
+  screen('nib',{title:'NOBODY SAW NIB',art:'nib',text:['You are Nib, a mouse who does good deeds in secret.',D.who,S.done===6?'Who left it?':'Who needs you?'],
+   menu:D.opts.map(o=>[o,()=>o===D.is?give(D):say('Hmm, not '+o+'. Read the clue once more.')]).concat([back])});
+}
+function give(D){screen('nib',{title:D.is.toUpperCase()+"'S HOUSE",art:D.is,text:[D.want,'What will you leave?'],
+  menu:D.gifts.map((g,i)=>[g,()=>i===D.gift?hide(D):say(D.no)]).concat([back])})}
+function hide(D){screen('dusk',{title:'QUICK! HIDE!',art:'village',text:['You set it down and knock.',D.hide,'Pick the one safe spot.'],
+  menu:D.spots.map((g,i)=>[g,()=>end(D,i===D.spot)])})}
+function end(D,ok){
+  S.notes.push({day:S.done,ok,on:today()});S.done++;S.last=today();save();
+  screen('dusk',{title:ok?'NOBODY SAW NIB!':'OOPS! SPOTTED!',art:ok?'night':D.is,
+   text:[ok?'The door opens. '+D.is+' looks left, looks right, and smiles.':D.is+' sees you and waves. You wave back and scurry home.',ok?'You made somebody\'s day, and nobody knows it was you.':'Secret or not, you made somebody\'s day.','Come back tomorrow for your thank-you note.'],menu:[back]})}
+function board(){const a=arrived();S.read=Math.max(S.read,a.length);save();
+  screen('notes',{title:'VILLAGE BULLETIN BOARD',art:a.length?0:'village',text:a.length?a.slice().reverse().flatMap(n=>['--- Day '+(n.day+1)+' ---',n.ok?DAYS[n.day].ok:DAYS[n.day].saw]):['Nothing is pinned here yet.','Do a good deed, and a thank-you note will show up the next day.'],menu:[back]})}
+function what(){screen('what',{title:'WHAT IS A BBS?',art:'box',text:[
+ 'Before most people had the internet, there was the bulletin board system, or BBS.',
+ 'Somebody in your town left a home computer running day and night, hooked to a phone line. Your computer called theirs through a box called a modem.',
+ 'The first public one opened in Chicago in 1978. By the 1980s and early 1990s there were thousands.',
+ 'Most had one phone line, so only one person could be on at a time. If you got a busy signal, you tried again. And again.',
+ 'Once you got in, you could leave messages, swap programs and play games. You got a few turns a day, so the next caller could have a chance.',
+ 'It was slow. At 300 baud, about 30 letters a second crawled across the screen. A photo from today\'s phone could take more than a day.',
+ 'There were no pictures, so people drew with letters and symbols, like the ones on these screens.',
+ 'The person in charge was the SysOp, the system operator. It was a hobby. The callers were often neighbors, and some became friends.'],menu:[['Meet our SysOp',()=>about()],back]})}
+function about(){screen('about',{title:'ABOUT THE SYSOP',art:'tube',text:[
+ ...(TRIAL?['(First draft, for Greg to fix)']:[]),
+ 'I\'m Greg. Long before this website, I was the SysOp of a bulletin board that ran on an Atari computer.',
+ 'It started with a sign in a local computer store that said, "Here\'s an Atari bulletin board." That sign led me to the two guys in town who ran them.',
+ 'One of them had a board called Star Trek. So I did the natural thing. I called mine Star Trek II.',
+ 'It first ran on an Atari 800XL. Later I upgraded to an Atari 520ST with an entry-level Supra hard drive.',
+ 'I used BBS Express, by Keith Ledbetter. It was fantastic, and so simple to use.',
+ 'My first modem was Atari\'s, at 300 baud. Then came 1200, then 2400, and finally 14.4K, just before the whole era ended.',
+ 'That is why your modem here gets faster the more you visit. Mine did, too.',
+ 'This is me bringing something I loved back then to you, today.'],menu:[['See the SysOp\'s picture',()=>photo()],['What is a BBS?',()=>what()],back]})}
+function photo(){const n=GREG.reduce((a,l)=>a+Math.max(1,l.length),0),t=Math.round(n/cps());
+ screen('about',{title:'GREG.TXT',text:['Receiving picture: '+n.toLocaleString('en-US')+' letters, '+(t>1?'about '+t+' seconds.':'done!')+(t>5?' Tap to finish early.':'')],
+ menu:[['Read his story',()=>about()],back],after(){const p=document.createElement('div');p.className='pic';p.setAttribute('role','img');p.setAttribute('aria-label','Portrait of Greg, the SysOp, wearing glasses, drawn in text characters');
+  GREG.forEach(l=>p.append(line(l,'',1)));m.insertBefore(p,m.querySelector('button'))}})}
+function bye(){screen('dial',{title:'THANKS FOR CALLING',art:'nib',text:['Come for the news. Stay for the games.','+++','ATH','NO CARRIER'],
+  after(){const a=document.createElement('a');a.className='go';a.href='https://andnowgoodnews.com/';a.textContent='Back to the good news';m.append(a);btn('Dial in again',()=>dial(),1)}})}
+self.BBS={DAYS,ART,W,callSound,SR};
+dial();
+}
+</script></body></html>
