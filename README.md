@@ -88,3 +88,7 @@ Open the counter's own address to see whether the newsletter is on or what it st
 ## BBS Games
 
 `site/bbs.html` is one self-contained page: the modem, the sounds (made in the browser from the real tones), the text art, and Nobody Saw Nib. The game's days are the `DAYS` list; copy an entry to add one. Progress stays on the reader's device. The testers' tools at the bottom of the menu show only when the page is opened somewhere other than andnowgoodnews.com.
+
+## Counting visits
+
+`site/count.js` tells the counter that a page was opened, and whether this browser is new or back. It sends no id, and the counter stores only daily totals. Opening the page with `?dontcount` leaves that browser out for good (`?docount` undoes it). Add `?from=name` to a link you share to see how many visits it brings.

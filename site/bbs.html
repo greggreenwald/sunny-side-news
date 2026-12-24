@@ -266,6 +266,7 @@ const SHAKE={
  14400:[[6.9,'','t2100',ASK],[8.3,'t1800','','YOU: "How fast can you go?"'],[8.65,'','t3000','BBS: "Try me."'],[8.95,'t1800','','YOU: "14,400?"'],[9.07,'','t3000','BBS: "14,400!"'],[9.35,'','b','BBS: "Checking the line..."'],[9.98,'b','b',OK]]};
 const NUM='5550142',ROWS=6;
 function call(snd){
+  window.count?.({a:'dial'});
   stop();visit();const B=modem();document.body.className='dial';m.className='now';m.textContent='';wipe();
   const row=(c='',hide=1)=>{const e=line(' ',c,hide);e.style.setProperty('--n','34ch');return e};
   const you=[0,1,2,3,4].map(()=>row()),wire=Array.from({length:ROWS},()=>row('a')),bbs=[0,1,2,3,4].map(()=>row());row();
@@ -335,7 +336,7 @@ function toText(img,bias){
   return out}
 function pick(){const f=document.createElement('input');f.type='file';f.accept='image/*';f.id='photo';f.hidden=true;m.append(f);
   f.onchange=()=>{const file=f.files[0];if(!file)return;const u=URL.createObjectURL(file),i=new Image();
-    i.onload=()=>{shot=i;look=0;zoom=1.15;up=.35;URL.revokeObjectURL(u);develop()};i.onerror=()=>{URL.revokeObjectURL(u);say('That file did not open as a picture. Try another one.')};i.src=u};f.click()}
+    i.onload=()=>{window.count?.({a:'booth'});shot=i;look=0;zoom=1.15;up=.35;URL.revokeObjectURL(u);develop()};i.onerror=()=>{URL.revokeObjectURL(u);say('That file did not open as a picture. Try another one.')};i.src=u};f.click()}
 function booth(){screen('booth',{title:'ASCII PHOTO BOOTH',art:'camera',text:['Step in and get your picture made of letters, just like the old days.','Your photo stays on your own phone or computer. It is never sent to us, and we never see it.'],
   menu:[['Take or choose a photo',pick],back]})}
 function develop(){const P=toText(shot,look);
@@ -372,7 +373,7 @@ function letter(){const n=S.notes[S.notes.length-1],D=DAYS[n.day];S.read=S.notes
 function play(){
   if(S.done>=DAYS.length)return screen('dusk',{title:'THE END, FOR NOW',art:'village',text:TRIAL?['You finished all seven days of the trial. The village thanks you.','Did you want another day? That is what we are trying to find out.']:['You have helped the whole village. Everyone is sleeping a little better.','Want more days with Nib? Tell the SysOp at hello@andnowgoodnews.com'],menu:[['See all your notes',()=>board()],back]});
   if(S.last===today())return screen('dusk',{title:'SHH... NIB IS ASLEEP',art:'night',text:['One good deed a day is plenty for a small mouse.','Come back tomorrow to see what happened.'],menu:[back]});
-  const D=DAYS[S.done];
+  const D=DAYS[S.done];window.count?.({a:'nib'});
   screen('nib',{title:'NOBODY SAW NIB',art:'nib',text:['You are Nib, a mouse who does good deeds in secret.',D.who,S.done===6?'Who left it?':'Who needs you?'],
    menu:D.opts.map(o=>[o,()=>o===D.is?give(D):say('Hmm, not '+o+'. Read the clue once more.')]).concat([back])});
 }
@@ -414,4 +415,5 @@ function bye(){screen('dial',{title:'THANKS FOR CALLING',art:'nib',text:['Come f
 self.BBS={DAYS,ART,W,callSound,SR,wav,playing:()=>ac};
 dial();
 }
-</script></body></html>
+</script><script src="count.js" defer></script>
+</body></html>

@@ -192,7 +192,7 @@ function draw(){
   for(const b of $('days').children)b.setAttribute('aria-pressed',+b.dataset.v===P.days);
   $('sort').textContent=P.sort==='best'?'Top picks':'Newest first';
   if(P.topic&&!topics().includes(P.topic))P.topic='';
-  $('topics').replaceChildren(pick('All good news',!P.topic&&!P.who&&!savedView&&!topView,()=>{P.topic=P.who=''}),...topics().filter(t=>topicsOpen||MAIN.includes(t)||t===P.topic).filter(t=>t!=='other'||P.level!=='good').map(t=>pick(D.topics[t],P.topic===t&&!P.who&&!savedView&&!topView,()=>{P.topic=t;P.who=''})),moreTopics());
+  $('topics').replaceChildren(pick('All good news',!P.topic&&!P.who&&!savedView&&!topView,()=>{P.topic=P.who=''}),...topics().filter(t=>topicsOpen||MAIN.includes(t)||t===P.topic).filter(t=>t!=='other'||P.level!=='good').map(t=>pick(D.topics[t],P.topic===t&&!P.who&&!savedView&&!topView,()=>{P.topic=t;P.who='';window.count?.({t})})),moreTopics());
   const W=[...P.follow.map(w=>({id:'m:'+w,name:w})),...(D.people||[]).filter(p=>P.topic?p.topic===P.topic||p.id===P.who:p.topic!=='ufo'||p.id===P.who).map(p=>({...p,c:D.items.filter(i=>(i.v==='good'||i.v==='open'&&p.topic==='ufo')&&i.who.includes(p.id)).length})).filter(p=>p.c||P.topic==='ufo'||p.id===P.who).sort((a,b)=>b.c-a.c).map((p,j,A)=>({...p,k:P.topic?j:A.slice(0,j).filter(x=>x.topic===p.topic).length})).sort((a,b)=>a.k-b.k||b.c-a.c).map(p=>({...p,name:p.c?`${p.name} (${p.c})`:p.name}))];
   $('who').parentNode.hidden=!W.length||!(topicsOpen||P.topic&&!MAIN.includes(P.topic)||P.who||P.follow.length);
   $('sunday').hidden=!LETTER||!!P.joined;
@@ -268,7 +268,7 @@ function homeHelp(){
 }
 function card(i){
   const a=el('article'), isS=P.saved.some(s=>s.id===i.id);
-  a.append(el('h2',{},el('a',{href:safe(i.u),target:'_blank',rel:'noopener noreferrer',textContent:i.t,onclick(){P.seen=add1(P.seen,i);keep()},onauxclick(e){if(e.button===1){P.seen=add1(P.seen,i);keep()}}})));
+  a.append(el('h2',{},el('a',{href:safe(i.u),target:'_blank',rel:'noopener noreferrer',textContent:i.t,onclick(){P.seen=add1(P.seen,i);keep();window.count?.({o:i.id})},onauxclick(e){if(e.button===1){P.seen=add1(P.seen,i);keep();window.count?.({o:i.id})}}})));
   if(i.s)a.append(el('p',{textContent:i.s}));
   const by=el('div',{className:'by'},el('span',{textContent:`${i.pub}${i.also?.length?` and ${i.also.length} more`:''}, ${ago(i.d)}`,title:(i.also||[]).join(', ')}));
   by.append(el('button',{textContent:isS?'Saved':'Save',onclick(){P.saved=isS?P.saved.filter(s=>s.id!==i.id):[i,...P.saved];draw()}}));
@@ -407,5 +407,6 @@ fetch('news.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}
 }).catch(()=>{$('lede').textContent='The news could not be loaded. Check your connection and reload.'});
 }
 </script>
+<script src="count.js" defer></script>
 </body>
 </html>
