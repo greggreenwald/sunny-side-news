@@ -191,7 +191,7 @@ function draw(){
   for(const b of $('days').children)b.setAttribute('aria-pressed',+b.dataset.v===P.days);
   $('sort').textContent=P.sort==='best'?'Top picks':'Newest first';
   if(P.topic&&!topics().includes(P.topic))P.topic='';
-  $('topics').replaceChildren(pick('All good news',!P.topic&&!P.who&&!savedView&&!topView,()=>{P.topic=P.who=''}),...topics().filter(t=>topicsOpen||MAIN.includes(t)||t===P.topic).filter(t=>t!=='other'||D.items.some(i=>i.topic==='other'&&i.v==='good')).map(t=>pick(D.topics[t],P.topic===t&&!P.who&&!savedView&&!topView,()=>{P.topic=t;P.who=''})),moreTopics());
+  $('topics').replaceChildren(pick('All good news',!P.topic&&!P.who&&!savedView&&!topView,()=>{P.topic=P.who=''}),...topics().filter(t=>topicsOpen||MAIN.includes(t)||t===P.topic).filter(t=>t!=='other'||P.level!=='good').map(t=>pick(D.topics[t],P.topic===t&&!P.who&&!savedView&&!topView,()=>{P.topic=t;P.who=''})),moreTopics());
   const W=[...P.follow.map(w=>({id:'m:'+w,name:w})),...(D.people||[]).filter(p=>P.topic?p.topic===P.topic||p.id===P.who:p.topic!=='ufo'||p.id===P.who).map(p=>({...p,c:D.items.filter(i=>(i.v==='good'||i.v==='open'&&p.topic==='ufo')&&i.who.includes(p.id)).length})).filter(p=>p.c||P.topic==='ufo'||p.id===P.who).sort((a,b)=>b.c-a.c).map((p,j,A)=>({...p,k:P.topic?j:A.slice(0,j).filter(x=>x.topic===p.topic).length})).sort((a,b)=>a.k-b.k||b.c-a.c).map(p=>({...p,name:p.c?`${p.name} (${p.c})`:p.name}))];
   $('who').parentNode.hidden=!W.length||!(topicsOpen||P.topic&&!MAIN.includes(P.topic)||P.who||P.follow.length);
   $('sunday').hidden=!LETTER||!!P.joined;
