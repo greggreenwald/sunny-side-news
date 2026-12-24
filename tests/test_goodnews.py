@@ -200,7 +200,7 @@ class Reader(unittest.TestCase):
 class Stations(unittest.TestCase):
     def test_paused_publishers_are_not_read(self):
         live = (build.ROOT / "sources.json").read_text()
-        for site in ("cbsnews.com", "wcpo.com", "denver7.com", "ktnv.com", "news5cleveland.com"):
+        for site in ("cbsnews.com", "wcpo.com", "denver7.com", "ktnv.com", "news5cleveland.com", "wlwt.com", "wdtn.com", "nbc4i.com", "newsnationnow.com", "8newsnow.com"):
             self.assertNotIn(site, live)
     def test_a_station_stops_when_its_terms_change(self):
         src, real = {"terms": {"url": "https://t.example", "says": "We welcome links"}}, build.get
