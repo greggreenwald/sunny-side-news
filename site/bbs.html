@@ -256,24 +256,62 @@ function modemBox(){
 function dial(){
   modemBox();line('Ready to call the board.');line('');
   btn('Dial with the sound',()=>call(true));btn('Dial quietly',()=>call(false));btn('Skip the call >>',()=>home(),1)}
+/* Both ends of the call. Each step: when it starts in the sound, what your side sends, what the BBS sends, what is said.
+   t = a steady tone (with its pitch), b = data. The pitches and times are the ones in callSound. */
+const ASK='BBS: "I\'m a modem! Are you?"',OK='BOTH: "I hear you fine!"';
+const SHAKE={
+ 300:[[6.9,'','t2225',ASK],[8.2,'t1270','t2225','YOU: "I sure am! Hello!"'],[9.1,'b','t2225','YOU: "Testing, testing..."'],[9.5,'b','b',OK]],
+ 1200:[[6.9,'','t2225',ASK],[8.3,'b','t2225','YOU: "Yes! Can you do 1200?"'],[9,'b','b',OK]],
+ 2400:[[6.9,'','t2100',ASK],[8.4,'','b','BBS: "Can you do 2400?"'],[8.9,'t1500','','YOU: "You bet I can."'],[9.1,'b','','YOU: "Testing, testing..."'],[9.5,'b','b',OK]],
+ 14400:[[6.9,'','t2100',ASK],[8.3,'t1800','','YOU: "How fast can you go?"'],[8.65,'','t3000','BBS: "Try me."'],[8.95,'t1800','','YOU: "14,400?"'],[9.07,'','t3000','BBS: "14,400!"'],[9.35,'','b','BBS: "Checking the line..."'],[9.98,'b','b',OK]]};
+const NUM='5550142',ROWS=6;
 function call(snd){
-  const [B,set]=modemBox();
-  let a;
-  let link;
-  /* what happens, when it happens with the sound, when it happens without */
-  const go=()=>[[0,200,()=>line('ATDT 555-0142')],[950,500,()=>set('MR AA OH SD','SD')],
-   [2600,1300,()=>{line('RINGING...');set('MR AA OH')}],[4900,2500,()=>line('RINGING...')],
-   [6400,3600,()=>line('*click* Somebody answered!')],
-   [6900,4000,()=>{line('');link=line('  YOU           <~~~~~~~~  BBS','a');set('MR AA OH RD','RD')}],
-   [8300,4700,()=>{link.textContent='  YOU  ~~~~~~~~>           BBS';set('MR AA OH SD','SD')}],
-   [9200,5400,()=>{link.textContent='  YOU  <~~ shaking hands ~~>  BBS';link.style.setProperty('--n','34ch');set('MR AA OH RD SD','RD SD')}],
-   [10600,6300,()=>{line('');line('CONNECT '+B,'on');set('MR AA CD OH RD SD')}],
-   [11900,7400,()=>{stop();home()}]]
-  .forEach(([a,b,f],i,all)=>timers.push(setTimeout(()=>{f();if(i<all.length-1)m.append(...m.querySelectorAll('button'))},snd?a:b)));
-  btn('Skip the call >>',()=>{stop();home()});
+  stop();visit();const B=modem();document.body.className='dial';m.className='now';m.textContent='';wipe();
+  const row=(c='',hide=1)=>{const e=line(' ',c,hide);e.style.setProperty('--n','34ch');return e};
+  const you=[0,1,2,3,4].map(()=>row()),wire=Array.from({length:ROWS},()=>row('a')),bbs=[0,1,2,3,4].map(()=>row());row();
+  const cap=row('on',0);let said='';
+  const paint=(e,t)=>{if(e.was===t)return;e.was=t;e.textContent='';t.split(/(\(\*\)|\[[^\]]*\])/).forEach((p,i)=>{if(i%2){const s=document.createElement('span');s.className='on';s.textContent=p;e.append(s)}else e.append(p)})};
+  const box=(L,name,lit,show,tick,top)=>{
+    const edge=[...'-'.repeat(32)];if(top)edge[30]='+';
+    paint(L[0],' .'+(top?edge.slice(1,31).join(''):('- '+name+' ').padEnd(30,'-'))+'.');
+    paint(L[1],' |  MR  AA  CD  OH  RD  SD '.padEnd(32)+'|');
+    paint(L[2],' | '+['MR','AA','CD','OH','RD','SD'].map(k=>lit.includes(k)?'(*)':'( )').join(' ')+' '+(tick<0?'     ':'['+'_.-~-.'.repeat(2).substr(tick%6,3)+']')+'|');
+    paint(L[3],' | '+show.padEnd(29)+'|');
+    if(!top)edge[1]='+';
+    paint(L[4]," '"+(top?('- '+name+' ').padEnd(30,'-'):edge.slice(1,31).join(''))+"'")};
+  /* one wire between the poles: idle, a tone rolling along it, or a stream of ones and zeros. Yours runs right, the BBS answers left. */
+  const wave='_.-~\'~-.',strand=(sig,right,f,mid)=>Array.from({length:28},(_,x)=>{const k=right?x-f:x+f,K=((k%997)+997)%997;
+    if(mid)return mid(x);if(!sig)return'-';if(x===(right?27:0))return right?'>':'<';
+    return sig==='b'?(K%2?' ':String((K*7+(K*K+3)%11)>>1&1)):wave[K%8]});
+  const poles=(top,low)=>{const g=['','+'+top.join('')+'.','\''+low.join('')+'+','','',''];
+    const put=(r,c,ch)=>g[r]=g[r].slice(0,c)+ch+g[r].slice(c+1);
+    for(let r=0;r<6;r++){if(r>2)g[r]=(r===5?'_':' ').repeat(30);put(r,6,r===1||r===2?'+':'|');put(r,23,r===1||r===2?'+':'|');if(r>2)put(r,29,'|')}
+    g[0]='|   o-|-o            o-|-o';return g.map(r=>'  '+r)};
+  const draw=t=>{
+    const f=Math.floor(t*10),flick=f%3>0;let a=['MR'],b=['MR','AA'],up='',dn='',sy='',sb='WAITING FOR A CALL',say='',mid=null;
+    if(t<.95){a.push('OH');sy='OFF THE HOOK';say='You pick up. Dial tone...';up='';}
+    else if(t<2.6){const n=Math.min(7,Math.floor((t-.95)/.17)+1),d=NUM.slice(0,n);a.push('OH');if(flick)a.push('SD');sy='DIALING '+d.slice(0,3)+(n>3?'-'+d.slice(3):'');say='Dialing...';
+      mid=x=>{for(let i=0;i<7;i++)if(Math.floor((t-.95-i*.17)*30)===x)return NUM[i];return'-'}}
+    else if(t<6.4){const on=t<3.7||(t>=4.9&&t<6);a.push('OH');sy='RINGING';say='RINGING...';sb=on?(f%2?'((  RING!  ))':' (( RING! )) '):'WAITING FOR A CALL';if(on&&f%2)b.splice(1,1);
+      if(on)mid=x=>'(o)------'[(((x-f*2)%9)+9)%9]}
+    else if(t<6.9){a.push('OH');b.push('OH');sy='LISTENING';sb='*CLICK* PICKED UP';say='*click* Somebody answered!'}
+    else if(t<10.6){const s=SHAKE[B].filter(s=>s[0]<=t).pop();[,dn,up,say]=s;a.push('OH');b.push('OH');
+      const word=x=>x[0]==='t'?'SENDING '+x.slice(1)+' HZ TONE':x?'SENDING TEST DATA':'LISTENING...';sy=word(dn);sb=word(up);
+      const lit=(L,o,i)=>{if(o&&(o!=='b'||flick))L.push('SD');if(i&&(i!=='b'||f%4))L.push('RD')};lit(a,dn,up);lit(b,up,dn)}
+    else{a.push('CD','OH');b.push('CD','OH');dn=up='b';if(flick){a.push('SD');b.push('RD')}else{a.push('RD');b.push('SD')}sy=sb='CONNECT '+B;say='CONNECT '+B}
+    box(you,'YOUR MODEM',a,sy,dn||up?f:-1,false);box(bbs,'THE BBS',b,sb,dn||up?f+3:-1,true);
+    poles(strand(dn,1,f,mid),strand(up,0,f)).forEach((r,y)=>paint(wire[y],r));
+    if(say!==said){said=say;cap.textContent=' '+say}};
+  btn('Skip the call >>',()=>{stop();home()});draw(0);
+  /* follow the sound itself when there is one; the quiet call runs a little faster */
+  let from=0,a;
+  const go=()=>{from=performance.now();timers.push(setInterval(()=>{
+    let t=(performance.now()-from)/1000*(snd?1:1.4);
+    if(ac&&!ac.paused&&!ac.ended){from+=(t-ac.currentTime)*1000;t=ac.currentTime}
+    if(t>=12.2){stop();home()}else draw(t)},70))};
   if(!snd)return go();
-  /* the lights start when the sound really starts; if the browser refuses the sound, say so and dial quietly */
-  const no=()=>{if(ac!==a)return;hush();snd=false;line('(No sound: this browser blocked it.)');go()};
+  /* if the browser refuses the sound, say so and dial quietly */
+  const no=()=>{if(ac!==a)return;hush();snd=false;line(' (This browser blocked the sound.)');go()};
   try{a=ac=new Audio(URL.createObjectURL(wav(callSound(B))));a.play().then(()=>{if(ac===a)go()},no)}catch(e){no()}
 }
 /* ---------- the photo booth: everything happens on the visitor's own device, nothing is sent ---------- */
