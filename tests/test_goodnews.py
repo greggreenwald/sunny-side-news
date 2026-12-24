@@ -349,6 +349,12 @@ class Rules(unittest.TestCase):
         for t in ("Thief goes on shopping spree with stolen credit card", "Man charged after toy giveaway shooting"):
             self.assertFalse(judge(t, "")[0] == "good" and build.ONLY["kind"].search(t), t)
 
+    def test_player_kindness_is_sports_and_promotions_stay_out(self):
+        self.assertEqual(topic_of("Raiders star shares holiday cheer with Las Vegas valley kids, animals", "", "people"), "sports")
+        self.assertFalse(build.PROMO.search("Commanders' QB's bike giveaway to local children another big success"))
+        self.assertTrue(build.PROMO.search("Bobblehead giveaway for first 10,000 fans"))
+        self.assertTrue(build.PROMO.search("Enter our ticket giveaway"))
+
     def test_passing_away_is_not_good_news(self):
         self.assertNotEqual(judge("Dog rescued from pond passes away", "")[0], "good")
 
