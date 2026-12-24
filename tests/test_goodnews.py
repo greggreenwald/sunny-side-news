@@ -158,6 +158,22 @@ class Sections(unittest.TestCase):
         kept = build.collect([(src, [it("Lakers win fifth straight game"), it("Broncos to give away bobblehead to first 25,000 fans"), it("17 years later, trade is still paying off for Tigers"), it("Quarterback pays for everyone's groceries in Ohio"), it("Golfer gives back to his old school", 30)], "direct", "")])[0]
         self.assertEqual([(r["t"][:6], r["v"], r["topic"], r.get("m")) for r in kept], [("Quarte", "good", "sports", None), ("Golfer", "good", "sports", 1)])
 
+class Animals(unittest.TestCase):
+    def test_animals_have_their_own_button_and_stay_in_their_section(self):
+        from goodnews import gentle_bond, is_animal
+        for x in ["Therapy dogs visit kids at MetroHealth", "How a Galápagos flycatcher is winning the battle", "From Wild to Willing: young trainers and their horses"]:
+            self.assertTrue(is_animal(x), x)
+        for x in ["Detroit Tigers sign a new pitcher", "Tiger Woods opens a school", "Senate seals the deal on a farm bill", "Girl wins spelling bee", "Bears coach thanks nurses", "Five things to know about Tigers winter sports", "Strange microbe that eats like an animal"]:
+            self.assertFalse(is_animal(x), x)
+        self.assertTrue(gentle_bond("Guide dog and her best friend go to work")); self.assertFalse(gentle_bond("Dog and friend rescued from house fire"))
+        it = {"title": "Therapy dogs bring cheer to kids in hospital", "link": "https://a.example/1", "date": build.NOW, "pub": "", "summary": ""}
+        row = build.collect([({"id": "h", "name": "H", "group": "G", "trust": 0, "topic": "health"}, [it], "direct", "")], (), lambda asks: [("good", 1, "")] * len(asks))[0][0]
+        self.assertTrue(build.in_topic(row, "animals") and build.in_topic(row, "health") and not build.in_topic(row, "planet"))
+    def test_list_page(self):
+        raw = b'<a href="/blog/2026-12-02/a"><img></a><h3><a href="/blog/2026-12-02/a" hreflang="en">From Wild to Willing</a></h3><h3><a href="/about">About us here</a></h3>'
+        got = build.parse_page(raw, "https://x.gov/blog-topic/h")
+        self.assertEqual([(i["title"], i["link"], i["date"].day) for i in got], [("From Wild to Willing", "https://x.gov/blog/2026-12-02/a", 2)])
+
 class Picks(unittest.TestCase):
     def test_every_pick_is_complete(self):
         for p in build.json.loads((build.ROOT / "picks.json").read_text())["picks"]:

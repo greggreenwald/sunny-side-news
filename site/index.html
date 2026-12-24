@@ -171,8 +171,9 @@ function best(L){
 // UFO stories (verdict "open") are not judged good or bad, so they appear only under their own button and newsmakers.
 const ufo=()=>P.topic==='ufo'&&!P.who, seen1=i=>i.v==='open'?ufo()||!!P.who||!!q&&!P.topic:P.level==='neutral'&&i.v==='neutral'||i.v==='good';
 const isWho=(i,w)=>w.startsWith('m:')?hasWord(i,w.slice(2)):(i.who||[]).includes(w);
-const shown=()=>savedView?P.saved:topView?(tops||[]).filter(i=>(!q||hit(i))&&!P.offS.includes(i.src)&&!P.hide.includes(i.id)&&!P.mute.some(w=>hasWord(i,w))):all().filter(i=>(!q||hit(i))&&seen1(i)&&(P.who?isWho(i,P.who):P.topic?i.topic===P.topic:!P.offT.includes(i.topic)&&(!i.m||!!q))&&!P.offS.includes(i.src)&&!P.hide.includes(i.id)&&!P.mute.some(w=>hasWord(i,w)));
-const topics=()=>Object.keys(D.topics).filter(t=>all().some(i=>i.topic===t));
+const inT=(i,t)=>i.topic===t||t==='animals'&&!!i.a;  // an animal story also stays in its own section
+const shown=()=>savedView?P.saved:topView?(tops||[]).filter(i=>(!q||hit(i))&&!P.offS.includes(i.src)&&!P.hide.includes(i.id)&&!P.mute.some(w=>hasWord(i,w))):all().filter(i=>(!q||hit(i))&&seen1(i)&&(P.who?isWho(i,P.who):P.topic?inT(i,P.topic):!P.offT.some(t=>inT(i,t))&&(!i.m||!!q))&&!P.offS.includes(i.src)&&!P.hide.includes(i.id)&&!P.mute.some(w=>hasWord(i,w)));
+const topics=()=>Object.keys(D.topics).filter(t=>all().some(i=>inT(i,t)));
 const pick=(label,on,go)=>{const b=el('button',{textContent:label,onclick(){savedView=topView=false;n=25;go();draw()}});b.setAttribute('aria-pressed',on);return b};
 
 function draw(){

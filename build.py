@@ -6,13 +6,13 @@ import urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
-from goodnews import GIVING, JUNK, ONLY, PROMO, grim, judge, mild, topic_of, warm_animal
+from goodnews import GIVING, JUNK, ONLY, PROMO, gentle_bond, grim, is_animal, judge, mild, topic_of, warm_animal
 import ufo
 
 ROOT = Path(__file__).parent
 LAST = ROOT / ".cache" / "last.json"
 MAX_AGE_DAYS, UFO_AGE_DAYS, PER_SOURCE = 10, 21, 30
-TOPIC_NAMES = {"people": "People", "ai": "AI", "science": "Science", "health": "Health", "planet": "Animals & Nature", "space": "Space",
+TOPIC_NAMES = {"people": "People", "ai": "AI", "science": "Science", "health": "Health", "animals": "Animals", "planet": "Nature", "space": "Space",
                "culture": "Arts & Music", "sports": "Sports", "ufo": "UFOs and paranormal", "other": "Other"}
 NOW = dt.datetime.now(dt.timezone.utc)
 
@@ -65,6 +65,15 @@ def parse(raw):
 
 BLOCKED = [b.lower() for b in json.loads((ROOT / "blocked.json").read_text())["blocked"] if b.strip()]      # stories a publisher asked us to remove
 
+def parse_page(raw, url):
+    """For publishers with no feed: a list page whose story links sit in <h3> and carry the date, as in /blog/2026-12-02/name."""
+    found = re.findall(r'<h3[^>]*>\s*<a[^>]+href="([^"]*/(\d{4}-\d\d-\d\d)/[^"]+)"[^>]*>(.*?)</a>', raw.decode("utf-8", "replace"), re.S)
+    return [{"title": clean(t), "link": urllib.parse.urljoin(url, u), "date": when(d + "T12:00:00Z"), "pub": "", "by": "", "home": "", "summary": ""} for u, d, t in found]
+
+def in_topic(row, topic):
+    """Animal stories are found under Animals and also under the section they came from."""
+    return row["topic"] == topic or topic == "animals" and bool(row.get("a"))
+
 def load_sources():
     src = json.loads((ROOT / "sources.json").read_text())["sources"]
     people = json.loads((ROOT / "people.json").read_text())["people"]
@@ -84,7 +93,7 @@ def fetch(src):
             if bad:
                 print(f"{src['name']}: {len(bad)} of {len(src['feeds'])} did not answer: " + "; ".join(bad))
         else:
-            items = parse(get(src["url"]))
+            items = parse_page(get(src["page"]), src["page"]) if src.get("page") else parse(get(src["url"]))
         return (src, items, "direct", "") if items else (src, [], "failed", "feed was empty")
     except Exception as e:
         return src, [], "failed", f"{type(e).__name__}: {e}"[:120]
@@ -279,6 +288,10 @@ def collect(results, people=(), scorer=None):
         if verdict == "neutral" and kind[row["src"]].get("mild_ok"):
             verdict, score, why = "good", max(score, 1.2), "interesting, not in All good news"
             row["m"] = 1
+        if row["topic"] == "animals" or row["topic"] not in ("sports", "ai") and (kind[row["src"]].get("animals") or is_animal(row["t"])):
+            row["a"] = 1        # also shown under Animals
+            if verdict == "good" and gentle_bond(row["t"]):
+                score += .3
         row.update(v=verdict, why=why, _score=score)
         row["r"] = rank(row)
         raw = row.pop("_raw")
@@ -343,7 +356,7 @@ def main(out):
     top = sorted(good, key=lambda r: r["r"] - .28 * (NOW - dt.datetime.fromisoformat(r["d"].replace("Z", "+00:00"))).total_seconds() / 86400, reverse=True)
     (out / "feed.xml").write_text(rss("And Now, Good News", good[:100]))
     for k, name in TOPIC_NAMES.items():
-        (out / f"feed-{k}.xml").write_text(rss(f"And Now, Good News: {name}", [r for r in kept if r["topic"] == k and r["v"] in ("good", "open")][:60], "Listed because it is interesting. Being here does not mean a claim is proven." if k == "ufo" else "Only the good news"))
+        (out / f"feed-{k}.xml").write_text(rss(f"And Now, Good News: {name}", [r for r in kept if in_topic(r, k) and r["v"] in ("good", "open")][:60], "Listed because it is interesting. Being here does not mean a claim is proven." if k == "ufo" else "Only the good news"))
     day = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
         f"<url><loc>https://andnowgoodnews.com/</loc><lastmod>{day}</lastmod></url><url><loc>https://andnowgoodnews.com/about</loc></url><url><loc>https://andnowgoodnews.com/privacy</loc></url><url><loc>https://andnowgoodnews.com/send</loc></url></urlset>\n")

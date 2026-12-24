@@ -1,5 +1,5 @@
 {
-  "_help": "Stories chosen by hand. Copy an entry to add one. It shows for ten days from its date. topic: people, ai, science, health, planet, space, culture (Arts & Music) or sports.",
+  "_help": "Stories chosen by hand. Copy an entry to add one. It shows for ten days from its date. topic: people, ai, science, health, animals, planet, space, culture (Arts & Music) or sports.",
   "picks": [
     {
       "title": "How renting a theater has become a Bengals holiday tradition",
@@ -8,6 +8,14 @@
       "pub": "ESPN",
       "topic": "sports",
       "date": "2026-12-23T02:02:00Z"
+    },
+    {
+      "title": "Rescued, Rehabilitated, Released: The Journey of Two Cold Stunned Sea Turtles",
+      "link": "https://www.fisheries.noaa.gov/news/rescued-rehabilitated-released-journey-two-cold-stunned-sea-turtles",
+      "summary": "After months of care, Jasper and Arial Nova swam back into the ocean.",
+      "pub": "NOAA Fisheries",
+      "topic": "animals",
+      "date": "2026-12-16T17:00:00Z"
     }
   ]
 }
