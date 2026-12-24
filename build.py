@@ -223,7 +223,7 @@ def collect(results, people=(), scorer=None):
             if src.get("skip") and re.search(src["skip"], title, re.I):
                 continue
             if src.get("byline"):       # these publishers ask that the writer be named, so no name means no story
-                if not it.get("by"):
+                if not it.get("by") or it["by"].lower().startswith("guest"):
                     continue
                 pub = f"{pub}, by {it['by']}"
             if src.get("only") and (not ONLY[src["only"]].search(title) or PROMO.search(title)):
