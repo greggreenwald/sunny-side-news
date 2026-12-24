@@ -63,6 +63,8 @@ def parse(raw):
                     "pub": clean(f.get("source")), "home": home, "summary": clean(f.get("description") or f.get("summary") or f.get("encoded"))})
     return out
 
+BLOCKED = [b.lower() for b in json.loads((ROOT / "blocked.json").read_text())["blocked"] if b.strip()]      # stories a publisher asked us to remove
+
 def load_sources():
     src = json.loads((ROOT / "sources.json").read_text())["sources"]
     people = json.loads((ROOT / "people.json").read_text())["people"]
@@ -210,7 +212,7 @@ def collect(results, people=(), scorer=None):
         per = collections.Counter()
         is_ufo = src.get("ufo")
         for it in items[:9999 if src.get("feeds") else 100 if src.get("people") or is_ufo or src.get("only") else PER_SOURCE]:
-            if not it["title"] or not re.match(r"https?://", it["link"]):
+            if not it["title"] or not re.match(r"https?://", it["link"]) or any(b in it["link"].lower() for b in BLOCKED):
                 continue
             date = min(it["date"], NOW) if it["date"] else NOW
             if (NOW - date).days >= (UFO_AGE_DAYS if is_ufo else src.get("days", MAX_AGE_DAYS)):
@@ -285,14 +287,15 @@ def collect(results, people=(), scorer=None):
     held.sort(key=lambda r: r["d"], reverse=True)
     return kept, held, status
 
-def rss(title, rows):
+def rss(title, rows, about="Only the good news"):
+    """Our own feeds. Copies of these live on in other apps, so they carry headlines and credit, never a publisher's sentences."""
     body = "".join(
         f"<item><title>{escape(r['t'])}</title><link>{escape(r['u'])}</link><guid isPermaLink=\"false\">{r['id']}</guid>"
         f"<pubDate>{email.utils.format_datetime(dt.datetime.fromisoformat(r['d'].replace('Z', '+00:00')))}</pubDate>"
-        f"<category>{escape(TOPIC_NAMES[r['topic']])}</category><description>{escape((r['s'] + ' ' if r['s'] else '') + '(' + r['pub'] + ')')}</description></item>"
+        f"<category>{escape(TOPIC_NAMES[r['topic']])}</category><description>{escape(r['pub'])}</description></item>"
         for r in rows)
     return (f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{escape(title)}</title>'
-            f"<link>https://andnowgoodnews.com/</link><description>Only the good news</description>"
+            f"<link>https://andnowgoodnews.com/</link><description>{escape(about)}</description>"
             f"<lastBuildDate>{email.utils.format_datetime(NOW)}</lastBuildDate>{body}</channel></rss>")
 
 def plain(rows):
@@ -329,7 +332,7 @@ def main(out):
     top = sorted(good, key=lambda r: r["r"] - .28 * (NOW - dt.datetime.fromisoformat(r["d"].replace("Z", "+00:00"))).total_seconds() / 86400, reverse=True)
     (out / "feed.xml").write_text(rss("And Now, Good News", good[:100]))
     for k, name in TOPIC_NAMES.items():
-        (out / f"feed-{k}.xml").write_text(rss(f"And Now, Good News: {name}", [r for r in kept if r["topic"] == k and r["v"] in ("good", "open")][:60]))
+        (out / f"feed-{k}.xml").write_text(rss(f"And Now, Good News: {name}", [r for r in kept if r["topic"] == k and r["v"] in ("good", "open")][:60], "Listed because it is interesting. Being here does not mean a claim is proven." if k == "ufo" else "Only the good news"))
     day = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
         f"<url><loc>https://andnowgoodnews.com/</loc><lastmod>{day}</lastmod></url><url><loc>https://andnowgoodnews.com/about</loc></url><url><loc>https://andnowgoodnews.com/privacy</loc></url></urlset>\n")

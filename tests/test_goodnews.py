@@ -228,4 +228,18 @@ class LocalNews(unittest.TestCase):
             build.LAST = old
         self.assertEqual([i["link"][-1] for i in got], ["2", "1"])
 
+class Rules(unittest.TestCase):
+    def test_a_removed_story_stays_out(self):
+        src = {"id": "a", "name": "A", "group": "G", "trust": 2, "topic": "people"}
+        it = {"title": "Volunteers save beloved old forest", "link": "https://a.example/Forest-1?x=2", "date": build.NOW, "pub": "", "summary": ""}
+        run = lambda: sum(len(x) for x in build.collect([(src, [it], "direct", "")])[:2])
+        self.assertEqual(run(), 1)
+        old, build.BLOCKED = build.BLOCKED, ["a.example/forest-1"]
+        try: self.assertEqual(run(), 0)
+        finally: build.BLOCKED = old
+    def test_our_feeds_carry_no_publisher_sentences(self):
+        r = {"id": "1", "t": "Good thing happens", "s": "A sentence they wrote.", "u": "https://a.example/", "pub": "Paper", "d": "2026-12-24T00:00:00Z", "topic": "people"}
+        x = build.rss("T", [r])
+        self.assertNotIn("they wrote", x); self.assertIn("<description>Paper</description>", x)
+
 unittest.main()

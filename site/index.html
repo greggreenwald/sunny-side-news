@@ -95,7 +95,7 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
   <div class="seg" id="days" hidden><button data-v="1">Today</button><button data-v="3">3 days</button><button data-v="7">7 days</button><button data-v="30">30 days</button></div>
   <form id="qf" role="search" hidden><input id="q" type="search" autocomplete="off" placeholder="Search these stories" aria-label="Search these stories"></form>
   <p id="say" role="status"></p>
-  <p id="note" hidden>Newest first, from trusted outlets and named reporters only. These are not sorted into good and bad, and being here does not mean a claim is proven.</p>
+  <p id="note" hidden>Newest first, from a short list of outlets and named reporters we chose. These are not sorted into good and bad, and being here does not mean a claim is proven.</p>
   <div id="list"><!--stories--><!--/stories--></div>
   <button id="more" hidden>Show more</button>
 </main>
@@ -213,7 +213,7 @@ function fitWho(){
 addEventListener('resize',()=>{if(D)fitWho()});document.fonts?.ready.then(()=>{if(D)fitWho()});
 // The Sunday newsletter. One box is kept and moved, so a half-typed address survives a redraw.
 const letterBox=(()=>{
-  const inp=el('input',{type:'email',id:'mail',required:true,autocomplete:'email',maxLength:254}), go=el('button',{textContent:'Sign me up'}), msg=el('p',{className:'fine',innerHTML:'Free, no ads. Now and then, a note from Greg too. Stop any time with one tap. <a href="privacy" style="color:var(--act)">Privacy</a>'}), f=el('form',{},el('label',{htmlFor:'mail',textContent:'Your email address'}),inp,go), box=el('div',{className:'a2h letter'},el('h3',{textContent:'Five good things, every Sunday'}),el('p',{textContent:'Our five favorite stories of the week, in your inbox on Sunday morning.'}),f,msg);
+  const inp=el('input',{type:'email',id:'mail',required:true,autocomplete:'email',maxLength:254}), go=el('button',{textContent:'Sign me up'}), msg=el('p',{className:'fine',innerHTML:'Free, no ads. Now and then, a note from Greg too. Stop any time with one tap. For ages 13 and up. <a href="privacy" style="color:var(--act)">Privacy</a>'}), f=el('form',{},el('label',{htmlFor:'mail',textContent:'Your email address'}),inp,go), box=el('div',{className:'a2h letter'},el('h3',{textContent:'Five good things, every Sunday'}),el('p',{textContent:'Our five favorite stories of the week, in your inbox on Sunday morning.'}),f,msg);
   msg.setAttribute('role','status');
   f.onsubmit=async e=>{e.preventDefault();go.disabled=true;msg.textContent='One moment…';
     let s=0,j={};try{const r=await fetch(LIKES+'/join',{method:'POST',body:JSON.stringify({email:inp.value})});s=r.status;j=await r.json()}catch{}
@@ -327,7 +327,7 @@ $('strict').onclick=e=>{const v=e.target.dataset.v;if(v){P.level=v;panel();draw(
 $('mf').onsubmit=e=>{e.preventDefault();const w=$('mw').value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();if(w){P.mute=[...new Set([...P.mute,w])];$('mw').value='';panel();draw()}};
 $('wf').onsubmit=e=>{e.preventDefault();const w=$('ww').value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();if(w){P.follow=[...new Set([w,...P.follow])];P.who='m:'+w;$('ww').value='';panel();draw()}};
 $('copy').onclick=async()=>{const L=(P.sort==='best'&&!savedView&&!topView&&!ufo()?best(shown()):shown()).slice(0,15);try{await navigator.clipboard.writeText((ufo()?'UFO news, ':'Good news, ')+new Date().toLocaleDateString(undefined,{dateStyle:'long'})+'\n\n'+L.map(i=>`${i.t} (${i.pub})\n${i.u}`).join('\n\n'));$('copy').textContent=`Copied ${L.length} stories, ready to paste`}catch{$('copy').textContent='This browser blocked copying'}};
-$('heldBtn').onclick=async()=>{try{const h=await(await fetch('held.json')).json();$('held').replaceChildren(...h.slice(0,150).map(i=>el('li',{},el('a',{href:safe(i.u),target:'_blank',rel:'noopener noreferrer',textContent:i.t}),` (held for: ${i.why})`)))}catch{$('held').replaceChildren(el('li',{textContent:'Could not load the list.'}))}};
+$('heldBtn').onclick=async()=>{try{const h=await(await fetch('held.json')).json();$('held').replaceChildren(...h.slice(0,150).map(i=>el('li',{},el('a',{href:safe(i.u),target:'_blank',rel:'noopener noreferrer',textContent:i.t}),`, ${i.pub} (held for: ${i.why})`)))}catch{$('held').replaceChildren(el('li',{textContent:'Could not load the list.'}))}};
 
 // When the page itself has changed since this device last saw it, load the new version, once.
 async function renew(d){
