@@ -185,6 +185,10 @@ class Reader(unittest.TestCase):
         self.assertTrue(build.mild("Gallium oxide detector achieves improved energy resolution", "", "science"))
         self.assertFalse(build.mild("New detector spots cancer early", "", "science"))
         self.assertFalse(build.mild("Beavers return to valley after 500-year absence", "", "science"))
+    def test_bylines_are_not_summaries(self):
+        self.assertEqual(build.shorten("BY THE OPTIMIST DAILY EDITORIAL TEAM Thailand will now pay for solar panels."), "Thailand will now pay for solar panels.")
+        self.assertEqual(build.shorten("Written by Lucy Thompson, Senior Research Scientist, University of New Brunswick, Canada Earth planning date: Monday, Dec. 21, 2026 I have the privilege of planning."), "I have the privilege of planning.")
+        self.assertEqual(build.shorten("Learn more about your ad choices."), "")
     def test_one_card_for_one_event(self):
         def rows(topic, *t):
             return [({"id": f"s{k}", "name": f"P{k}", "group": "G", "trust": 0, "topic": topic}, [{"title": x, "link": f"https://p{k}.example/1", "date": build.NOW, "pub": "", "summary": ""}], "direct", "") for k, x in enumerate(t)]
