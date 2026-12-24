@@ -138,6 +138,9 @@ def grim(sentence):
     t = RX_PLAIN.sub(" ", RX_PHRASE.sub(" ", sentence))
     return bool(RX_HARD.search(t)) or len(RX_SOFT.findall(t)) > good + len(RX_GOOD.findall(t))
 
+# A search that is still going on is not good news. A happy ending is.
+LOST = re.compile(r"\b(help|public's help|tips?) (in )?(finding|locating|to find|to locate|find|locate)\b.*\b(missing|last seen|man|woman|boy|girl|teen\w*|child|person)\b|\bmissing (\w+[ -]){0,3}(man|woman|boy|girl|teen\w*|child|children|kids?|persons?|people|mother|mom|father|dad|son|daughter|hikers?|swimmers?|boaters?|seniors?|veteran|student)\b|\bstill missing\b|\bmissing (for|since)\b", re.I)
+FOUND = re.compile(r"\bfound (\w+ )?(safe|alive|unharmed|well)\b|\bsafe(ly)?\b|\balive\b|\breunit\w+|\brescued?\b|\breturn(s|ed) home\b|\bfinds? missing\b|\bfound missing\b", re.I)
 WISH = re.compile(r"make-a-wish|(gets?|has|have|had) (\w+ ){0,3}wish(es)? granted|wish(es)? (is |are |was |were )?(granted|come true|came true)|grant(s|ed|ing) (\w+['’]?s? ){0,4}wish(es)?", re.I)
 ILL = re.compile(r"cancer|tumou?r|leuk|illness|disease|disorder|syndrome|\bill\b|sick|battl|fight|terminal|critical|chemo|transplant|diagnos", re.I)
 
@@ -151,6 +154,8 @@ def judge(title, summary="", trust=0):
         return "bad", -5, hard.group(0).lower()
     # Good-news publishers use words like "risk" and "loss" kindly, so only hard words count there.
     soft = set() if trust == 2 else {m.group(0).lower() for m in RX_SOFT.finditer(t)}
+    if LOST.search(title) and not FOUND.search(title):
+        return "bad", -5, "someone is missing"
     good = {m.group(0).lower() for m in RX_GOOD.finditer(t)} | {p.lower() for p in phrases}
     if WISH.search(t) and not re.search(r"\bneeds?\b|\bseeks?\b|\bgala\b|\bappoints?\b|\bnames\b", t, re.I):
         left = {w for w in soft if not ILL.search(w)}      # the illness is why there is a wish
