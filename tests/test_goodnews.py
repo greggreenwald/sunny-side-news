@@ -174,6 +174,12 @@ class Animals(unittest.TestCase):
         got = build.parse_page(raw, "https://x.gov/blog-topic/h")
         self.assertEqual([(i["title"], i["link"], i["date"].day) for i in got], [("From Wild to Willing", "https://x.gov/blog/2026-12-02/a", 2)])
 
+class Wire(unittest.TestCase):
+    def test_news_agency_stories_are_left_out(self):
+        it = lambda t, by, n: {"title": t, "link": f"https://a.example/{n}", "date": build.NOW, "pub": "", "summary": "", "by": by}
+        kept = build.collect([({"id": "m", "name": "M", "group": "G", "trust": 0, "topic": "people"}, [it("Village plants a new forest", "Associated Press", 1), it("Town opens a free library", "Jane Reuter", 2)], "direct", "")], (), lambda asks: [("good", 1, "")] * len(asks))[0]
+        self.assertEqual([r["t"] for r in kept], ["Town opens a free library"])
+
 class Ads(unittest.TestCase):
     def test_clean_pages_win_ties_only(self):
         self.assertEqual([build.ad_level(u) for u in ("https://www.nasa.gov/a", "https://www.wcpo.com/a", "https://notnasa.gov.example/a")], [0, 2, 1])

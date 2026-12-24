@@ -214,6 +214,8 @@ def ad_level(link):
     on = lambda sites: any(host == s or host.endswith("." + s) for s in sites)
     return 0 if on(ADS["clean"]) else 2 if on(ADS["heavy"]) else 1
 
+WIRE = re.compile(r"\bassociated press\b|\breuters\b|\bagence france|\bAFP\b", re.I)
+
 def rank(row):
     """How prominent a story should be, before its age is counted."""
     return round(row.pop("_score") + 0.35 * min(len(row["also"]), 4) + (0.1 if row["s"] else 0) + (.15, 0, -.2)[ad_level(row["u"])], 2)
@@ -238,6 +240,8 @@ def collect(results, people=(), scorer=None):
                 continue
             if src.get("skip") and re.search(src["skip"], title, re.I):
                 continue
+            if WIRE.search(it.get("by") or ""):
+                continue            # a news agency's story, which this publisher cannot give us leave to use
             if src.get("byline"):       # these publishers ask that the writer be named, so no name means no story
                 if not it.get("by") or it["by"].lower().startswith("guest"):
                     continue
