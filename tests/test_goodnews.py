@@ -197,6 +197,17 @@ class Reader(unittest.TestCase):
         self.assertEqual(sorted(len(r["also"]) for r in kept), [0, 1])
         self.assertEqual(len(build.collect(rows("sports", "Bryce Young named NFL Walter Payton Man of the Year club winner", "Zack Baun is the Eagles' Walter Payton NFL Man of the Year for work with children"), (), good)[0]), 2)
 
+class Stations(unittest.TestCase):
+    def test_paused_publishers_are_not_read(self):
+        live = (build.ROOT / "sources.json").read_text()
+        for site in ("cbsnews.com", "wcpo.com", "denver7.com", "ktnv.com", "news5cleveland.com"):
+            self.assertNotIn(site, live)
+    def test_network_stories_are_left_out(self):
+        for by in ("CBS News", "Jane Roe, CNN Newswire", "ABC News"):
+            self.assertTrue(build.WIRE.search(by), by)
+        for by in ("Noelle Horn, WHIO.com", "ABC 6 staff", "FOX 23 News Staff", "KIRO 7 News Staff"):
+            self.assertFalse(build.WIRE.search(by), by)
+
 class Wire(unittest.TestCase):
     def test_news_agency_stories_are_left_out(self):
         it = lambda t, by, n: {"title": t, "link": f"https://a.example/{n}", "date": build.NOW, "pub": "", "summary": "", "by": by}

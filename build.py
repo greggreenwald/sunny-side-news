@@ -116,7 +116,7 @@ def remember(results):
     for src, items, how, err in results:
         if items and src.get("keep"):       # busy feeds drop a story within hours, so hold on to the ones already found
             have = {i["link"] for i in items}
-            items = items + [{**i, "date": when(i["date"])} for i in last.get(src["id"], []) if i["link"] not in have]
+            items = items + [{**i, "date": when(i["date"])} for i in last.get(src["id"], []) if i["link"] not in have and (not src.get("feeds") or i.get("pub") in src["feeds"])]   # a station taken off the list goes at once
         if items:
             last[src["id"]] = [{**i, "date": i["date"].isoformat() if i["date"] else None} for i in (items if src.get("feeds") else items[:100]) if i["date"] and (not src.get("feeds") or ONLY[src["only"]].search(i["title"]))]
         elif last.get(src["id"]):
@@ -228,7 +228,7 @@ def same_event(a, b):
     both = words(a["t"]) & words(b["t"])
     return len(both) > 3 and len(both) >= .5 * min(len(words(a["t"])), len(words(b["t"]))) and bool(both & names(a["t"]) & names(b["t"])) and abs((when(a["d"]) - when(b["d"])).days) < 4
 
-WIRE = re.compile(r"\bassociated press\b|\breuters\b|\bagence france|\bAFP\b", re.I)
+WIRE = re.compile(r"\bassociated press\b|\breuters\b|\bagence france|\bAFP\b|\b(CBS|ABC|NBC|CNN|FOX) ?(News|Newswire|Wire)?\b(?! ?\d)", re.I)
 
 def rank(row):
     """How prominent a story should be, before its age is counted."""
