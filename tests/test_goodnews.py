@@ -341,6 +341,14 @@ class Rules(unittest.TestCase):
             row = build.collect([(src, [dict(it)], "direct", "")])[0][0]
             self.assertEqual(row.get("w"), 1 if flag else None)
 
+    def test_holiday_giving_counts_as_kind(self):
+        for t in ("Quarterback's bike giveaway to local children another big success", "Raiders star shares holiday cheer with valley kids, animals",
+                  "Local kids get early Christmas in $10K shopping spree backed by NBA star", "Police bring hundreds of Christmas gifts to foster children"):
+            self.assertEqual(judge(t, "")[0], "good", t)
+            self.assertTrue(build.ONLY["kind"].search(t), t)
+        for t in ("Thief goes on shopping spree with stolen credit card", "Man charged after toy giveaway shooting"):
+            self.assertFalse(judge(t, "")[0] == "good" and build.ONLY["kind"].search(t), t)
+
     def test_passing_away_is_not_good_news(self):
         self.assertNotEqual(judge("Dog rescued from pond passes away", "")[0], "good")
 
