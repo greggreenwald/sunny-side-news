@@ -207,7 +207,8 @@ class Stations(unittest.TestCase):
         src, real = {"terms": {"url": "https://t.example", "says": "We welcome links"}}, build.get
         page = "<p>Terms of use. %s " + "Other rules. " * 1000
         try:
-            for text, ok in ((page % "We welcome links to our Service.", True), (page % "Links need permission.", False), ("Please wait", True)):
+            for text, ok in ((page % "We welcome links to our Service.", True), (page % "Links need permission.", False), ("Please wait", True),
+                             ("<p>Republication. Ask us first. " + "More text. " * 200, False)):
                 build.get = lambda url: text.encode()
                 self.assertEqual(build.welcome(src), ok)
         finally:

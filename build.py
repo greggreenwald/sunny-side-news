@@ -89,7 +89,7 @@ def welcome(src):
         page = clean(re.sub(r"(?s)<(script|style).*?</\1>", " ", get(src["terms"]["url"]).decode("utf8", "replace")))
     except Exception:
         return True
-    return src["terms"]["says"].lower() in page.lower() or len(page) < 1200 or "terms" not in page.lower()
+    return src["terms"]["says"].lower() in page.lower() or len(page) < 1200 or not re.search(r"\bterms\b|guidelines|republi|copyright", page, re.I)
 
 def fetch(src):
     try:
@@ -243,7 +243,7 @@ def same_event(a, b):
     both = words(a["t"]) & words(b["t"])
     return len(both) > 3 and len(both) >= .5 * min(len(words(a["t"])), len(words(b["t"]))) and bool(both & names(a["t"]) & names(b["t"])) and abs((when(a["d"]) - when(b["d"])).days) < 4
 
-WIRE = re.compile(r"\bassociated press\b|\breuters\b|\bagence france|\bAFP\b|\b(CBS|ABC|NBC|CNN|FOX) ?(News|Newswire|Wire)?\b(?! ?\d)", re.I)
+WIRE = re.compile(r"\bspecial to\b|\bassociated press\b|\breuters\b|\bagence france|\bAFP\b|\b(CBS|ABC|NBC|CNN|FOX) ?(News|Newswire|Wire)?\b(?! ?\d)", re.I)
 
 def rank(row):
     """How prominent a story should be, before its age is counted."""
