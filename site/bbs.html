@@ -21,9 +21,8 @@ main{width:34ch;margin:0 auto;padding:14px 0 40px;cursor:default}
 .l{display:block;white-space:pre;height:1.3em}
 .a{color:var(--acc)}
 .pic{margin:12px 0 0;font-size:calc(34em/54);line-height:1.15;overflow:clip}.pic .l{height:1.15em}
-.l{width:var(--n);animation:type var(--d) steps(var(--k)) both;animation-delay:var(--t)}
-.now .l{animation:none}
-@keyframes type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.l{width:var(--n);overflow:hidden}
+.now .l{width:var(--n)!important}
 button,.go{display:block;width:100%;min-height:52px;margin:10px 0 0;padding:10px 1ch;font:inherit;font-weight:700;text-align:left;text-decoration:none;color:var(--bg);background:var(--ink);border:0;border-radius:0;cursor:pointer;touch-action:manipulation}
 button.q{background:transparent;color:var(--ink);border:2px solid var(--ink);font-weight:400}
 button:focus-visible,.go:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -33,7 +32,7 @@ button:focus-visible,.go:focus-visible,summary:focus-visible{outline:3px solid v
 .blink{animation:bl 1.4s steps(1) infinite}
 @keyframes bl{50%{opacity:.25}}
 details{margin-top:34px;border-top:2px dotted var(--ink);padding-top:10px}summary{min-height:44px;cursor:pointer}
-@media(prefers-reduced-motion:reduce){.l,.blink{animation:none}}
+@media(prefers-reduced-motion:reduce){.blink{animation:none}}
 </style></head><body>
 <main id="m" aria-live="polite"><h1 style="font-size:1em">And Now, Good News BBS</h1><p>A bulletin board like the ones people dialed into before the internet, with a daily one-minute game about secret good deeds. It needs JavaScript turned on.</p><p><a href="./" style="color:inherit">Back to the good news</a></p></main>
 <script>
@@ -180,11 +179,18 @@ const arrived=()=>S.notes.filter(n=>n.on!==today());
 /* ---------- drawing a screen ---------- */
 const m=document.getElementById('m');let T=0;
 /* true modem speed: ten bits per letter, so 300 baud is 30 letters a second */
+/* The letters are uncovered by the clock, not by a CSS animation, so Reduce Motion does not skip them (nothing moves; a tap shows everything). */
+let todo=[],tick=0,t0=0;
+const wipe=()=>{cancelAnimationFrame(tick);todo=[];tick=t0=0;T=0};
+function type(now){
+  t0=t0||now;const s=(now-t0)/1000,all=m.classList.contains('now');
+  while(todo.length){const [e,t,n,d]=todo[0];if(all||s>=t+d){e.style.width='';todo.shift()}else{e.style.width=Math.max(0,Math.floor((s-t)/d*n))+'ch';break}}
+  tick=todo.length?requestAnimationFrame(type):0}
 let rush=1;const cps=()=>S.fast?3000:Math.min(3000,modem()/10*rush);
 const line=(t,c='',hide)=>{const e=document.createElement('span'),n=Math.max(1,t.trimEnd().length),d=n/cps();e.className='l '+c;
-  e.style.cssText=`--n:${n}ch;--k:${n};--d:${d.toFixed(3)}s;--t:${T.toFixed(3)}s`;T+=d;if(hide)e.setAttribute('aria-hidden','true');e.textContent=t;m.append(e);return e};
+  e.style.setProperty('--n',n+'ch');if(!m.classList.contains('now')){e.style.width=0;todo.push([e,T,n,d]);if(!tick)tick=requestAnimationFrame(type)}T+=d;if(hide)e.setAttribute('aria-hidden','true');e.textContent=t;m.append(e);return e};
 function screen(skin,o){
-  document.body.className=skin;m.className='';m.textContent='';T=0;
+  document.body.className=skin;m.className='';m.textContent='';wipe();
   const [p,L,RR]=FR[skin];
   line(bar(p),'a',1);
   if(o.title)line(L+mid(o.title).slice(2,W-2).padEnd(W-4)+RR,'on');
@@ -235,7 +241,7 @@ function wav(d){
   return new Blob([b],{type:'audio/wav'})}
 function modemBox(){
   stop();visit();const B=modem();
-  document.body.className='dial';m.className='now';m.textContent='';T=0;
+  document.body.className='dial';m.className='now';m.textContent='';wipe();
   R`
      __________________________
     /                         /|
