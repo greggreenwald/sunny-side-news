@@ -202,6 +202,15 @@ class Stations(unittest.TestCase):
         live = (build.ROOT / "sources.json").read_text()
         for site in ("cbsnews.com", "wcpo.com", "denver7.com", "ktnv.com", "news5cleveland.com"):
             self.assertNotIn(site, live)
+    def test_a_station_stops_when_its_terms_change(self):
+        src, real = {"terms": {"url": "https://t.example", "says": "We welcome links"}}, build.get
+        page = "<p>Terms of use. %s " + "Other rules. " * 1000
+        try:
+            for text, ok in ((page % "We welcome links to our Service.", True), (page % "Links need permission.", False), ("Please wait", True)):
+                build.get = lambda url: text.encode()
+                self.assertEqual(build.welcome(src), ok)
+        finally:
+            build.get = real
     def test_network_stories_are_left_out(self):
         for by in ("CBS News", "Jane Roe, CNN Newswire", "ABC News"):
             self.assertTrue(build.WIRE.search(by), by)

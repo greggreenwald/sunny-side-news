@@ -81,8 +81,21 @@ def load_sources():
         p["rx"] = re.compile(r"\b(" + "|".join(map(re.escape, p["match"])) + r")\b", re.I)
     return src, people
 
+def welcome(src):
+    """Is the sentence that lets us link to this publisher still in its terms? Only a page that was read, and lacks it, counts as no."""
+    if not src.get("terms"):
+        return True
+    try:
+        page = clean(re.sub(r"(?s)<(script|style).*?</\1>", " ", get(src["terms"]["url"]).decode("utf8", "replace")))
+    except Exception:
+        return True
+    return src["terms"]["says"].lower() in page.lower() or len(page) < 10000 or "terms" not in page.lower()
+
 def fetch(src):
     try:
+        if not welcome(src):
+            print(f"::warning::{src['name']} is paused: its terms no longer say \"{src['terms']['says']}\". Read {src['terms']['url']}")
+            return src, [], "paused", "its terms changed"
         if src.get("feeds"):        # several feeds of one kind, such as every team's own news
             items, bad = [], []
             for name, url in src["feeds"].items():
@@ -119,6 +132,8 @@ def remember(results):
             items = items + [{**i, "date": when(i["date"])} for i in last.get(src["id"], []) if i["link"] not in have and (not src.get("feeds") or i.get("pub") in src["feeds"])]   # a station taken off the list goes at once
         if items:
             last[src["id"]] = [{**i, "date": i["date"].isoformat() if i["date"] else None} for i in (items if src.get("feeds") else items[:100]) if i["date"] and (not src.get("feeds") or ONLY[src["only"]].search(i["title"]))]
+        elif how == "paused":
+            last.pop(src["id"], None)
         elif last.get(src["id"]):
             items, how = [{**i, "date": when(i["date"])} for i in last[src["id"]]], "remembered"
         out.append((src, items, how, err))
