@@ -237,6 +237,12 @@ class Rules(unittest.TestCase):
         old, build.BLOCKED = build.BLOCKED, ["a.example/forest-1"]
         try: self.assertEqual(run(), 0)
         finally: build.BLOCKED = old
+    def test_mild_stories_stay_under_their_topic(self):
+        src = {"id": "a", "name": "A", "group": "G", "trust": 0, "topic": "space", "mild_ok": True}
+        items = [{"title": t, "link": f"https://a.example/{n}", "date": build.NOW, "pub": "", "summary": ""} for n, t in enumerate(["Quiet orbit continues above Mars", "Brave crew rescue saves telescope"])]
+        judged = lambda asks: [("neutral", .5, "") if "Quiet" in a[0] else ("good", 2, "") for a in asks]
+        rows = {r["t"][:5]: r for r in build.collect([(src, items, "direct", "")], (), judged)[0]}
+        self.assertEqual((rows["Quiet"]["v"], rows["Quiet"].get("m")), ("good", 1)); self.assertEqual((rows["Brave"]["v"], rows["Brave"].get("m")), ("good", None))
     def test_byline_and_skip(self):
         src = {"id": "a", "name": "Lib", "pub": "Lib", "group": "G", "trust": 2, "topic": "people", "byline": True, "skip": "jobs"}
         it = lambda t, by: {"title": t, "link": "https://a.example/" + t[:4], "date": build.NOW, "pub": "", "by": by, "summary": ""}

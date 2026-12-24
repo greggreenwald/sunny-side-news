@@ -274,6 +274,9 @@ def collect(results, people=(), scorer=None):
             verdict, score, why = "good", max(score, 2), "picked by Greg"
         if verdict == "neutral" and kind[row["src"]].get("voice"):
             verdict, score, why = "good", max(score, 1.2), "from someone you follow"
+        if verdict == "neutral" and kind[row["src"]].get("mild_ok"):
+            verdict, score, why = "good", max(score, 1.2), "interesting, not in All good news"
+            row["m"] = 1
         row.update(v=verdict, why=why, _score=score)
         row["r"] = rank(row)
         raw = row.pop("_raw")
