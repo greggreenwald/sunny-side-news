@@ -60,7 +60,7 @@ def parse(raw):
                 f.setdefault(k, "".join(c.itertext()))
         date = when(f.get("pubDate") or f.get("published") or f.get("updated") or f.get("date"))
         out.append({"title": clean(f.get("title")), "link": link if link.startswith("http") else media, "date": date,
-                    "pub": clean(f.get("source")), "home": home, "summary": clean(f.get("description") or f.get("summary") or f.get("encoded"))})
+                    "pub": clean(f.get("source")), "by": clean(f.get("creator")), "home": home, "summary": clean(f.get("description") or f.get("summary") or f.get("encoded"))})
     return out
 
 BLOCKED = [b.lower() for b in json.loads((ROOT / "blocked.json").read_text())["blocked"] if b.strip()]      # stories a publisher asked us to remove
@@ -220,6 +220,12 @@ def collect(results, people=(), scorer=None):
             title, summary, pub = tidy(src, it)
             if len(title.split()) < 3 or '/' in title.split()[0] or (src.get("ufo") != "all" and JUNK.search(title)):
                 continue
+            if src.get("skip") and re.search(src["skip"], title, re.I):
+                continue
+            if src.get("byline"):       # these publishers ask that the writer be named, so no name means no story
+                if not it.get("by"):
+                    continue
+                pub = f"{pub}, by {it['by']}"
             if src.get("only") and (not ONLY[src["only"]].search(title) or PROMO.search(title)):
                 continue
             # A UFO story from any other source has to pass the same test, or it is dropped.

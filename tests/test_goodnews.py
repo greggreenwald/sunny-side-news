@@ -237,6 +237,11 @@ class Rules(unittest.TestCase):
         old, build.BLOCKED = build.BLOCKED, ["a.example/forest-1"]
         try: self.assertEqual(run(), 0)
         finally: build.BLOCKED = old
+    def test_byline_and_skip(self):
+        src = {"id": "a", "name": "Lib", "pub": "Lib", "group": "G", "trust": 2, "topic": "people", "byline": True, "skip": "jobs"}
+        it = lambda t, by: {"title": t, "link": "https://a.example/" + t[:4], "date": build.NOW, "pub": "", "by": by, "summary": ""}
+        rows = build.collect([(src, [it("Volunteers save beloved old forest", "Ann Lee"), it("Neighbors rebuild family's home together", ""), it("Best jobs help happy veterans", "Bo")], "direct", "")])[0]
+        self.assertEqual([r["pub"] for r in rows], ["Lib, by Ann Lee"])
     def test_our_feeds_carry_no_publisher_sentences(self):
         r = {"id": "1", "t": "Good thing happens", "s": "A sentence they wrote.", "u": "https://a.example/", "pub": "Paper", "d": "2026-12-24T00:00:00Z", "topic": "people"}
         x = build.rss("T", [r])
