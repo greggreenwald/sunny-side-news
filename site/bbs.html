@@ -202,7 +202,7 @@ const say=t=>{let s=m.querySelector('.say');if(!s){s=document.createElement('p')
 m.addEventListener('click',()=>m.classList.add('now'));
 /* ---------- the modem ---------- */
 let timers=[],ac=null;
-const hush=()=>{if(ac){ac.close().catch(()=>{});ac=null}};
+const hush=()=>{if(ac){const a=ac;ac=null;a.pause();URL.revokeObjectURL(a.src)}};
 const stop=()=>{timers.forEach(clearTimeout);timers=[];hush()};
 /* The call, built from the real tones: dial tone, touch tones, ringing, pick-up, then each speed's own handshake. */
 const SR=22050,LEN=11.2;
@@ -225,6 +225,14 @@ function callSound(B){
     tone(8.3,.35,[1800],.15);tone(8.65,.3,[600,3000],.1);tone(8.95,.12,[1800],.15);tone(9.07,.12,[600,3000],.1);tone(9.19,.12,[1800],.15);
     hiss(9.35,.55,1800,2400,.22);hiss(9.98,.6,1800,2400,.17)}
   return x}
+/* An ordinary audio file made on the spot: an iPhone's silent switch mutes Web Audio but not this. */
+function wav(d){
+  let top=0;for(const v of d)top=Math.max(top,Math.abs(v));
+  const b=new ArrayBuffer(44+d.length*2),w=new DataView(b),s=(o,t)=>[...t].forEach((c,i)=>w.setUint8(o+i,c.charCodeAt(0)));
+  s(0,'RIFF');w.setUint32(4,36+d.length*2,true);s(8,'WAVEfmt ');w.setUint32(16,16,true);w.setUint16(20,1,true);w.setUint16(22,1,true);
+  w.setUint32(24,SR,true);w.setUint32(28,SR*2,true);w.setUint16(32,2,true);w.setUint16(34,16,true);s(36,'data');w.setUint32(40,d.length*2,true);
+  d.forEach((v,i)=>w.setInt16(44+i*2,v/top*26000,true));
+  return new Blob([b],{type:'audio/wav'})}
 function modemBox(){
   stop();visit();const B=modem();
   document.body.className='dial';m.className='now';m.textContent='';T=0;
@@ -244,10 +252,10 @@ function dial(){
   btn('Dial with the sound',()=>call(true));btn('Dial quietly',()=>call(false));btn('Skip the call >>',()=>home(),1)}
 function call(snd){
   const [B,set]=modemBox();
-  if(snd)try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume();const d=callSound(B),b=ac.createBuffer(1,d.length,SR);b.getChannelData(0).set(d);const n=ac.createBufferSource();n.buffer=b;n.connect(ac.destination);n.start()}catch(e){hush()}
+  let a;
   let link;
   /* what happens, when it happens with the sound, when it happens without */
-  [[0,200,()=>line('ATDT 555-0142')],[950,500,()=>set('MR AA OH SD','SD')],
+  const go=()=>[[0,200,()=>line('ATDT 555-0142')],[950,500,()=>set('MR AA OH SD','SD')],
    [2600,1300,()=>{line('RINGING...');set('MR AA OH')}],[4900,2500,()=>line('RINGING...')],
    [6400,3600,()=>line('*click* Somebody answered!')],
    [6900,4000,()=>{line('');link=line('  YOU           <~~~~~~~~  BBS','a');set('MR AA OH RD','RD')}],
@@ -257,6 +265,10 @@ function call(snd){
    [11900,7400,()=>{stop();home()}]]
   .forEach(([a,b,f],i,all)=>timers.push(setTimeout(()=>{f();if(i<all.length-1)m.append(...m.querySelectorAll('button'))},snd?a:b)));
   btn('Skip the call >>',()=>{stop();home()});
+  if(!snd)return go();
+  /* the lights start when the sound really starts; if the browser refuses the sound, say so and dial quietly */
+  const no=()=>{if(ac!==a)return;hush();snd=false;line('(No sound: this browser blocked it.)');go()};
+  try{a=ac=new Audio(URL.createObjectURL(wav(callSound(B))));a.play().then(()=>{if(ac===a)go()},no)}catch(e){no()}
 }
 /* ---------- the photo booth: everything happens on the visitor's own device, nothing is sent ---------- */
 const PW=80,PH=55,RAMP=" .':;-+=oxO#@";
@@ -355,7 +367,7 @@ function photo(){const n=GREG.reduce((a,l)=>a+Math.max(1,l.length),0),t=Math.rou
   GREG.forEach(l=>p.append(line(l,'',1)));m.insertBefore(p,m.querySelector('button'))}})}
 function bye(){screen('dial',{title:'THANKS FOR CALLING',art:'nib',text:['Come for the news. Stay for the games.','+++','ATH','NO CARRIER'],
   after(){const a=document.createElement('a');a.className='go';a.href='https://andnowgoodnews.com/';a.textContent='Back to the good news';m.append(a);btn('Dial in again',()=>dial(),1)}})}
-self.BBS={DAYS,ART,W,callSound,SR};
+self.BBS={DAYS,ART,W,callSound,SR,wav,playing:()=>ac};
 dial();
 }
 </script></body></html>
