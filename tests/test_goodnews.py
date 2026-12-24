@@ -174,6 +174,25 @@ class Animals(unittest.TestCase):
         got = build.parse_page(raw, "https://x.gov/blog-topic/h")
         self.assertEqual([(i["title"], i["link"], i["date"].day) for i in got], [("From Wild to Willing", "https://x.gov/blog/2026-12-02/a", 2)])
 
+class Reader(unittest.TestCase):
+    """What a reviewer found on December 24, 2026."""
+    def test_topics(self):
+        self.assertEqual(build.topic_of("The baobab: Meet the miraculous upside-down tree", "", "space"), "planet")
+        self.assertEqual(build.topic_of("Deputies save woman from pond in Wheatfield NY", "She was taken to a hospital.", "people"), "people")
+        self.assertEqual(build.topic_of("A new telescope finds a galaxy", "", "space"), "space")
+    def test_specialist_papers_stay_in_their_section(self):
+        self.assertTrue(build.mild("SmolSwarm: learning to collaborate through self-distillation", "", "ai"))
+        self.assertTrue(build.mild("Gallium oxide detector achieves improved energy resolution", "", "science"))
+        self.assertFalse(build.mild("New detector spots cancer early", "", "science"))
+        self.assertFalse(build.mild("Beavers return to valley after 500-year absence", "", "science"))
+    def test_one_card_for_one_event(self):
+        def rows(topic, *t):
+            return [({"id": f"s{k}", "name": f"P{k}", "group": "G", "trust": 0, "topic": topic}, [{"title": x, "link": f"https://p{k}.example/1", "date": build.NOW, "pub": "", "summary": ""}], "direct", "") for k, x in enumerate(t)]
+        good = lambda asks: [("good", 1, "")] * len(asks)
+        kept = build.collect(rows("science", "SpaceX completes first full recovery of Starship rocket", "SpaceX completes first-ever double catch of Starship and Booster", "Beavers return to valley after 500-year absence"), (), good)[0]
+        self.assertEqual(sorted(len(r["also"]) for r in kept), [0, 1])
+        self.assertEqual(len(build.collect(rows("sports", "Bryce Young named NFL Walter Payton Man of the Year club winner", "Zack Baun is the Eagles' Walter Payton NFL Man of the Year for work with children"), (), good)[0]), 2)
+
 class Wire(unittest.TestCase):
     def test_news_agency_stories_are_left_out(self):
         it = lambda t, by, n: {"title": t, "link": f"https://a.example/{n}", "date": build.NOW, "pub": "", "summary": "", "by": by}

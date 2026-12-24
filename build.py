@@ -214,6 +214,15 @@ def ad_level(link):
     on = lambda sites: any(host == s or host.endswith("." + s) for s in sites)
     return 0 if on(ADS["clean"]) else 2 if on(ADS["heavy"]) else 1
 
+def names(title):
+    """Words that look like names: a capital inside the word anywhere, or a capital at the start of any word but the first."""
+    t = re.findall(r"[A-Za-z0-9]+", title)
+    return {w.lower() for k, w in enumerate(t) if re.search(r"[A-Z]", w[1:]) or k and w[0].isupper()}
+def same_event(a, b):
+    """Two reports of one event in different words, such as three outlets on one rocket landing."""
+    both = words(a["t"]) & words(b["t"])
+    return len(both) > 3 and len(both) >= .5 * min(len(words(a["t"])), len(words(b["t"]))) and bool(both & names(a["t"]) & names(b["t"])) and abs((when(a["d"]) - when(b["d"])).days) < 4
+
 WIRE = re.compile(r"\bassociated press\b|\breuters\b|\bagence france|\bAFP\b", re.I)
 
 def rank(row):
@@ -321,6 +330,16 @@ def collect(results, people=(), scorer=None):
         if verdict == "neutral" and kind[row["src"]].get("good_only"):
             continue
         (held if verdict == "bad" else kept).append(row)
+    # One card for one event: the strongest report stays and names the others.
+    first = []
+    for row in sorted([r for r in kept if r["v"] in ("good", "neutral") and r["topic"] != "sports"], key=lambda r: (r["v"] != "good", ad_level(r["u"]) == 2, -r["r"])):
+        lead = next((r for r in first if r["pub"] != row["pub"] and same_event(r, row)), None)
+        if lead and not kind[row["src"]].get("picked"):
+            print(f"One event: {row['t'][:80]} -> {lead['t'][:80]}")
+            lead["also"] += [p for p in [row["pub"], *row["also"]] if p != lead["pub"] and p not in lead["also"]]
+            kept.remove(row)
+        else:
+            first.append(row)
     for s in status:
         s.update(counts[s["id"]])
     # Stories are judged on all the text the feed gave. Only now is it cut down to what the page shows.

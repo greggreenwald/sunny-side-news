@@ -102,10 +102,15 @@ ONLY = {"giving": GIVING, "kind": KIND, "all": re.compile(""), "animals": ANIMAL
 MILD = re.compile(r"bracketology|power rankings|mock draft|\bpreview\b|\bpredictions?\b|\bpicks\b|top contenders|on this day|stargazing|night sky|visible planets|\bAPOD\b|year in review|gift (guide|ideas)|things to (do|watch)|podcast transcript|what we['’]re reading|\bwill love\b|\bgadget|tiny house|camper\b|host gifts?|gifts to (bring|give|buy)|learn to draw|secret tricks|simple things|\btrend\b|insurance subsid|surviving (holiday|the holidays)|travel guide|good news in history", re.I)
 PRODUCT = re.compile(r"\b(introduc\w+|releas\w+|launch\w*|unveil\w*|announc\w+|debut\w*|open[- ]sourc\w+|now available|smarter|faster|fewer steps|gets?|advantage|agents?|agentic|tokens?|customers?|enterprise|frontier|models?)\b|\bGPT\b|^how [A-Z]\w+ (\w+ )?(is|uses|turns|built|builds)", re.I)
 PEOPLE_GAIN = re.compile(r"scien\w+|physic\w+|research (find|show)\w*|patients?|doctors?|hospitals?|disease|cancer|health|medic\w+|teachers?|students?|schools?|children|kids|blind|deaf|disab\w+|farmers?|wildlife|species|climate|families|communit\w+|volunteers?|rescu\w+|free for|accessib\w+|nonprofit\w*", re.I)
+# Written for specialists: these stay under AI or Science.
+TECH = re.compile(r"distillation|\bembedding|\bresolution\b|\bbenchmark|\binference\b|quantiz|\bfrontier\b|\bcomputational\b|\bburnup\b|\bdetectors?\b|\bhydrogels?\b|\bLLMs?\b|\btransformers?\b|open[- ]weights?|\bframework\b|\bparameters?\b|reinforcement learning|\balgorithms?\b|\bsemiconductors?\b|\boxide\b", re.I)
+HELPS = re.compile(r"patients?|cancer|disease|children|kids|blind|deaf|disab\w+|farmers?|wildlife|flood|sav(e|es|ing) lives|treat\w*|communit\w+|earthquake|clean water", re.I)
 def mild(title, summary="", topic=""):
     if topic == "sports" and not GIVING.search(title + " " + summary):
         return True             # scores and signings: under Sports only
-    return bool(MILD.search(title) or topic == "ai" and PRODUCT.search(title) and not PEOPLE_GAIN.search(title))
+    return bool(MILD.search(title) or topic in ("ai", "science") and TECH.search(title) and not HELPS.search(title) or topic == "ai" and PRODUCT.search(title) and not PEOPLE_GAIN.search(title))
+
+GREEN = re.compile(r"\b(trees?|plants?|flowers?|forests?|oceans?|rivers?|whales?|birds?|bees|animals?|wildlife|baobabs?)\b", re.I)
 
 def topic_of(title, summary="", default=None):
     if TOPICS[0][1].search(title):
@@ -116,9 +121,11 @@ def topic_of(title, summary="", default=None):
         return "sports"
     if MUSIC.search(title) and default in ("people", "culture", "science", "health"):
         return "culture"
+    if default == "space" and not TOPICS[1][1].search(title) and GREEN.search(title):
+        return "planet"         # EarthSky writes about trees and tides too
     if default and default != "people":
         return default
-    for text in (title, summary):
+    for text in (title,) if default else (title, summary):      # a word in the summary is too weak a sign to move a story
         for key, rx in TOPICS:
             if rx.search(text):
                 return key

@@ -36,7 +36,8 @@ nav{background:var(--bg);border-bottom:1px solid var(--line)}
 .row{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
 #again{color:#fff;background:#0b2f4699;border:1px solid #ffffff80;font-weight:600;padding:0 14px;height:44px;position:absolute;bottom:12px;right:max(18px,calc(50% - 359px))}
 #why{color:inherit;margin-left:12px;text-underline-offset:3px}@media(max-width:370px){#why{display:none}}
-#topics{flex-wrap:wrap;overflow:visible}
+#topics{flex-wrap:wrap;overflow:visible}#moreT{background:none;border:1.5px solid var(--line)}#sunday{margin-block:10px 0;font-weight:600}#sunday a{color:var(--act);display:inline-block;padding:4px 0}
+details.g{border-bottom:1px solid var(--line)}details.g summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}details.g summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--dim)}details.g[open] summary::after{content:"–"}
 .row button,.chip{flex:none;background:var(--field);font-weight:600}
 [aria-pressed=true]{background:var(--ink)!important;color:var(--bg)}
 .who{padding-top:12px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:7px 8px}.who h3{line-height:44px;margin-right:4px}#who .more{background:none;border:1.5px solid var(--line)}.who h3{font-size:17px;flex:none}.who .row{display:contents}
@@ -72,7 +73,7 @@ form{display:flex;gap:8px;margin-block:8px}form input{flex:1;height:44px;border:
 form button{background:var(--ink);color:var(--bg);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.body a{color:var(--act);overflow-wrap:anywhere}
 .held li{margin-bottom:8px;font-size:15px}.held{padding-left:20px}
-@media(max-width:480px){.top{height:168px;background-image:linear-gradient(#0b2f4680,#0b2f4614 40%,#0b2f4600 52%),url(header-phone.jpg);background-position:0 0,66% 70%}.top .in{padding-top:16px}#topics{gap:7px 6px}#topics button,.tools button,#who button{padding-inline:11px;font-size:15px}.tools{gap:6px}}
+@media(max-width:480px){.top{height:168px;background-image:linear-gradient(#0b2f4680,#0b2f4614 40%,#0b2f4600 52%),url(header-phone.jpg);background-position:0 0,66% 70%}.top .in{padding-top:16px}#again{padding:0;width:44px;font-size:0}#again::before{content:"↻";font-size:24px;line-height:1}#topics{gap:7px 6px}#topics button,.tools button,#who button{padding-inline:11px;font-size:15px}.tools{gap:6px}}
 @media(scripting:enabled){#list>.plain{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -82,6 +83,7 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
   <div class="in"><h1>And Now, <span style="white-space:nowrap">Good News</span></h1><p><span id="lede">Gathering today’s good news…</span><a id="why" href="about">Why I made this</a> <button id="again" hidden>Refresh</button></p></div>
 </header>
 <nav aria-label="Topics"><div class="in row" id="topics"></div></nav>
+<p class="in" id="sunday" hidden><a href="#sunday">Five good stories by email every Sunday, free</a></p>
 <div class="in who"><h3>Newsmakers</h3><div class="row" id="who"></div></div>
 <main class="in">
   <div class="tools">
@@ -176,6 +178,10 @@ const shown=()=>savedView?P.saved:topView?(tops||[]).filter(i=>(!q||hit(i))&&!P.
 const topics=()=>Object.keys(D.topics).filter(t=>all().some(i=>inT(i,t)));
 const pick=(label,on,go)=>{const b=el('button',{textContent:label,onclick(){savedView=topView=false;n=25;go();draw()}});b.setAttribute('aria-pressed',on);return b};
 
+// Five buttons to start with. The rest, and the newsmakers, are one tap away.
+const MAIN=['people','animals','science','health'];let topicsOpen=false;
+function moreTopics(){const b=el('button',{id:'moreT',textContent:topicsOpen?'Fewer topics':'More topics',onclick(){topicsOpen=!topicsOpen;draw();$('moreT').focus()}});b.setAttribute('aria-expanded',topicsOpen);return b}
+
 function draw(){
   document.documentElement.style.setProperty('--big',P.size);
   keep();L8=study();
@@ -185,9 +191,10 @@ function draw(){
   for(const b of $('days').children)b.setAttribute('aria-pressed',+b.dataset.v===P.days);
   $('sort').textContent=P.sort==='best'?'Top picks':'Newest first';
   if(P.topic&&!topics().includes(P.topic))P.topic='';
-  $('topics').replaceChildren(pick('All good news',!P.topic&&!P.who&&!savedView&&!topView,()=>{P.topic=P.who=''}),...topics().map(t=>pick(D.topics[t],P.topic===t&&!P.who&&!savedView&&!topView,()=>{P.topic=t;P.who=''})));
+  $('topics').replaceChildren(pick('All good news',!P.topic&&!P.who&&!savedView&&!topView,()=>{P.topic=P.who=''}),...topics().filter(t=>topicsOpen||MAIN.includes(t)||t===P.topic).map(t=>pick(D.topics[t],P.topic===t&&!P.who&&!savedView&&!topView,()=>{P.topic=t;P.who=''})),moreTopics());
   const W=[...P.follow.map(w=>({id:'m:'+w,name:w})),...(D.people||[]).filter(p=>P.topic?p.topic===P.topic||p.id===P.who:p.topic!=='ufo'||p.id===P.who).map(p=>({...p,c:D.items.filter(i=>(i.v==='good'||i.v==='open'&&p.topic==='ufo')&&i.who.includes(p.id)).length})).filter(p=>p.c||P.topic==='ufo'||p.id===P.who).sort((a,b)=>b.c-a.c).map((p,j,A)=>({...p,k:P.topic?j:A.slice(0,j).filter(x=>x.topic===p.topic).length})).sort((a,b)=>a.k-b.k||b.c-a.c).map(p=>({...p,name:p.c?`${p.name} (${p.c})`:p.name}))];
-  $('who').parentNode.hidden=!W.length;
+  $('who').parentNode.hidden=!W.length||!(topicsOpen||P.topic&&!MAIN.includes(P.topic)||P.who||P.follow.length);
+  $('sunday').hidden=!LETTER||!!P.joined;
   // A comma splits a person from their company. The button shows the person; the full name is read aloud and shown on hover.
   $('who').replaceChildren(...W.sort((a,b)=>(b.id===P.who)-(a.id===P.who)).map(w=>{const b=pick(w.name.replace(/,[^(]*(?= \(|$)/,''),P.who===w.id&&!savedView&&!topView,()=>{P.who=P.who===w.id?'':w.id;whoOpen=false});b.title=w.name;b.setAttribute('aria-label',w.name);return b}));
   fitWho();
@@ -222,6 +229,11 @@ const letterBox=(()=>{
     if(s===200){f.remove();msg.textContent=j.later?'You’re in line! So many people are signing up that your email may take a day or so. When it comes, tap the button in it. It can land in spam or junk.':'Almost done. Check your email and tap the button in it. It can land in spam or junk.';P.joined=1;keep()}
     else msg.textContent=s===400?'That address does not look right. Please check it.':s===429?'Too many sign-ups from this network today. Please try again tomorrow, or switch off Wi-Fi and try now.':'That did not work. Please try again in a minute.'};
   return box})();
+function toLetter(){
+  if(!letterBox.isConnected){P.topic=P.who=q='';$('q').value='';savedView=topView=false;draw()}
+  letterBox.scrollIntoView({block:'center'});$('mail')?.focus({preventScroll:true});
+}
+$('sunday').onclick=e=>{e.preventDefault();toLetter()};
 // One clean joke a day, the same for everyone, partway down the main page.
 let jokes=null, more=0;
 async function joke(){
@@ -293,9 +305,9 @@ function panel(){
   $('mine').replaceChildren(...P.follow.map(w=>{const b=el('button',{className:'chip',textContent:w+' ×',onclick(){P.follow=P.follow.filter(x=>x!==w);if(P.who==='m:'+w)P.who='';panel();draw()}});b.setAttribute('aria-label','Stop following '+w);return b}));
   $('tops').replaceChildren(...Object.entries(D.topics).map(([t,name])=>el('label',{className:'sw'},el('span',{textContent:name}),el('input',{type:'checkbox',id:'t-'+t,checked:!P.offT.includes(t),onchange(){P.offT=flip(P.offT,t);draw()}}))));
   const g={};D.sources.forEach(s=>(g[s.group]??=[]).push(s));
-  $('srcs').replaceChildren(...Object.entries(g).flatMap(([k,v])=>[el('h3',{textContent:k}),...v.map(s=>{
+  $('srcs').replaceChildren(el('h3',{textContent:'Sources'}),...Object.entries(g).flatMap(([k,v])=>[el('details',{className:'g'},el('summary',{textContent:`${k} (${v.length})`}),...v.map(s=>{
     const c=el('input',{type:'checkbox',id:'s-'+s.id,checked:!P.offS.includes(s.id),onchange(){P.offS=flip(P.offS,s.id);draw()}});
-    return el('label',{className:'sw'},el('span',{},s.name,el('small',{textContent:s.how==='failed'?'Not reachable at the last update':s.how==='remembered'?'Not reachable just now, showing its earlier stories':`${D.topics.ufo===s.group?`${s.neutral} stories`:`${s.good} good, ${s.neutral} neutral, ${s.bad} held back`}`})),c)})]));
+    return el('label',{className:'sw'},el('span',{},s.name,el('small',{textContent:s.how==='failed'?'Not reachable at the last update':s.how==='remembered'?'Not reachable just now, showing its earlier stories':''})),c)}))]));
 }
 $('forget').onclick=()=>{P.no=[];P.yes=[];P.seen=[];P.ok=[];panel();draw()};
 $('savedBtn').onclick=()=>{savedView=!savedView;topView=false;draw()};
@@ -387,6 +399,7 @@ async function claudeSetup(){
 fetch('news.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(async d=>{
   if(await renew(d))return;
   D=d;draw();$('again').hidden=false;
+  if(location.hash==='#sunday'&&!P.joined)(document.fonts?.ready||Promise.resolve()).then(toLetter);
   const live=location.protocol==='https:'&&!window.claude;
   $('feeds').replaceChildren(...(live?['Paste an address into your RSS reader. ',...['feed.xml','feed-ai.xml','feed-ufo.xml'].flatMap((f,i)=>[['Everything: ','AI only: ','UFOs only: '][i],el('a',{href:f,textContent:new URL(f,location.href).href}),el('br')]),'Plain-text digest: ',el('a',{href:'digest.txt',textContent:'digest.txt'}),el('br'),'All sources, unfiltered, to import into a reader: ',el('a',{href:'feeds.opml',textContent:'feeds.opml'})]:['Filtered RSS feeds for your reader switch on when this page runs on GitHub.']));
   claudeSetup().catch(()=>{});
