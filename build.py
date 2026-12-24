@@ -207,9 +207,16 @@ def same_story(w, o):
     small = min(len(w), len(o))
     return small > 2 and len(w & o) >= (0.7 if small < 8 else 0.55) * small
 
+ADS = json.loads((ROOT / "ads.json").read_text())
+def ad_level(link):
+    """0 for a clean page, 2 for one crowded with ads, 1 for everything between."""
+    host = urllib.parse.urlparse(link).netloc.lower()
+    on = lambda sites: any(host == s or host.endswith("." + s) for s in sites)
+    return 0 if on(ADS["clean"]) else 2 if on(ADS["heavy"]) else 1
+
 def rank(row):
     """How prominent a story should be, before its age is counted."""
-    return round(row.pop("_score") + 0.35 * min(len(row["also"]), 4) + (0.1 if row["s"] else 0), 2)
+    return round(row.pop("_score") + 0.35 * min(len(row["also"]), 4) + (0.1 if row["s"] else 0) + (.15, 0, -.2)[ad_level(row["u"])], 2)
 
 def collect(results, people=(), scorer=None):
     """Merge repeats, judge what is left. scorer(list of (title, summary, trust)) returns judge()-style tuples."""
@@ -253,13 +260,19 @@ def collect(results, people=(), scorer=None):
             w = words(title)
             twin = next((r for o, r in seen if same_story(w, o) or (is_ufo and r["topic"] == "ufo" and ufo.RELEASE.search(title) and ufo.RELEASE.search(r["t"])
                          and abs((when(r["d"]) - date).days) < 5)), None)
-            if twin:
+            cleaner = twin and not is_ufo and twin["topic"] != "ufo" and not twin["src"].startswith("picked-") and not (src.get("voice") or src.get("people")) and pub != twin["pub"] and ad_level(it["link"]) < ad_level(twin["u"])
+            if twin and not cleaner:
                 if pub != twin["pub"] and pub not in twin["also"]:
                     twin["also"].append(pub)
                 continue
             row = {"id": hashlib.sha1(it["link"].encode()).hexdigest()[:10], "t": title, "s": summary, "u": plain_link(it["link"]), "_raw": it["summary"],
                    "d": date.strftime("%Y-%m-%dT%H:%M:%SZ"), "src": src["id"], "pub": pub,
                    "topic": "ufo" if is_ufo else topic_of(title, summary, who[0]["topic"] if who else src.get("topic")), "also": [], "_trust": src["trust"], "who": list(dict.fromkeys([p["id"] for p in people if p["rx"].search(title)] + src.get("who", [])))}
+            if cleaner:         # the same story on a page with fewer ads: send readers there instead
+                row["also"] = [p for p in dict.fromkeys(twin["also"] + [twin["pub"]]) if p != pub]
+                row["who"] = list(dict.fromkeys(row["who"] + twin["who"]))
+                twin.clear(); twin.update(row)
+                continue
             seen.append((w, row))
             rows.append(row)
         if src.get("ufo") in ("all", "about", "title") and items and not any(r["src"] == src["id"] for r in rows):
@@ -294,6 +307,8 @@ def collect(results, people=(), scorer=None):
                 score += .3
         row.update(v=verdict, why=why, _score=score)
         row["r"] = rank(row)
+        if ad_level(row["u"]) == 2:
+            row["h"] = 1        # crowded with ads: the Sunday email looks elsewhere first
         raw = row.pop("_raw")
         if row["s"] and verdict != "bad":
             row["s"] = shorten(re.sub(r"^" + re.escape(row["t"]) + r"[\s\-:|]*", "", trim(raw)), gentle=True) if any(map(grim, sentences(row["s"]))) else row["s"]

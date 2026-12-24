@@ -174,6 +174,16 @@ class Animals(unittest.TestCase):
         got = build.parse_page(raw, "https://x.gov/blog-topic/h")
         self.assertEqual([(i["title"], i["link"], i["date"].day) for i in got], [("From Wild to Willing", "https://x.gov/blog/2026-12-02/a", 2)])
 
+class Ads(unittest.TestCase):
+    def test_clean_pages_win_ties_only(self):
+        self.assertEqual([build.ad_level(u) for u in ("https://www.nasa.gov/a", "https://www.wcpo.com/a", "https://notnasa.gov.example/a")], [0, 2, 1])
+        def it(link): return [{"title": "Volunteers plant thousands of trees along river", "link": link, "date": build.NOW, "pub": "", "summary": ""}]
+        src = lambda k: {"id": k, "name": k, "group": "G", "trust": 0, "topic": "people"}
+        busy, tidy = (src("tv"), it("https://www.wcpo.com/a"), "direct", ""), (src("gov"), it("https://www.nps.gov.nasa.gov/a"), "direct", "")
+        for order in ([busy, tidy], [tidy, busy]):
+            kept = build.collect(order, (), lambda asks: [("good", 1, "")] * len(asks))[0]
+            self.assertEqual([(r["src"], r["also"]) for r in kept], [("gov", ["tv"])])
+
 class Picks(unittest.TestCase):
     def test_every_pick_is_complete(self):
         for p in build.json.loads((build.ROOT / "picks.json").read_text())["picks"]:
