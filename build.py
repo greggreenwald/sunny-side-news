@@ -103,6 +103,9 @@ def remember(results):
         last = {}
     out = []
     for src, items, how, err in results:
+        if items and src.get("keep"):       # busy feeds drop a story within hours, so hold on to the ones already found
+            have = {i["link"] for i in items}
+            items = items + [{**i, "date": when(i["date"])} for i in last.get(src["id"], []) if i["link"] not in have]
         if items:
             last[src["id"]] = [{**i, "date": i["date"].isoformat() if i["date"] else None} for i in (items if src.get("feeds") else items[:100]) if i["date"] and (not src.get("feeds") or ONLY[src["only"]].search(i["title"]))]
         elif last.get(src["id"]):
@@ -228,7 +231,7 @@ def collect(results, people=(), scorer=None):
                 per[who[0]["id"]] += 1
             if src.get("feeds") and not src.get("pub"):
                 per[pub] += 1
-                if per[pub] > 2:
+                if per[pub] > src.get("each", 2):
                     continue        # no team crowds out the rest
             w = words(title)
             twin = next((r for o, r in seen if same_story(w, o) or (is_ufo and r["topic"] == "ufo" and ufo.RELEASE.search(title) and ufo.RELEASE.search(r["t"])
@@ -270,6 +273,8 @@ def collect(results, people=(), scorer=None):
             row["s"] = shorten(re.sub(r"^" + re.escape(row["t"]) + r"[\s\-:|]*", "", trim(raw)), gentle=True) if any(map(grim, sentences(row["s"]))) else row["s"]
         if verdict == "good" and ((mild(row["t"], row["s"], row["topic"]) and not (row["topic"] == "sports" and kind[row["src"]]["trust"] == 2)) or kind[row["src"]].get("voice") or (NOW - when(row["d"])).days >= MAX_AGE_DAYS):
             row["m"] = 1        # shown under its own topic, not in All good news
+        if verdict == "neutral" and kind[row["src"]].get("good_only"):
+            continue
         (held if verdict == "bad" else kept).append(row)
     for s in status:
         s.update(counts[s["id"]])

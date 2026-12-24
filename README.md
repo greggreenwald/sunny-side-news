@@ -56,6 +56,9 @@ Each hour the workflow sends `site/` to Cloudflare (`wrangler.jsonc`, secret `CL
 ## What is shown from each publisher
 A headline, the publisher's name, a link to their story, and at most one sentence of 160 characters (`shown` in `build.py`). Never their pictures or full text. Publishers whose rules say their text may not be changed get `"headline_only": true` in `sources.json`. To remove a publisher, delete its line there.
 
+## Local news stations
+`ohiotv`, `cbslocal` and `tvgood` in `sources.json` read TV stations directly. Everyday local news is mostly crime and weather, so a story needs two passes: its headline must match `KIND` in `goodnews.py`, and it must be judged clearly good (`good_only`). Only the headline is shown. `each` caps how many one station can have, and `keep` holds on to a story after it scrolls off the station's own feed.
+
 ## Known limits
 
 - It judges headlines, not whole articles, so it makes mistakes. "Show held-back headlines" lets you check.

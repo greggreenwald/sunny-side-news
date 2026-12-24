@@ -200,4 +200,32 @@ class Shown(unittest.TestCase):
                                  ({**src, "id": "b", "headline_only": True}, [it("Rescued otters thrive again happily", "https://b.example/1")], "direct", "")])
         self.assertEqual({r["src"]: r["s"] for r in k + h}, {"a": "Volunteers planted a new forest and children cheered.", "b": ""})
 
+class LocalNews(unittest.TestCase):
+    def test_only_people_being_good_to_each_other(self):
+        from goodnews import KIND
+        for t in ["Deputies save woman from pond in Wheatfield NY", "Colorado volunteer group helps snowed in neighbors", "A 10-year-old Middletown boy dreamed of new drums. A stranger made it happen before Christmas",
+                  "LAFD apparatus operator rescues family dog from East Hollywood apartment fire", "Santa, therapy dogs and a parade bring Christmas cheer to hospitalized kids"]:
+            self.assertTrue(KIND.search(t), t)
+        for t in ['How investigators discovered remains believed to be 3-year-old girl: "Literally a miracle"', "3 semis catch fire in Darke County", "Trump signs sweeping farm bill", "Teen pleads guilty in 2025 case",
+                  "Coastal-inspired women's boutique opens in Gahanna", "The surprisingly simple money habits that could help you build wealth", "Benson scores winner in third period, lifts Sabres to 4-3 win"]:
+            self.assertFalse(KIND.search(t), t)
+    def test_neutral_local_stories_are_dropped_and_each_station_is_capped(self):
+        it = lambda t, n, pub="A": {"title": t, "link": f"https://{pub}.example/{n}", "date": build.NOW, "pub": pub, "summary": ""}
+        src = {"id": "loc", "name": "L", "group": "G", "trust": 0, "topic": "people", "feeds": {"A": "x"}, "only": "kind", "each": 2, "good_only": True}
+        items = [it("Volunteers rescue puppies trapped upstream", 1), it("Neighbors surprise beloved crossing guard", 2), it("Stranger donates kidney, saves teacher", 3)]
+        call = lambda v: build.collect([(src, items, "direct", "")], (), lambda asks: [(v, 1, "")] * len(asks))[0]
+        self.assertEqual(len(call("good")), 2); self.assertEqual(call("neutral"), [])
+    def test_busy_feeds_keep_what_they_found(self):
+        import tempfile, pathlib
+        src = {"id": "loc", "feeds": {"A": "x"}, "only": "kind", "keep": True}
+        it = lambda t, u: {"title": t, "link": u, "date": build.NOW, "pub": "A", "summary": "", "home": ""}
+        old, build.LAST = build.LAST, pathlib.Path(tempfile.mkdtemp()) / "last.json"
+        try:
+            build.remember([(src, [it("Neighbors rescue dog", "https://a.example/1")], "direct", "")])
+            for _ in range(2):
+                got = build.remember([(src, [it("Strangers surprise veteran", "https://a.example/2")], "direct", "")])[0][1]
+        finally:
+            build.LAST = old
+        self.assertEqual([i["link"][-1] for i in got], ["2", "1"])
+
 unittest.main()
