@@ -89,7 +89,7 @@ def welcome(src):
         page = clean(re.sub(r"(?s)<(script|style).*?</\1>", " ", get(src["terms"]["url"]).decode("utf8", "replace")))
     except Exception:
         return True
-    return src["terms"]["says"].lower() in page.lower() or len(page) < 10000 or "terms" not in page.lower()
+    return src["terms"]["says"].lower() in page.lower() or len(page) < 2000 or "terms" not in page.lower()
 
 def fetch(src):
     try:
