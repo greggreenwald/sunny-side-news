@@ -364,7 +364,7 @@ function home(){
   if(!S.fast&&modem()<2400)t.push('(Too slow? Tap the screen.)');
   screen('home',{title:'AND NOW, GOOD NEWS BBS',art:'ship',text:t,menu:[
    [waiting()?'[1] You have a thank-you note!':'[1] Nobody Saw Nib',()=>waiting()?letter():play()],
-   ['[2] Village bulletin board',()=>board()],['[3] What is a BBS?',()=>what()],['[4] About the SysOp',()=>about()],['[5] ASCII Photo Booth',()=>booth()],['[S] Speed: '+(S.fast?'instant':'real '+(modem()>9999?'14.4K':modem())+' baud'),()=>{S.fast=!S.fast;save();home()},1],['[G] Goodbye',()=>bye(),1]],after:tools});
+   ['[2] Space Ship of Death',()=>{location.href='/ship'}],['[3] Village bulletin board',()=>board()],['[4] What is a BBS?',()=>what()],['[5] About the SysOp',()=>about()],['[6] ASCII Photo Booth',()=>booth()],['[S] Speed: '+(S.fast?'instant':'real '+(modem()>9999?'14.4K':modem())+' baud'),()=>{S.fast=!S.fast;save();home()},1],['[G] Goodbye',()=>bye(),1]],after:tools});
 }
 function tools(){if(!TRIAL)return;const d=document.createElement('details'),s=document.createElement('summary');s.textContent='Trial tools (testers only)';d.append(s);m.append(d);
   [['Make it tomorrow',()=>{S.shift++;save();dial()}],['Start over',()=>{S=fresh();save();dial()}]].forEach(([t,f])=>d.append(btn(t,f,1)));}
