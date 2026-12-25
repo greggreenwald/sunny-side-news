@@ -380,4 +380,10 @@ class Rules(unittest.TestCase):
         x = build.rss("T", [r])
         self.assertNotIn("they wrote", x); self.assertIn("<description>Paper</description>", x)
 
+    def test_main_topics(self):
+        L = [{"v": "good", "topic": t} for t in ("people", "space", "science", "health", "animals") for _ in range(6)] + [{"v": "good", "topic": "sports"}]
+        self.assertEqual(build.main_topics([], L), ["people", "animals", "science", "health"])
+        self.assertEqual(build.main_topics(["space", "sports", "madeup", "other", "health"], L), ["space", "health", "people", "animals"])
+        self.assertEqual(build.main_topics(["space", "space"], L)[:1], ["space"])
+
 unittest.main()

@@ -180,7 +180,7 @@ const topics=()=>Object.keys(D.topics).filter(t=>all().some(i=>inT(i,t)));
 const pick=(label,on,go)=>{const b=el('button',{textContent:label,onclick(){savedView=topView=false;n=25;go();draw()}});b.setAttribute('aria-pressed',on);return b};
 
 // Five buttons to start with. The rest, and the newsmakers, are one tap away.
-const MAIN=['people','animals','science','health'];let topicsOpen=false;
+const main=()=>D.main||['people','animals','science','health'];let topicsOpen=false;
 function moreTopics(){const b=el('button',{id:'moreT',textContent:topicsOpen?'Fewer topics':'More topics',onclick(){topicsOpen=!topicsOpen;draw();$('moreT').focus()}});b.setAttribute('aria-expanded',topicsOpen);return b}
 
 function draw(){
@@ -192,9 +192,9 @@ function draw(){
   for(const b of $('days').children)b.setAttribute('aria-pressed',+b.dataset.v===P.days);
   $('sort').textContent=P.sort==='best'?'Top picks':'Newest first';
   if(P.topic&&!topics().includes(P.topic))P.topic='';
-  $('topics').replaceChildren(pick('All good news',!P.topic&&!P.who&&!savedView&&!topView,()=>{P.topic=P.who=''}),...topics().filter(t=>topicsOpen||MAIN.includes(t)||t===P.topic).filter(t=>t!=='other'||P.level!=='good').map(t=>pick(D.topics[t],P.topic===t&&!P.who&&!savedView&&!topView,()=>{P.topic=t;P.who='';window.count?.({t})})),moreTopics());
+  $('topics').replaceChildren(pick('All good news',!P.topic&&!P.who&&!savedView&&!topView,()=>{P.topic=P.who=''}),...topics().sort((a,b)=>{const r=t=>(main().indexOf(t)+1)||99;return r(a)-r(b)}).filter(t=>topicsOpen||main().includes(t)||t===P.topic).filter(t=>t!=='other'||P.level!=='good').map(t=>pick(D.topics[t],P.topic===t&&!P.who&&!savedView&&!topView,()=>{P.topic=t;P.who='';window.count?.({t})})),moreTopics());
   const W=[...P.follow.map(w=>({id:'m:'+w,name:w})),...(D.people||[]).filter(p=>P.topic?p.topic===P.topic||p.id===P.who:p.topic!=='ufo'||p.id===P.who).map(p=>({...p,c:D.items.filter(i=>(i.v==='good'||i.v==='open'&&p.topic==='ufo')&&i.who.includes(p.id)).length})).filter(p=>p.c||P.topic==='ufo'||p.id===P.who).sort((a,b)=>b.c-a.c).map((p,j,A)=>({...p,k:P.topic?j:A.slice(0,j).filter(x=>x.topic===p.topic).length})).sort((a,b)=>a.k-b.k||b.c-a.c).map(p=>({...p,name:p.c?`${p.name} (${p.c})`:p.name}))];
-  $('who').parentNode.hidden=!W.length||!(topicsOpen||P.topic&&!MAIN.includes(P.topic)||P.who||P.follow.length);
+  $('who').parentNode.hidden=!W.length||!(topicsOpen||P.topic&&!main().includes(P.topic)||P.who||P.follow.length);
   $('sunday').hidden=!LETTER||!!P.joined;
   // A comma splits a person from their company. The button shows the person; the full name is read aloud and shown on hover.
   $('who').replaceChildren(...W.sort((a,b)=>(b.id===P.who)-(a.id===P.who)).map(w=>{const b=pick(w.name.replace(/,[^(]*(?= \(|$)/,''),P.who===w.id&&!savedView&&!topView,()=>{P.who=P.who===w.id?'':w.id;whoOpen=false});b.title=w.name;b.setAttribute('aria-label',w.name);return b}));

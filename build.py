@@ -23,6 +23,21 @@ def get(url):
         raw = r.read(25_000_000)
     return gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw
 
+MAIN = ["people", "animals", "science", "health"]
+def main_topics(ranked, items, n=4):
+    """The topic buttons shown on the front page: what readers tap and read most, if it has enough stories today."""
+    have = lambda t: sum(1 for r in items if r.get("v") == ("open" if t == "ufo" else "good") and not r.get("m") and (r.get("topic") == t or t == "animals" and r.get("a")))
+    good = [t for t in dict.fromkeys(ranked) if t in TOPIC_NAMES and t != "other" and have(t) >= 5]
+    return (good + [t for t in MAIN if t not in good])[:n]
+
+def ranked():
+    # Our own counter gives only the order, never the numbers. Without it, the usual four are shown.
+    try:
+        return [t for t in json.loads(get("https://go.andnowgoodnews.com/popular"))["topics"] if isinstance(t, str)]
+    except Exception as e:
+        print(f"No topic ranking, using the usual buttons: {type(e).__name__}")
+        return []
+
 def clean(s):
     s = re.sub(r"<[^>]+>", " ", html.unescape((s or "").replace("and#039;", "'")))
     return re.sub(r"\s+", " ", html.unescape(s)).strip()
@@ -408,7 +423,7 @@ def main(out):
         sys.exit("No stories at all: keeping the last published version.")
     dump = lambda name, x: (out / name).write_text(json.dumps(x, ensure_ascii=False, separators=(",", ":")))
     page = hashlib.sha1(b"".join((ROOT / "site" / f).read_bytes() for f in ("index.html", "learn.js"))).hexdigest()[:10]
-    dump("news.json", {"page": page, "built": NOW.strftime("%Y-%m-%dT%H:%M:%SZ"), "topics": TOPIC_NAMES, "sources": [s for s in status if s["group"] != "Newsmakers"],
+    dump("news.json", {"page": page, "built": NOW.strftime("%Y-%m-%dT%H:%M:%SZ"), "topics": TOPIC_NAMES, "main": main_topics(ranked(), kept), "sources": [s for s in status if s["group"] != "Newsmakers"],
                        "people": [{k: p[k] for k in ("id", "name", "topic")} for p in people],
                        "held": len(held), "ai": ai, "items": kept})
     dump("held.json", held)
