@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Space Ship of Death: And Now, Good News BBS</title><meta name="description" content="A 1991 bulletin board game, rebuilt for phones. Find your target, hang up, and hope nobody finds you."><meta name="robots" content="noindex"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--bg:#0d1426;--ink:#d9e6ff;--acc:#ffd76a}
+body.d0{--bg:#122a5c;--ink:#e2ecff}body.d1{--bg:#17452f;--ink:#e6f8e4}body.d2{--bg:#45265f;--ink:#f5e9ff}body.d3{--bg:#6a2f16;--ink:#fff0df}body.out{--bg:#2a2a30;--ink:#ececf2}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:min(calc((100vw - 18px)/20.7),23px)/1.3 ui-monospace,Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;overflow-x:clip}
+main{width:34ch;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 0 24px}main:has(.pad){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0}main:has(.pad)>*{flex:none}
+h1{font:inherit;font-weight:700;margin:0;color:var(--acc)}h1:focus{outline:0}p{margin:9px 0 0;overflow-wrap:break-word}
+.row{display:flex;justify-content:space-between}.a{color:var(--acc)}.b{font-weight:700}
+pre{margin:9px 0 0;font:inherit;line-height:1.12;overflow:clip}
+.say{margin-top:10px;padding:8px 1ch;border:2px dashed var(--acc)}
+button{display:block;width:100%;min-height:50px;margin:9px 0 0;padding:9px 1ch;font:inherit;font-weight:700;text-align:left;color:var(--bg);background:var(--ink);border:0;border-radius:0;cursor:pointer;touch-action:manipulation}
+button.q{background:transparent;color:var(--ink);border:2px solid var(--ink);font-weight:400}button.hot{background:var(--acc);color:#1c1405}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.big{font-size:1.35em;font-weight:700;color:var(--acc);user-select:all;-webkit-user-select:all;white-space:nowrap}.wait{opacity:.6}
+.pad{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:auto;padding:9px 0 calc(9px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px dotted var(--ink)}
+.pad button{margin:0;text-align:center;padding:4px 0}.pad button:disabled{background:transparent;color:var(--ink);opacity:.38;border:2px dotted var(--ink);font-weight:400;cursor:default}
+input{width:100%;min-height:50px;margin-top:9px;padding:6px 1ch;font:inherit;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:0;text-transform:uppercase}
+details{margin-top:26px;border-top:2px dotted var(--ink);padding-top:8px}summary{min-height:44px;cursor:pointer}
+@keyframes hit{0%,60%{background:var(--acc);color:#1c1405}30%{background:transparent}}.boom{text-align:center;font-weight:700;padding:14px 0;margin-top:10px;animation:hit .7s steps(2)}
+@media(prefers-reduced-motion:reduce){.boom{animation:none}}
+</style></head><body><main id="m"><h1>Space Ship of Death</h1><p>Dialing... If nothing happens, this game needs JavaScript turned on.</p><p><a style="color:inherit" href="/bbs">Back to the BBS</a></p></main>
+<script>
+{
+// The rules of the ship. No screen code in here, so the same file can run on a phone (the trial) or on the server.
+const HALLS=[
+["Bow Hallway|Stars slide past a long window.","Bridge Hallway|Somebody waxed this floor. Mind your step.","Officers' Crossing|Four signs, and three of them are wrong.","Portrait Hallway|The captains' eyes follow you.","Carpeted Hallway|Fancy carpet. Your boots make no sound.","Upper Ladder Landing|Cold air rises from the deck below.","West Officers' Hall|A clock ticks, seven minutes slow.","East Officers' Hall|One ceiling light buzzes on and off."],
+["North Main Street|Painted storefronts, all closed.","Main Street|It smells faintly of popcorn.","Town Crossing|The busiest spot on the ship.","Snack Machine Hallway|The machine owes everyone a dollar.","South Main Street|A paper cup rolls by on its own.","Lower Main Street|The deck hums under your feet.","West Side Hall|Fresh paint. Or is it?","East Side Hall|A bicycle leans here. No one knows why."],
+["Forward Lab Hall|A yellow line says WAIT HERE.","Lab Hallway|Something bubbles behind the wall.","Science Crossing|Arrows point everywhere, even up.","Sliding Door Hall|The doors open half a second late.","Freight Hallway|Wide enough to park a truck.","Cargo Landing|Rope swings from a hook.","West Lab Hall|A sign: NO RUNNING, NO WHISTLING.","East Lab Hall|One wet footprint. Just one."],
+["Boiler Hallway|Warm pipes run overhead.","Pipe Hallway|Drip. Drip. Drip.","Grease Crossing|Slippery in all directions.","Catwalk|A long way down on both sides.","Low Hallway|Duck your head.","Bottom Hallway|The deepest walkway on the ship.","West Pipe Hall|Steam hisses from a loose joint.","East Pipe Hall|A mouse looks up, then goes back to work."]];
+const ROOMS=[
+["The Bridge|Every button is blinking. Don't press the red one.","Navigator's Nook|A map with coffee rings for planets.","Radio Room|Static, then faint polka music.","Radio Closet|Coils of wire and one bent antenna.","Captain's Cabin|The bed is made. Nobody trusts that.","Captain's Closet|Eleven identical coats.","Captain's Bathtub|A deep tub with brass feet.","Officers' Lounge|Deep chairs with their backs to the door.","Card Room|A hand of cards, still warm.","Trophy Room|Second place, mostly.","Map Vault|Tall drawers, big enough to climb into.","Transporter Room|A round pad hums quietly.","Transporter Booth|Out of order since Tuesday.","First Mate's Cabin|A parrot perch, but no parrot.","Under the Stairs|Dusty, dark and nicely out of the way.","Observation Dome|Nothing overhead but stars.","Telescope Loft|You can see your house from here.","Flag Locker|Soft folded flags, stacked to the ceiling."],
+["Mess Hall|Long tables, longer shadows.","Galley|A pot is still simmering.","Pantry|Four hundred cans of peaches.","Walk-In Freezer|Brisk. You can see your breath.","Laundry|One dryer is still going around.","Laundry Chute|A tight squeeze that smells of soap.","Bunk Room A|Twelve bunks, one snore.","Bunk Room B|Somebody left a night-light on.","Under the Bunks|Socks. So many socks.","Arcade|Three machines and one of them works.","Movie Theater|The film is running for nobody.","Projection Booth|Warm, dark, and a good view.","Gymnasium|A ball bounces once, far off.","Locker Room|Forty doors, all slightly open.","Swimming Pool|The water is perfectly still.","Barber Shop|Mirrors on every wall.","Library|Shhh.","Behind the Bookcase|You found the gap. Nice.","Music Room|A piano with one sour key."],
+["Robot Workshop|Arms on hooks, all waving.","Spare Parts Bin|Springs and more springs.","Greenhouse|Tomatoes the size of basketballs.","Potting Shed|Warm dirt and a broken rake.","Beekeeper's Booth|A low hum. Move slowly.","Weather Lab|It is raining, but only in here.","Medical Bay|Clean sheets and a cold floor.","Supply Cupboard|Bandages, floor to ceiling.","Moon Rock Room|Labeled: DO NOT LICK.","Clock Room|Two hundred clocks, no two agree.","Behind the Big Clock|Tick. Tick. Tick.","Cargo Bay One|Crates stacked four high.","Cargo Bay Two|A crate marked THIS SIDE DOWN.","Empty Crate|Roomy, if you fold your knees.","Mail Room|Letters from three years ago.","Lost and Found|Umbrellas, mostly.","Specimen Hall|Jars. Best not to look long.","Broom Closet|A mop with a face drawn on it."],
+["Engine Room|The floor shakes your teeth.","Behind the Engine|Too loud for anyone to hear you.","Boiler Room|Hot, red and rumbling.","Coal Bunker|A coal bunker on a spaceship. Odd.","Fuel Tank Room|NO SPARKS, in nine languages.","Pump Room|Three pumps, taking turns.","Crawlspace|On your hands and knees, now.","Tool Crib|Each wrench outlined in paint.","Welding Shop|Blue light still dances on the wall.","Battery Room|Your hair stands up a little.","Generator Room|A deep hum you feel in your ribs.","Water Tank Loft|High, damp and hard to find.","Trash Room|You smell it before you see it.","Trash Chute|Really? In there?","The Brig|The door is open. Suspicious.","Cell Number Four|Someone scratched a chessboard here.","Airlock|Check the light twice.","Spacesuit Locker|Suits hang in rows. Is one breathing?"]];
+const DECKS=['CREW DECK','TOWN DECK','SCIENCE DECK','ENGINE DECK'],DIR={N:[0,-1,'S'],S:[0,1,'N'],E:[1,0,'W'],W:[-1,0,'E']},WORD={N:'north',S:'south',E:'east',W:'west',U:'up',D:'down'};
+const seeded=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// Five rooms across and six down on each deck: a main hallway up the middle, side halls, and rooms branching off it.
+const MAP=(()=>{const M=[null],at={},r=seeded(1991),gone=[['0,0','4,0','0,5','4,5'],['0,0','4,0','4,5'],['0,5','4,0','4,5','0,1'],['0,0','4,0','0,5','4,4']];
+  const add=(d,x,y,t)=>{const[n,say]=t.split('|');M.push({id:M.length,deck:d,x,y,name:n,say,hall:HALLS[d].includes(t),out:{}});return at[[d,x,y]]=M.length-1};
+  const join=(a,k,b)=>{M[a].out[k]=b;M[b].out[k=='U'?'D':k=='D'?'U':DIR[k][2]]=a};
+  for(let d=0;d<4;d++){let h=0,n=0;for(let y=0;y<6;y++){add(d,2,y,HALLS[d][h++]);if(y)join(at[[d,2,y-1]],'S',at[[d,2,y]])}
+    const w=add(d,1,2,HALLS[d][6]),e=add(d,3,2,HALLS[d][7]);join(at[[d,2,2]],'W',w);join(at[[d,2,2]],'E',e);
+    const left=()=>30-gone[d].length-Object.keys(at).filter(k=>k[0]==d).length;
+    const walk=(id,depth)=>{for(const k of['N','S','E','W'].sort(()=>r()-.5)){const m=M[id],x=m.x+DIR[k][0],y=m.y+DIR[k][1];
+      if(x<0||x>4||y<0||y>5||at[[d,x,y]]||gone[d].includes(x+','+y)||depth>2)continue;const b=add(d,x,y,ROOMS[d][n++]);join(id,k,b);if(r()<.75)walk(b,depth+1)}};
+    let starts=M.filter(m=>m&&m.deck==d&&m.hall).map(m=>m.id);for(let g=0;left()&&g<9;g++){for(const s of starts.sort(()=>r()-.5))walk(s,0);starts=M.filter(m=>m&&m.deck==d).map(m=>m.id)}
+    let loops=0;for(const m of M.filter(m=>m&&m.deck==d&&!m.hall).sort(()=>r()-.5))for(const k of['E','S']){const b=at[[d,m.x+DIR[k][0],m.y+DIR[k][1]]];if(b&&!m.out[k]&&loops<2&&Object.keys(m.out).length>1){join(m.id,k,b);loops++}}
+  }
+  [[0,5],[0,1],[1,5],[1,0],[2,3],[2,5]].forEach(([d,y])=>join(at[[d,2,y]],'D',at[[d+1,2,y]]));return M})();
+const ARMS=[{name:'machine gun',a:'gun',b:'clip',stop:'vest',go:'RAT-A-TAT-TAT!'},{name:'laser pistol',a:'laser',b:'battery',stop:'mirror',go:'ZZZZAP!'},{name:'atomizer',a:'atomizer',b:'uranium',stop:'suit',go:'WHUMMMM... POOF!'},{name:'cobra venom',a:'venom',b:'needle',stop:'antidote',go:'JAB!'},{name:'gas grenade',a:'grenade',b:'gas',stop:'mask',go:'CLINK... FSSSSSS!'}];
+const THING={gun:'machine gun',clip:'ammo clip',laser:'laser pistol',battery:'laser battery',atomizer:'atomizer',uranium:'lump of uranium',venom:'vial of cobra venom',needle:'syringe',grenade:'empty gas grenade',gas:'can of deadly gas',vest:'bulletproof vest',mirror:'mirror',suit:'radiation suit',antidote:'poison antidote',mask:'gas mask',trap:'stun trap'};
+const SHIELD=['vest','mirror','suit','antidote','mask'],RULE={moves:60,credits:5,carry:4,shields:2,cap:20,win:15,squeal:20};
+const pick=(a,r)=>a[r()*a.length|0],an=s=>(/^[aeiou]/.test(s)?'an ':'a ')+s;
+function newShip(r,old){const S={v:1,at:old?old.at:0,day:old?old.day:1,round:old?old.round+1:1,P:{},R:{},squeals:[],news:[],hall:old?old.hall:[]};
+  const put=t=>{const k=1+(r()*105|0);(S.R[k]=S.R[k]||[]).push(t)};for(let i=0;i<6;i++){for(const a of ARMS){put(a.a);put(a.b)}SHIELD.forEach(put)}put('trap');put('trap');
+  if(old)for(const p of Object.values(old.P)){const q=addPlayer(S,p.id,p.name,p.house,r,p.seen);q.last=p.last;q.day=p.day}return S}
+function addPlayer(S,id,name,house,r,seen){if(Object.keys(S.P).length>=RULE.cap)return null;
+  return S.P[id]={id,name,house:!!house,room:1+(r()*105|0),alive:true,moves:RULE.moves,credits:RULE.credits,target:null,bag:[],kills:0,tries:0,killed:0,last:S.day,day:S.day,seen:seen||{},night:{steps:0,notes:[]}}}
+const news=(S,t)=>{S.news.unshift({day:S.day,t});S.news.length=Math.min(S.news.length,40)},area=k=>`on the ${DECKS[MAP[k].deck].toLowerCase()}`;
+const armed=p=>ARMS.filter(a=>p.bag.includes(a.a)&&p.bag.includes(a.b)),here=(S,p)=>Object.values(S.P).filter(q=>q.id!=p.id&&q.room==p.room),drop=(S,k,t)=>(S.R[k]=S.R[k]||[]).push(t);
+const targets=(S,p)=>Object.values(S.P).filter(q=>q.id!=p.id&&q.alive);
+function wake(S,p,r){const out=[];if(p.day<S.day){p.day=S.day;p.moves=RULE.moves;p.credits=RULE.credits;if(!p.alive){p.alive=true;out.push('You are back on your feet, right where you fell. Move before somebody finds you!')}}p.last=S.day;return out}
+function enter(S,p,r){const out=[],L=S.R[p.room]||[],i=L.indexOf('trap');if(i>=0){L.splice(i,1);const n=p.bag.length;p.bag.splice(0).forEach(t=>drop(S,p.room,t));p.moves=Math.max(0,p.moves-20);drop(S,1+(r()*105|0),'trap');out.push(`TWANG! Somebody left a stun trap in your room. You lose 20 moves${n?' and drop everything you were carrying':''}.`)}p.seen[p.room]=1;return out}
+const no=t=>({bad:true,t}),yes=t=>({t});
+function go(S,p,k){const b=MAP[p.room].out[k];if(!b)return no(`You can't go ${WORD[k]} from here.`);if(p.moves<1)return no("You're out of moves for today.");p.moves--;p.room=b;p.seen[b]=1;for(const q of here(S,p))if(q.alive)q.night.steps++;return yes('')}
+function take(S,p,t){const L=S.R[p.room]||[],i=L.indexOf(t);if(i<0)return no("That isn't here.");if(p.moves<1)return no("You're out of moves for today.");if(p.bag.length>=RULE.carry)return no('You can only carry four things. Leave one first.');if(SHIELD.includes(t)&&p.bag.filter(x=>SHIELD.includes(x)).length>=RULE.shields)return no('You can only carry two defenses.');p.moves--;L.splice(i,1);p.bag.push(t);const w=ARMS.find(a=>(a.a==t||a.b==t)&&p.bag.includes(a.a)&&p.bag.includes(a.b));return yes(`You take the ${THING[t]}.`+(w?` It fits! Your ${w.name} is ready.`:''))}
+function leave(S,p,t){const i=p.bag.indexOf(t);if(i<0)return no("You don't have that.");if(p.moves<1)return no("You're out of moves for today.");p.moves--;p.bag.splice(i,1);drop(S,p.room,t);return yes(t=='trap'?'You set the stun trap down very, very gently.':`You leave the ${THING[t]} here.`)}
+function die(S,p,by){p.alive=false;p.moves=0;p.killed++;p.bag.splice(0).forEach(t=>drop(S,p.room,t));if(by.target==p.id)by.target=null}
+function attack(S,p,name){const q=S.P[p.target],w=armed(p).find(a=>a.name==name);if(!q||q.room!=p.room)return no("Your target isn't here.");if(!q.alive)return no(`${q.name} is already out until tomorrow.`);if(!w)return no('You need both parts of a weapon first.');if(p.moves<1)return no("You're out of moves for today.");p.moves--;p.tries++;const where=area(p.room);
+  if(!q.bag.includes(w.stop)){die(S,q,p);p.kills++;p.target=null;news(S,`${p.name} got ${q.name} with the ${w.name} ${where}.`);q.night.notes.push(`${p.name} found you in ${MAP[p.room].name} and got you with the ${w.name}.`);return{hit:true,go:w.go,t:`You got ${q.name}! ${q.name} is out until tomorrow.`,win:p.kills>=RULE.win}}
+  const back=armed(q)[0];q.night.notes.push(`${p.name} came at you with the ${w.name}, but your ${THING[w.stop]} saved you!`);
+  if(back&&!p.bag.includes(back.stop)){die(S,p,q);q.kills++;q.tries++;q.night.notes.push(`You fought back with your ${back.name} and won!`);news(S,`${p.name} went after ${q.name} ${where}, but ${q.name} fought back with the ${back.name}!`);return{lost:true,go:w.go,t:`${q.name}'s ${THING[w.stop]} stops it cold... and ${q.name} fights back with the ${back.name}! You're out until tomorrow.`,win:q.kills>=RULE.win,champ:q.id}}
+  news(S,`${p.name} tried the ${w.name} on ${q.name} ${where}. No luck.`);return{go:w.go,t:`${q.name}'s ${THING[w.stop]} stops it cold!${back?` ${q.name} fires back, but your ${THING[back.stop]} saves you too.`:''}`}}
+const isTrue=(S,s)=>S.P[s.who]?.room==s.room&&S.P[s.who].alive;
+function readSqueals(S,p){if(p.credits<1)return no('No computer credits left today.');p.credits--;const L=S.squeals.slice(0,15);return{list:L.map(s=>({name:S.P[s.who]?.name||'?',room:s.room,day:s.day})),right:L.filter(s=>isTrue(S,s)).length}}
+function squeal(S,p,who,room){const q=S.P[who];if(!q||!MAP[room])return no('The computer needs a name and a room number from 1 to 105.');if(p.credits<2)return no('A squeal costs 2 credits. You have '+p.credits+'.');if(p.moves<20)return no('You need at least 20 moves left to squeal.');p.credits-=2;const right=q.alive&&q.room==room,known=S.squeals.slice(0,15).some(s=>s.who==who&&s.room==room);
+  if(!known)S.squeals.unshift({who,room,day:S.day});S.squeals.length=Math.min(S.squeals.length,40);if(right&&who!=p.id&&!known)q.night.notes.push('Somebody squealed on where you were hiding.');if(!right){p.moves-=20;return yes('Wrong! That squeal was false. You lose 20 moves.')}if(who==p.id)return yes('Squealing on yourself? The computer is impressed, but you gain nothing.');if(known)return yes('The computer already knew that one. No gain, no loss.');p.moves+=20;return yes('Correct! The computer thanks you with 20 more moves.')}
+function crown(S,id,r){const p=S.P[id];S.hall.unshift({name:p.name,day:S.day,kills:p.kills,aim:Math.round(100*p.kills/Math.max(1,p.tries))});S.hall.length=Math.min(S.hall.length,25);const N=newShip(r,S);for(const q of Object.values(N.P))if(q.id!=id)q.night.notes.push(`${p.name} reached ${RULE.win} first. The ship has started over, and you woke up somewhere new.`);N.news=[{day:S.day,t:`${p.name} reached ${RULE.win} and is now an official assassin! The ship starts over.`}];return N}
+function path(a,b){const from={[a]:0},Q=[a];while(Q.length){const c=Q.shift();if(c==b)break;for(const k in MAP[c].out){const n=MAP[c].out[k];if(from[n]===undefined){from[n]=[c,k];Q.push(n)}}}const P=[];for(let c=b;c!=a;c=from[c][0])P.unshift(from[c][1]);return P}
+const fair=(S,p)=>{const T=targets(S,p),few=T.filter(q=>Object.values(S.P).filter(x=>x.house&&x.target==q.id).length<2);return few.length?few:T};
+const NOOKS=MAP.filter(m=>m&&Object.keys(m.out).length==1).map(m=>m.id);
+// The house crew: they follow the same rules and only know what a caller could know (what they walk into, and the squeals).
+function crewDay(S,p,r){wake(S,p,r);if(!p.alive)return null;if(!p.target||!S.P[p.target]?.alive)p.target=pick(fair(S,p),r)?.id||null;enter(S,p,r);let plan=[],tip=0;
+  while(p.moves>0){const L=S.R[p.room]||[];
+    if(p.target&&armed(p).length&&here(S,p).some(q=>q.id==p.target&&q.alive)){const w=pick(armed(p),r),a=attack(S,p,w.name);if(a.win)return a.champ||p.id;if(a.lost)return null;if(a.hit){p.target=pick(fair(S,p),r)?.id||null;tip=0}else{const x=p.bag.find(t=>t==w.a);leave(S,p,x)}continue}
+    const others=here(S,p).filter(q=>q.alive);if(others.length&&p.credits>=2&&p.moves>=20&&r()<.3)squeal(S,p,pick(others,r).id,p.room);
+    if(p.bag.includes('trap')&&others.length&&r()<.5)leave(S,p,'trap');
+    const has=t=>p.bag.includes(t),want=L.find(t=>!has(t)&&(ARMS.some(a=>(a.a==t&&has(a.b))||(a.b==t&&has(a.a)))||(SHIELD.includes(t)&&p.bag.filter(x=>SHIELD.includes(x)).length<1)||(!armed(p).length&&!SHIELD.includes(t)&&p.bag.length<3)));
+    if(want){if(p.bag.length>=RULE.carry){const j=p.bag.find(t=>!SHIELD.includes(t)&&!ARMS.some(a=>(a.a==t&&(has(a.b)||a.b==want))||(a.b==t&&(has(a.a)||a.a==want))));if(j){leave(S,p,j);continue}}else if(!take(S,p,want).bad)continue}
+    if(p.moves<=14&&!p.nook){const N=NOOKS.map(n=>[n,path(p.room,n)]).filter(x=>x[1].length<=p.moves).sort((a,b)=>a[1].length-b[1].length).slice(0,5);if(!N.length)break;p.nook=1;plan=pick(N,r)[1];if(r()<.25)plan=plan.slice(0,-1)}
+    if(!plan.length){if(p.nook)break;if(armed(p).length&&!tip&&p.credits>0){tip=1;readSqueals(S,p);const s=S.squeals.slice(0,15).find(s=>s.who==p.target);if(s&&s.room!=p.room){plan=path(p.room,s.room);continue}}plan=path(p.room,1+(r()*105|0));if(!plan.length)continue}
+    if(go(S,p,plan.shift()).bad)break}
+  delete p.nook;return null}
+function night(S,r){S.day++;const L=Object.values(S.P).filter(p=>p.house).sort(()=>r()-.5);for(const p of L){const w=crewDay(S,p,r);if(w)return crown(S,w,r)}return S}
+
+// ---- For real callers. Handles are two picked words, so nobody can type anything unkind.
+const FIRST='AMBER,ARCTIC,AUTUMN,BRASS,BRAVE,BRISK,CLEVER,COBALT,COPPER,COSMIC,COZY,CRISP,DUSTY,EAGER,EARLY,FANCY,FROSTY,GENTLE,GOLDEN,GRAND,HAPPY,HASTY,HONEST,ICY,JOLLY,JUMPY,KEEN,LATE,LEMON,LUCKY,LUNAR,MAPLE,MELLOW,MIGHTY,MINTY,MISTY,NEON,NIGHT,NIMBLE,NOBLE,NORTH,PLAID,POLAR,PROUD,QUICK,QUIET,RADIO,RAPID,ROYAL,RUSTIC,SHY,SILENT,SILVER,SLEEPY,SLY,SNEAKY,SNOWY,SOLAR,STORMY,SUNNY,SWIFT,TINY,TURBO,VELVET,WINTER,WITTY'.split(','),
+SECOND='ACORN,ARROW,BADGE,BEAR,BISON,BOOTS,BYTE,CLOUD,COMET,CRANE,CROW,DAISY,DRUM,EAGLE,ELK,EMBER,FERN,FINCH,FOX,GOOSE,HARE,HAWK,HERON,HOUND,KITE,LARK,LYNX,MOLE,MOON,MOOSE,MOUSE,MULE,NEWT,OAK,ORCA,OTTER,OWL,PANDA,PILOT,PINE,PLUTO,PUMA,QUAIL,RAVEN,RIVER,ROBIN,ROBOT,SEAL,SHARK,SLOTH,SNAIL,SPARK,STAR,STORK,SWAN,TIGER,TOAD,TROUT,VIPER,WAGON,WHALE,WOLF,WREN,YETI'.split(','),
+goodName=n=>{const[a,b,c]=String(n).split(' ');return !c&&FIRST.includes(a)&&SECOND.includes(b)};
+const CREW=['RUSTY','BOLTS','SPROCKET','DIZZY','TINKER','PATCH','WIDGET','FIDGET'],AWAY=30;
+function openShip(r){let S=newShip(r);CREW.forEach((c,k)=>addPlayer(S,'c'+k,c,1,r));for(let k=0;k<3;k++)S=night(S,r);return S}
+function ashore(S,id){const p=S.P[id];if(!p)return;p.bag.forEach(t=>drop(S,p.room,t));delete S.P[id];S.squeals=S.squeals.filter(s=>s.who!=id);for(const q of Object.values(S.P))if(q.target==id)q.target=null}
+// A caller takes a crew member's bunk when the ship is full.
+function board(S,id,name,r){const crew=Object.values(S.P).filter(p=>p.house);if(Object.keys(S.P).length>=RULE.cap){if(!crew.length)return null;ashore(S,crew.pop().id)}const p=addPlayer(S,id,name,0,r);news(S,`${name} came aboard.`);return p}
+// Each new calendar day the crew takes its turns, even if nobody called for a while.
+function catchUp(S,today,r){if(!S.at)S.at=today;const gap=today-S.at;if(gap<1)return S;for(let i=0;i<Math.min(gap,3);i++)S=night(S,r);S.day+=Math.max(0,gap-3);S.at=today;for(const p of Object.values(S.P))if(!p.house&&S.day-p.last>AWAY)ashore(S,p.id);return S}
+// One request from one caller. Everything is checked here, never on the phone.
+function serve(S,id,cmd,a,r){let p=S.P[id],msg=null,rep=false,heard;
+  if(p.day<S.day){rep=true;p.in=false;p.night.woke=wake(S,p,r);return{S,rep}}
+  if((p.n=p.nd==S.day?p.n+1:1)>1500)return{S,msg:no('That is a lot of buttons for one day. Come back tomorrow.')};p.nd=S.day;
+  const has=o=>typeof o=='string'&&Object.hasOwn(S.P,o),inside=f=>p.in?f():no('Enter the ship first.');
+  if(cmd=='hello')p.in=false;
+  else if(cmd=='seen')p.night={steps:0,notes:[]};
+  else if(cmd=='target'){const t=S.P[p.target];if(has(a)&&a!=id&&S.P[a].alive&&!t?.alive){p.target=a;msg=yes(`${S.P[a].name} is your target. Go get 'em.`)}else msg=no('That one is not available now.')}
+  else if(cmd=='enter'){if(p.alive){const o=p.in?[]:enter(S,p,r);p.in=true;if(o.length)msg=yes(o.join(' '))}}
+  else if(cmd=='go')msg=inside(()=>/^[NSEWUD]$/.test(a)?go(S,p,a):no('Which way?'));
+  else if(cmd=='take')msg=inside(()=>take(S,p,a));
+  else if(cmd=='leave')msg=inside(()=>leave(S,p,a));
+  else if(cmd=='attack'){msg=inside(()=>attack(S,p,a));if(msg.lost)p.in=false;if(msg.win){S=crown(S,msg.champ||id,r);msg.t+=msg.champ?' That was their fifteenth. The ship starts over.':' That makes 15! You are an official assassin. Your name is in the Hall of Fame, and the ship starts over.'}}
+  else if(cmd=='read'){heard=readSqueals(S,p);if(heard.bad){msg=heard;heard=undefined}}
+  else if(cmd=='squeal')msg=has(a?.who)&&Number.isInteger(a.room)&&a.room>0&&a.room<106?squeal(S,p,a.who,a.room):no('The computer needs a name and a room number from 1 to 105.');
+  return{S,msg,heard}}
+// What one caller is allowed to know: never where the others are, unless they are in the same room.
+function view(S,id){const me=S.P[id],P={};for(const q of Object.values(S.P)){const{name,house,alive,kills,tries,killed}=q;P[q.id]={id:q.id,name,house,alive,kills,tries,killed,...(q.room==me.room&&me.in?{room:q.room}:{})}}
+  P[id]={...me};delete P[id].n;delete P[id].nd;return{day:S.day,round:S.round,me:id,P,R:me.in?{[me.room]:S.R[me.room]||[]}:{},news:S.news.slice(0,18),hall:S.hall}}
+
+
+const API='https://go.andnowgoodnews.com/ship',m=document.getElementById('m');
+let S=null,me=null,msg=null,keys={},busy=false,heard=null,code='';
+try{code=localStorage.getItem('ship-code')||''}catch{}
+const AZ='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',newCode=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(b=>AZ[b%32]).join(''),shown=c=>c.match(/.{4}/g).join('-');
+// Every move goes to the ship's own computer, which decides what happened and tells us only what we could see.
+async function call(cmd,a,next,extra){if(busy)return;busy=true;const slow=setTimeout(()=>m.classList.add('wait'),350);let o,ok=false;
+  try{const q=await fetch(API,{method:'POST',body:JSON.stringify({key:code,do:cmd,a,...extra}),signal:AbortSignal.timeout?.(12000)});o=await q.json();ok=q.ok}catch{o={error:'line',t:'The line dropped.'}}
+  clearTimeout(slow);m.classList.remove('wait');busy=false;if(!ok)return trouble(o,cmd,a,next,extra);
+  S=o.S;me=S.P[S.me];msg=o.msg;heard=o.heard||null;const N=me.night;
+  if(o.moved&&extra)return welcome();if(o.moved)msg={t:'You were gone more than 30 days, so your old bunk went to somebody new. Here is a fresh one.'};
+  if(cmd!='seen'&&(o.rep||N.notes.length||(cmd=='hello'&&N.steps)))return morning(o.rep||cmd=='hello');next()}
+function trouble(o,cmd,a,next,extra){page('LINE TROUBLE','out');say(o.t||'Something went wrong on our end.');if(o.error=='unknown')return code='',btn('START OVER',start);if(o.error=='taken')return btn('PICK ANOTHER NAME',()=>start());btn('REDIAL',()=>call(S?'hello':cmd,S?0:a,S?menu:next,S?0:extra),'hot');btn('BACK TO THE BBS',()=>location.href='/bbs','q')}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;m.append(e);return e},say=(x,c)=>el('p',c,x);
+const btn=(x,f,c,k)=>{const b=el('button',c||'',x);b.onclick=f;if(k)keys[k]=f;return b};
+const row=(a,b,c)=>{const d=el('div','row '+(c||''));d.append(Object.assign(document.createElement('span'),{textContent:a}),Object.assign(document.createElement('span'),{textContent:b}));return d};
+function page(t,cls){m.textContent='';keys={};document.body.className=cls||'';const h=el('h1','',t);h.tabIndex=-1;h.focus({preventScroll:true});scrollTo(0,0);if(msg){const x=msg;msg=null;if(x.go)el('div','boom',x.go);if(x.t)say(x.t,'say')}}
+const SHIP=String.raw`
+        .        *         .
+   *        ______________
+      ____/ o  o  o  o  o \___
+ >>==|     SPACE SHIP         \
+ >>==|       OF DEATH          >
+     '----\______________/----'
+  .          *        .       *`.slice(1),names=q=>q.name+(q.house?' (crew)':'');
+let w1=FIRST[Math.random()*FIRST.length|0],w2=SECOND[Math.random()*SECOND.length|0];const other=(L,w)=>{let x;do x=L[Math.random()*L.length|0];while(x==w);return x};
+function start(){page('AND NOW, GOOD NEWS BBS');el('pre','a',SHIP);say('Up to 20 callers prowl one dark ship. Find your target before somebody finds you.');say('Then hide well, because you stay aboard after you hang up.');
+  say('Your handle, for all to see:');say(w1+' '+w2,'big');btn('CHANGE FIRST WORD',()=>{w1=other(FIRST,w1);start()},'q');btn('CHANGE SECOND WORD',()=>{w2=other(SECOND,w2);start()},'q');btn('COME ABOARD',join,'hot');btn('I HAVE A CALL-BACK CODE',recall,'q');btn('BACK TO THE BBS',()=>location.href='/bbs','q')}
+function join(){code=newCode();call('join',0,menu,{name:w1+' '+w2})}
+const keep=()=>{try{localStorage.setItem('ship-code',code);return localStorage.getItem('ship-code')==code}catch{return false}};
+function welcome(){const k=keep();page('WELCOME, '+me.name);say('You are aboard. No email, no password, no sign-up.');codeBox(k);btn('CONTINUE',menu,'hot')}
+function codeBox(k=true){say(k?'This phone will remember you. To play from another phone, or if this one forgets, use your call-back code:':'This browser will not remember you, so write down your call-back code:');say(shown(code),'big');say('Keep it to yourself. Anyone with it can play as you.');const b=btn('COPY THE CODE',async()=>{try{await navigator.clipboard.writeText(shown(code));b.textContent='COPIED'}catch{b.textContent='PRESS AND HOLD THE CODE'}},'q')}
+function mine(){page('YOUR CALL-BACK CODE');row('Your handle:',me.name);codeBox();btn('BACK',menu)}
+function recall(){page('CALL-BACK CODE');say('Type the 12 letters and numbers.');const i=el('input');i.maxLength=16;i.autocomplete='off';i.autocapitalize='characters';i.spellcheck=false;i.placeholder='XXXX-XXXX-XXXX';i.setAttribute('aria-label','Call-back code');
+  const f=()=>{const c=i.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-HJ-NP-Z2-9]{12}$/.test(c)){msg={t:'That code should be 12 letters and numbers.'};return recall()}code=c;call('hello',0,()=>{keep();menu()})};btn('CALL BACK',f,'hot');btn('BACK',start,'q');i.onkeydown=e=>{if(e.key=='Enter')f()}}
+const status=()=>row(`Day ${S.day}`,`Moves ${me.moves}`,'b');
+function menu(){keep();page('SPACE SHIP OF DEATH');status();const all=Object.values(S.P),n=all.filter(p=>!p.house).length;row('Aboard:',`${n} caller${n==1?'':'s'}, ${all.length-n} crew`);const q=S.P[me.target];
+  row('Your target:',q?q.name+(q.alive?'':' (out)'):'none yet');row('Kills:',`${me.kills} of ${RULE.win}`);if(!me.alive)say('You are out for today. Call back tomorrow and you will be on your feet again.','say');
+  if(me.alive){if(!q||!q.alive)btn('[P] PICK A TARGET',choose,'hot','p');btn('[E] ENTER THE SHIP',()=>call('enter',0,room),q&&q.alive?'hot':'','e')}
+  btn('[N] THE NEWS',paper,'q','n');btn("[C] SHIP'S COMPUTER",()=>computer(menu),'q','c');btn("[K] KILLER'S SCORES",scores,'q','k');btn('[H] HOW TO PLAY',how,'q','h');btn('[B] MY CALL-BACK CODE',mine,'q','b');btn('[G] GOODBYE: HANG UP',bye,'','g')}
+function choose(){page('PICK A TARGET');say('Your weapons only work on this one. You keep the same target until they are out.');for(const q of targets(S,me))btn(`${q.name.padEnd(13)}${String(q.kills).padStart(2)} kill${q.kills==1?' ':'s'}${q.house?' crew':''}`,()=>call('target',q.id,menu));btn('BACK',menu,'q')}
+// A look straight ahead: doors on the walls, ladders up, hatches down, and whoever is standing there.
+function look(k){const o=MAP[k].out,g=['\\                              /',' \\____________________________/ ','  |                          |  ','  |                          |  ','  |                          |  ','  |__________________________|  ',' /                            \\ ','/                              \\'].map(l=>l.split('')),put=(y,x,t)=>[...t].forEach((c,i)=>g[y][x+i]=c);
+  if(o.N){put(2,14,'.--.');put(3,14,'|N |');put(4,14,'| .|');put(5,14,'|__|')}if(o.W){put(2,3,'--.');put(3,3,'W |');put(4,3,'. |');put(5,3,'__|')}if(o.E){put(2,26,'.--');put(3,26,'| E');put(4,26,'| .');put(5,26,'|__')}
+  if(o.U){put(1,8,'|=|');put(2,8,'|=|');put(3,8,'|U|');put(4,8,'|=|');put(5,8,'|=|')}if(o.D)put(6,7,'[=D=]');if(o.S)put(7,14,'v S v');
+  here(S,me).slice(0,2).forEach((q,i)=>{const x=20+i*3;if(q.alive){put(3,x,' o ');put(4,x,'/|\\');put(5,x,'/ \\')}else put(5,x,'o-=')});if((S.R[k]||[]).length)put(6,19,(S.R[k]||[]).slice(0,4).map(()=>'*').join(' '));return g.map(l=>l.join('')).join('\n')}
+function room(){const R=MAP[me.room],q=S.P[me.target],L=S.R[me.room]||[];page(`#${R.id} ${R.name.toUpperCase()}`,'d'+R.deck);row(DECKS[R.deck],`Moves ${me.moves}`,'b');el('pre','',look(me.room));say(R.say);
+  for(const o of here(S,me)){say(o.alive?`${names(o)} is here!`+(o.id==me.target?' YOUR TARGET!':''):`${names(o)} is out cold until tomorrow.`,'a b');if(!o.alive)continue;
+    if(o.id==me.target){const w=armed(me);for(const a of w)btn(`ATTACK WITH ${a.name.toUpperCase()}`,()=>fight(a.name),'hot',w[0]==a?'a':0);if(!w.length)say('But you have no working weapon!')}
+    if(me.credits>=2&&me.moves>=20)btn(`SQUEAL ON ${o.name} (2 credits)`,()=>call('squeal',{who:o.id,room:me.room},room),'q')}
+  if(L.length)for(const t of [...new Set(L)])btn(`TAKE ${THING[t].toUpperCase()}`,()=>call('take',t,room),'',m.querySelector('.tk')?0:'t').classList.add('tk');
+  if(me.moves<1)say('You are out of moves. This is where you will sleep tonight.','say');else if(me.moves<=12)say(`Only ${me.moves} moves left. Got a hiding place in mind?`,'say');
+  const pad=el('div','pad'),P=(x,f,k,on=true,l)=>{const b=btn(x,f,'',on?k:0);b.disabled=!on;if(l)b.setAttribute('aria-label',l);pad.append(b)},step=d=>()=>call('go',d,room),can=d=>!!R.out[d]&&me.moves>0;
+  P('UP',step('U'),'u',can('U'));P('NORTH',step('N'),'n',can('N'));P('MAP',()=>map(R.deck),'m');P('WEST',step('W'),'w',can('W'));P('MENU',menu,'q');P('EAST',step('E'),'e',can('E'));P('DOWN',step('D'),'d',can('D'));P('SOUTH',step('S'),'s',can('S'));P('BAG '+me.bag.length,bag,'i')}
+function fight(n){call('attack',n,()=>me.in&&me.alive?room():menu())}
+function bag(){page('YOUR BAG','d'+MAP[me.room].deck);row(`${me.bag.length} of 4 things`,`Moves ${me.moves}`,'b');if(!me.bag.length)say('Empty. Weapon parts and defenses are lying all over the ship.');for(const a of armed(me))say(`Ready: ${a.name}`,'a b');
+  me.bag.forEach((t,i)=>{const w=ARMS.find(a=>a.a==t||a.b==t),s=ARMS.find(a=>a.stop==t);say(`${THING[t]}: `+(t=='trap'?'leave it where somebody sleeps':w?`goes with ${an(THING[w.a==t?w.b:w.a])}`:`stops the ${s.name}`));if(me.moves>0&&me.alive)btn('LEAVE IT HERE',()=>call('leave',t,bag),'q')});btn('BACK TO THE ROOM',room,'','i');keys.q=room}
+function map(d){page('MAP: '+DECKS[d],'d'+d);const A=[];for(let y=0;y<6;y++){let a='',b='';for(let x=0;x<5;x++){const c=MAP.find(k=>k&&k.deck==d&&k.x==x&&k.y==y),see=c&&me.seen[c.id];a+=(see?(c.id==me.room?'(YOU)':`[${String(c.id).padStart(3)}]`):'     ')+(see&&c.out.E?'--':x<4&&c&&me.seen[c.id+0]===undefined&&MAP[c.out.E]&&me.seen[c.out.E]?'--':'  ');
+      const s=c&&c.out.S&&(see||me.seen[c.out.S]);b+=(s?'  |  ':'     ')+'  '}A.push(a.slice(0,33));if(y<5)A.push(b.slice(0,33))}el('pre','',A.join('\n'));
+  const L=MAP.filter(k=>k&&k.deck==d&&me.seen[k.id]),lad=L.filter(k=>k.out.U||k.out.D);for(const k of lad)say(`#${k.id} ladder ${[k.out.U&&'up',k.out.D&&'down'].filter(Boolean).join(' and ')}`);say(`Your map fills in as you explore. ${Object.keys(me.seen).length} of 105 rooms so far.`);
+  btn('BACK TO THE ROOM',room,'','m');keys.q=room;for(let i=0;i<4;i++)if(i!=d)btn(DECKS[i],()=>map(i),'q');if(L.length){say('ROOMS YOU KNOW','a b');for(const k of L)say(`${String(k.id).padStart(3)} ${k.name}${Object.keys(k.out).length==1?' *':''}`).style.margin=0;say('* has only one way in. A good place to hide.')}}
+function paper(){page('THE NEWS');if(!S.news.length)say('All quiet.');let d=0;for(const n of S.news.slice(0,18)){if(n.day!=d)say(`DAY ${d=n.day}`,'a b');say(n.t)}btn('BACK',menu)}
+function scores(){page("KILLER'S SCORES");el('pre','a b','NAME        KILL TRY OUT STATUS');el('pre','',Object.values(S.P).sort((a,b)=>b.kills-a.kills||a.tries-b.tries).map(p=>p.name.padEnd(12)+String(p.kills).padStart(4)+String(p.tries).padStart(4)+String(p.killed).padStart(4)+(p.alive?'  alive':'  out')).join('\n')).style.lineHeight=1.4;
+  say('OUT is how many times they were caught.');say('ASSASSIN HALL OF FAME','a b');if(!S.hall.length)say('Nobody yet. First to 15 gets in.');for(const h of S.hall)say(`${h.name}, day ${h.day}: ${h.kills} kills, ${h.aim}% accuracy`);btn('BACK',menu)}
+function computer(back){page("SHIP'S COMPUTER");row(`Credits ${me.credits}`,`Moves ${me.moves}`,'b');say('Squeal on somebody and earn 20 moves if you are right. Lose 20 if you are wrong.');
+  if(heard){say(heard.list.length?`LATEST SQUEALS: ${heard.right} of ${heard.list.length} still true`:'No squeals yet.','a b');for(const s of heard.list)say(`${s.name}: #${s.room}${me.seen[s.room]?' '+MAP[s.room].name:''} (day ${s.day})`);heard=null}else btn('READ THE SQUEALS (1 credit)',()=>call('read',0,()=>computer(back)));
+  btn('ADD A SQUEAL (2 credits)',()=>{page('ADD A SQUEAL');say('Who did you see?');for(const q of targets(S,me))btn(q.name,()=>{page('WHERE IS '+q.name+'?');say('Type the room number, 1 to 105.');const i=el('input');i.inputMode='numeric';i.maxLength=3;i.setAttribute('aria-label','Room number');btn('SQUEAL',()=>call('squeal',{who:q.id,room:+i.value},()=>computer(back)));btn('NEVER MIND',()=>computer(back),'q')},'q');btn('NEVER MIND',()=>computer(back))});btn('BACK',back,'q')}
+function how(){page('HOW TO PLAY');for(const t of ['1. Pick a target. Your weapons only work on that one caller.','2. Search the ship. Every weapon has two parts, and you need both.','3. Every weapon has one defense that stops it. If your target has it, they fight back!','4. You get 60 moves a day. Walking, taking, leaving and attacking use one each. Looking at the map or your bag is free.','5. You stay aboard after you hang up. Save some moves to hide somewhere out of the way, not in a hallway.','6. If you get caught, you are out until tomorrow. You keep your score.','7. First to 15 goes in the Hall of Fame and the ship starts over.'])say(t);
+  say('WHAT STOPS WHAT','a b');for(const a of ARMS)say(`${a.name}: ${THING[a.a]} + ${THING[a.b]}. Stopped by ${an(THING[a.stop])}.`);say('8. A new day starts at midnight, Eastern time. Miss as many days as you like. After 30 days away, your bunk goes to somebody new.');say('STUN TRAPS','a b');say('Leave one where somebody is sleeping. They lose 20 moves and drop everything when they come back.');say('THE CREW','a b');say('Robots play too, so the ship is never empty. They are always marked "crew", follow the same rules, and never peek.');say('A new version of Space Ship of Death, an Atari ST bulletin board game by David Barker, 1991. It descends from Murder Motel by Sean Wagle, for the Commodore 64. The rules follow the original instructions. The map, words and pictures are new.');btn('BACK',menu)}
+function bye(){const R=MAP[me.room],n=Object.keys(R.out).length;page('GOODBYE, '+me.name,'out');if(me.alive){say(`You curl up in ${R.name} (#${R.id}).`);say(R.hall?'Right out in the hallway. Brave.':n==1?'Only one way in. Nice spot.':`${n} ways in. Sleep light.`);if(me.moves)say(`You still have ${me.moves} moves today if you come back.`)}else say('You are out until tomorrow.');say('Somebody is going to walk these halls tonight...','a');el('pre','','\n+++\nATH\nNO CARRIER');btn('[C] CALL BACK NOW',()=>call('hello',0,menu),'q','c');btn('BACK TO THE BBS',()=>location.href='/bbs')}
+function morning(away){const N=me.night,got=N.notes.some(t=>/got you/.test(t));page(away?'WHILE YOU WERE GONE':'SOMETHING HAPPENED!',away?'out':'');row('Day '+S.day,'Moves '+me.moves,'b');if(away)say(N.steps?`Footsteps went right past you ${N.steps} time${N.steps==1?'':'s'}.`:'Not one footstep came near you.');for(const t of [...new Set(N.notes)])say(t,'say');if(away&&!got)say('Nobody got you. You made it!','a b');for(const t of N.woke||[])say(t);if(got&&!me.alive)say('You are out until tomorrow.');
+  const L=S.news.filter(n=>n.day==S.day).slice(0,4);if(L.length&&away){say("TODAY'S NEWS",'a b');L.forEach(n=>say(n.t))}btn('CONTINUE',()=>call('seen',0,()=>me.in&&me.alive?room():menu()),'','c')}
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'||e.metaKey||e.ctrlKey||e.altKey)return;const f=keys[({ArrowUp:'n',ArrowDown:'s',ArrowLeft:'w',ArrowRight:'e'})[e.key]||e.key.toLowerCase()];if(f){e.preventDefault();f()}});
+code?call('hello',0,menu):start();
+}</script><script src="count.js" defer></script><script>addEventListener('load',()=>window.count?.({a:'ship'}))</script></body></html>
