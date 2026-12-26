@@ -93,6 +93,10 @@ Open the counter's own address to see whether the newsletter is on or what it st
 
 `site/ship.html` is a shared game: up to 20 callers aboard one ship, with a crew that fills in when it is quiet. The page only draws; the server checks every move and never tells a phone where the others are hiding. The file is built from the counter's private repository, so change it there. The rules follow a 1991 Atari ST game by David Barker, which descends from Murder Motel by Sean Wagle. The map, words and pictures are our own.
 
+### Blackjack
+
+`site/blackjack.html` is a table with one house bank that every caller shares: wins come out of it, losses go in, and whoever takes the last of it goes on the wall. Callers get 100 play credits and 30 hands a day, and the top 10 lists the most credits each has held. The server deals the cards. Handles are the same as in the ship game. The file is built from the counter's repository (`jack/`), so change it there.
+
 ### The Callers' Map
 
 Drawn in letters, traced from real outlines; a state lights up once somebody calls from it. `site/map.html` shows a pin for each city somebody has called the BBS from, and the day of the last call. Towns under 25,000 people show only as their state or country, and a pin never says who called. City locations are from [GeoNames](https://www.geonames.org) (CC BY 4.0); outlines are from the us-atlas and world-atlas packages.
