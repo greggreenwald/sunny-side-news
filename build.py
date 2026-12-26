@@ -264,6 +264,13 @@ def rank(row):
     """How prominent a story should be, before its age is counted."""
     return round(row.pop("_score") + 0.35 * min(len(row["also"]), 4) + (0.1 if row["s"] else 0) + (.15, 0, -.2)[ad_level(row["u"])], 2)
 
+def scored(asks, no_ai, scorer):
+    """The AI model reads a headline only if its publisher allows that; the word rules judge the rest."""
+    byrule = lambda a: (lambda v, s, w: (v, 2.2 * min(max(s, 0), 6) / 6, w))(*judge(*a))
+    if not scorer: return [byrule(a) for a in asks]
+    read = iter(scorer([a for a, no in zip(asks, no_ai) if not no]))
+    return [byrule(a) if no else next(read) for a, no in zip(asks, no_ai)]
+
 def collect(results, people=(), scorer=None):
     """Merge repeats, judge what is left. scorer(list of (title, summary, trust)) returns judge()-style tuples."""
     kept, held, status, seen, rows, counts = [], [], [], [], [], {}
@@ -338,7 +345,7 @@ def collect(results, people=(), scorer=None):
     rows = [r for r in rows if r["topic"] != "ufo"]
     kind = {r[0]["id"]: r[0] for r in results}
     asks = [(r["t"], r["s"], r.pop("_trust")) for r in rows]
-    for row, (verdict, score, why) in zip(rows, scorer(asks) if scorer else [(v, 2.2 * min(max(s, 0), 6) / 6, w) for v, s, w in (judge(*a) for a in asks)]):
+    for row, (verdict, score, why) in zip(rows, scored(asks, [bool(kind[r["src"]].get("no_ai")) for r in rows], scorer)):
         counts[row["src"]][verdict] += 1
         if verdict == "neutral" and row["topic"] == "sports" and GIVING.search(row["t"]):
             verdict, score, why = "good", max(score, 1.9), "giving back"

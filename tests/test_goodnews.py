@@ -76,6 +76,16 @@ class T(unittest.TestCase):
         self.assertEqual(combine(judge("Three dead after shooting"), sunny)[0], "bad")
         self.assertEqual(combine(judge("Village gets its first library"), sunny)[0], "good")
         self.assertEqual(combine(judge("Rare bone condition baffles town"), grim)[0], "bad")
+    def test_no_ai_publishers_are_never_read_by_the_model(self):
+        seen = []
+        def scorer(asks):
+            seen.extend(a[0] for a in asks)
+            return [("good", 1, "model")] * len(asks)
+        item = lambda t: {"title": t, "link": "https://a.example/" + t[:4], "date": build.NOW, "pub": "", "summary": ""}
+        a, b = ({"id": i, "name": i, "group": "Science", "topic": "science", "trust": 0, **x} for i, x in (("quiet", {"no_ai": True}), ("open", {})))
+        kept = build.collect([(a, [item("Rare turtle returns to the bay after a century")], "direct", ""), (b, [item("Village library opens its doors to everyone")], "direct", "")], (), scorer)[0]
+        self.assertEqual(seen, ["Village library opens its doors to everyone"])
+        self.assertEqual({r["src"]: r["why"] == "model" for r in kept if "why" in r}.get("quiet", False), False)
     def test_failed_source_keeps_its_last_stories(self):
         import tempfile
         old, build.LAST = build.LAST, Path(tempfile.mkdtemp()) / "last.json"

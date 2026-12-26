@@ -31,7 +31,7 @@ It then refreshes every hour. The page address appears on the finished run. On a
 - `goodnews.py`: the word lists.
 - `weights.json`: raise `cut` for fewer, sunnier stories; lower it for more.
 
-If the AI model cannot load, the page still updates using the word rules alone.
+Publishers whose rules say no to AI (`"no_ai": true` in `sources.json`) are judged by the word rules alone. If the AI model cannot load, the page still updates using the word rules alone.
 
 Topics, sources, muted words, follows and saved stories are changed on the page and stay on that phone. The page also learns there (`site/learn.js`): in best-first order, stories like the ones you liked, saved or opened move up, and stories like the ones you marked "Not good news" move down.
 
