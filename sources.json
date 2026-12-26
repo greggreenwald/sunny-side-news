@@ -42,6 +42,7 @@
 {"id": "quanta", "name": "Quanta Magazine", "group": "Science", "url": "https://www.quantamagazine.org/feed/", "trust": 0, "topic": "science", "headline_only": true},
 {"id": "phys", "name": "Phys.org", "group": "Science", "url": "https://phys.org/rss-feed/", "trust": 0, "topic": "science", "headline_only": true},
 {"id": "sciencenews", "name": "Science News", "group": "Science", "url": "https://www.sciencenews.org/feed", "trust": 0, "topic": "science", "headline_only": true, "no_ai": true},
+{"id": "umass", "terms": {"url": "https://www.umass.edu/gateway/site-policies", "says": "Links may be directed to these pages"}, "name": "UMass Amherst News", "pub": "UMass Amherst", "group": "Science", "url": "https://www.umass.edu/news/feed", "trust": 0, "topic": "science", "good_only": true, "headline_only": true, "skip": "oral exams|reaccredited|\\bhiring\\b|\\bclosed\\b|parking|\\bseed awards\\b|deadline|save the date|obituar"},
 {"id": "newatlas", "name": "New Atlas", "group": "Science", "url": "https://newatlas.com/index.rss", "trust": 0, "topic": "science"},
 {"id": "futurity", "name": "Futurity", "group": "Science", "url": "https://www.futurity.org/feed/", "trust": 0, "topic": "science"},
 {"id": "spacecom", "name": "Space.com", "group": "Science", "url": "https://www.space.com/feeds.xml", "trust": 0, "topic": "space"},
