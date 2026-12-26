@@ -31,6 +31,8 @@ button:focus-visible,.go:focus-visible,summary:focus-visible{outline:3px solid v
 .on{color:var(--acc);font-weight:700}
 .blink{animation:bl 1.4s steps(1) infinite}
 @keyframes bl{50%{opacity:.25}}
+label.f{display:block;margin:12px 0 0}label.f input{display:block;width:100%;min-height:50px;margin:4px 0 0;padding:8px 1ch;font:inherit;font-size:max(16px,1em);color:var(--ink);background:#0004;border:2px solid var(--ink);border-radius:0}
+label.c{display:flex;gap:1ch;align-items:flex-start;margin:14px 0 0;cursor:pointer}label.c input{flex:none;width:26px;height:26px;margin:2px 0 0;accent-color:var(--acc)}input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 details{margin-top:34px;border-top:2px dotted var(--ink);padding-top:10px}summary{min-height:44px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.blink{animation:none}}
 </style></head><body>
@@ -315,9 +317,9 @@ function call(snd){
   const no=()=>{if(ac!==a)return;hush();snd=false;line(' (This browser blocked the sound.)');go()};
   try{a=ac=new Audio(URL.createObjectURL(wav(callSound(B))));a.play().then(()=>{if(ac===a)go()},no)}catch(e){no()}
 }
-/* ---------- the photo booth: everything happens on the visitor's own device, nothing is sent ---------- */
+/* ---------- the photo booth: everything happens on the visitor's own device; nothing is sent unless they mail the letters as a postcard ---------- */
 const PW=80,PH=55,RAMP=" .':;-+=oxO#@";
-let shot=null,look=0,zoom=1,up=.35;
+let shot=null,look=0,zoom=1,up=.35,scene=false;
 function toText(img,bias){
   const w=img.naturalWidth,h=img.naturalHeight,c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});
   /* crop to the booth's shape, a little above center, where faces are; each letter is about twice as tall as it is wide */
@@ -330,30 +332,82 @@ function toText(img,bias){
   const around=(x,y,r)=>{let a=0,b=0,k=(2*r+1)**2;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const z=at(x+i,y+j);a+=z;b+=z*z}a/=k;return[a,Math.sqrt(Math.max(0,b/k-a*a))]};
   for(let y=0;y<PH;y++){let l='';for(let x=0;x<PW;x++){
     const z=at(x,y),[wide,vary]=around(x,y,8),[near]=around(x,y,1);
-    const n=clip(.55*clip((z-lo)/(hi-lo))+.45*clip(.5+(z-wide)/(2.6*vary+14))+.6*(z-near)/(hi-lo))*clip(1-Math.max(0,R(x,y)-.56)*2.2);
+    const n=clip(.55*clip((z-lo)/(hi-lo))+.45*clip(.5+(z-wide)/(2.6*vary+14))+.6*(z-near)/(hi-lo))*(scene?1:clip(1-Math.max(0,R(x,y)-.56)*2.2));
     l+=RAMP[Math.min(RAMP.length-1,Math.pow(n,1.5-bias*.3)*RAMP.length|0)]}
     out.push(l.trimEnd())}
   return out}
 function pick(){const f=document.createElement('input');f.type='file';f.accept='image/*';f.id='photo';f.hidden=true;m.append(f);
   f.onchange=()=>{const file=f.files[0];if(!file)return;const u=URL.createObjectURL(file),i=new Image();
-    i.onload=()=>{window.count?.({a:'booth'});shot=i;look=0;zoom=1.15;up=.35;URL.revokeObjectURL(u);develop()};i.onerror=()=>{URL.revokeObjectURL(u);say('That file did not open as a picture. Try another one.')};i.src=u};f.click()}
-function booth(){screen('booth',{title:'ASCII PHOTO BOOTH',art:'camera',text:['Step in and get your picture made of letters, just like the old days.','Your photo stays on your own phone or computer. It is never sent to us, and we never see it.'],
-  menu:[['Take or choose a photo',pick],back]})}
+    i.onload=()=>{window.count?.({a:'booth'});shot=i;look=0;zoom=scene?1:1.15;up=scene?.5:.35;URL.revokeObjectURL(u);develop()};i.onerror=()=>{URL.revokeObjectURL(u);say('That file did not open as a picture. Try another one.')};i.src=u};f.click()}
+function booth(){screen('booth',{title:'ASCII PHOTO BOOTH',art:'camera',text:['Step in and get your picture made of letters, just like the old days.','Your photo stays on your own phone or computer. It is never sent to us, and we never see it.','You can mail the letters as a postcard, but only if you ask to.'],
+  menu:[['Take or choose a photo',()=>{scene=false;pick()}],back]})}
 function develop(){const P=toText(shot,look);
   screen('booth',{title:'SAY CHEESE!',text:['Here you come! Tap to finish early. If your face looks small, tap Closer.'],menu:[
-    ['Save or share it',()=>keep(P)],['Copy the letters',b=>navigator.clipboard.writeText(P.join('\n')).then(()=>b.textContent='Copied!',()=>say('Copying did not work here.'))],
-    ['Closer',()=>{zoom=zoom>3?1:zoom*1.35;develop();m.classList.add('now')},1],['Move up',()=>{up=Math.max(0,up-.12);develop();m.classList.add('now')},1],['Move down',()=>{up=Math.min(1,up+.12);develop();m.classList.add('now')},1],
+    ['Mail it as a postcard',()=>write(P)],['Save or share it',()=>keep(P)],['Copy the letters',b=>navigator.clipboard.writeText(P.join('\n')).then(()=>b.textContent='Copied!',()=>say('Copying did not work here.'))],
+    [scene?'Fade the edges':'Show the whole view',()=>{scene=!scene;develop();m.classList.add('now')},1],['Closer',()=>{zoom=zoom>3?1:zoom*1.35;develop();m.classList.add('now')},1],['Move up',()=>{up=Math.max(0,up-.12);develop();m.classList.add('now')},1],['Move down',()=>{up=Math.min(1,up+.12);develop();m.classList.add('now')},1],
     ['Brighter',()=>{look=Math.min(2,look+1);develop();m.classList.add('now')},1],['Darker',()=>{look=Math.max(-2,look-1);develop();m.classList.add('now')},1],['Try another photo',pick,1],back],
     after(){const p=document.createElement('div');p.className='pic';p.style.fontSize=`calc(34em/${PW+1})`;p.setAttribute('role','img');p.setAttribute('aria-label','Your photo, drawn in text characters');
       rush=8;P.forEach(l=>p.append(line(l,'',1)));rush=1;m.insertBefore(p,m.querySelector('button'))}})}
-function keep(P){const c=document.createElement('canvas'),g=c.getContext('2d'),F=20,cw=F*.602,pad=40;c.width=Math.ceil(PW*cw+pad*2);c.height=Math.ceil(PH*F*1.15+pad*2+50);
+function keep(P,cap=[]){const c=document.createElement('canvas'),g=c.getContext('2d'),F=20,cw=F*.602,pad=40;c.width=Math.ceil(PW*cw+pad*2);c.height=Math.ceil(PH*F*1.15+pad*2+50+cap.length*30);
   g.fillStyle='#0b2b33';g.fillRect(0,0,c.width,c.height);g.textBaseline='top';g.fillStyle='#e6fbf6';
   /* letters are placed one by one so the picture lines up in any font */
   g.font=F+'px ui-monospace,Menlo,Consolas,"DejaVu Sans Mono",monospace';P.forEach((l,y)=>[...l].forEach((ch,x)=>ch!==' '&&g.fillText(ch,pad+x*cw,pad+y*F*1.15)));
-  g.fillStyle='#ffd76a';g.textAlign='center';g.font='bold 22px ui-monospace,Menlo,Consolas,monospace';g.fillText('andnowgoodnews.com/bbs',c.width/2,c.height-60);
+  g.fillStyle='#ffd76a';g.textAlign='center';g.font='bold 22px ui-monospace,Menlo,Consolas,monospace';cap.forEach((t,i)=>g.fillText(t,c.width/2,c.height-60-(cap.length-i)*30-6));g.fillText('andnowgoodnews.com/bbs',c.width/2,c.height-60);
   c.toBlob(async b=>{const f=new File([b],'ascii-photo.png',{type:'image/png'});
     if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
     const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download='ascii-photo.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),9000);say('Saved as ascii-photo.png. Nothing there? Try Copy the letters.')},'image/png')}
+/* ---------- postcards from callers: only the letters are sent, only when asked, and the SysOp looks at every one first ---------- */
+const GO='https://go.andnowgoodnews.com',nice=d=>new Date(d+'T12:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'long',day:'numeric',year:'numeric'});
+let draft={place:'',line:''},rackAt=0;
+const mine=()=>S.cards||[],clean=t=>t.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ').trim();
+const post=o=>fetch(GO+'/card',{method:'POST',body:JSON.stringify(o)}).then(async r=>({ok:r.ok,...await r.json()})).catch(()=>({ok:false,t:'The line went dead. Please try that again.'}));
+const get=p=>fetch(GO+p).then(r=>r.ok?r.json():Promise.reject(r.status));
+const print=(P,label)=>{const p=document.createElement('div');p.className='pic';p.style.fontSize=`calc(34em/${PW+1})`;p.setAttribute('role','img');p.setAttribute('aria-label',label);rush=8;P.forEach(l=>p.append(line(l,'',1)));rush=1;m.insertBefore(p,m.querySelector('button'))};
+const face=(P,c,o)=>screen('booth',{title:'GREETINGS FROM',text:[c.place,'"'+c.line+'"',c.day?'Mailed '+nice(c.day):'This is how your postcard will look.'],menu:o,after(){print(P,'A postcard picture from '+c.place+', drawn in text characters')}});
+async function rack(from=0){
+  screen('booth',{title:'POSTCARD RACK',text:['Asking the BBS for the postcards...'],menu:[back]});const here=m.firstChild;let C;
+  try{C=(await get('/cards')).cards}catch(e){if(m.firstChild===here)screen('booth',{title:'POSTCARD RACK',text:['The postcards would not load. Please try again in a minute.'],menu:[['Try again',()=>rack()],back]});return}
+  if(m.firstChild!==here)return;rackAt=from;const n=mine().length;
+  screen('booth',{title:'POSTCARD RACK',text:[C.length?'Callers send these from wherever they are. Pick one to look at it.':'The rack is empty. Yours could be the first one in it.'],
+   menu:[...C.slice(from,from+8).map(c=>[c[1],()=>open(c[0])]),...(C.length>from+8?[['Older postcards >>',()=>rack(from+8),1]]:[]),...(from?[['<< Newer postcards',()=>rack(Math.max(0,from-8)),1]]:[]),
+    ['Send a postcard',()=>how(),C.length?1:0],...(n?[['My postcards ('+n+')',()=>sent(),1]]:[]),["The Callers' Map",()=>{location.href='/map'},1],back]})}
+async function open(id){
+  screen('booth',{title:'POSTCARD',text:['Fetching your postcard...'],menu:[['<< Postcard rack',()=>rack(rackAt),1]]});const here=m.firstChild;let c;
+  try{c=await get('/card?id='+id)}catch(e){if(m.firstChild===here)say(e===404?'That postcard is no longer in the rack.':'That postcard would not load. Please try again.');return}
+  if(m.firstChild!==here)return;
+  face(c.pic,c,[['<< Postcard rack',()=>rack(rackAt)],['Send one of your own',()=>how(),1],['Something wrong with it?',()=>{location.href='mailto:hello@andnowgoodnews.com?subject='+encodeURIComponent('Postcard '+c.id+' from '+c.place)},1],back])}
+function how(){screen('booth',{title:'SEND A POSTCARD',art:'camera',text:['On a trip? In your own back yard? Send us a picture of where you are.','Your photo is turned into letters right here, on your own device. The photo itself is never sent. Only the letters are, with a place and one line of good news.','Greg, the SysOp, looks at every card before anybody else can see it.'],
+  menu:[['A picture of a place',()=>{scene=true;pick()}],['A picture of a person',()=>{scene=false;pick()}],['<< Postcard rack',()=>rack(rackAt),1]]})}
+function write(P){
+  let a,b,c1,c2;const hold=()=>{draft={place:clean(a.value),line:clean(b.value)}};
+  screen('booth',{title:'WRITE YOUR POSTCARD',text:['Please leave out last names, street addresses and phone numbers.'],menu:[['See my postcard',()=>{hold();
+     const odd=t=>!/^[\p{Script=Latin}\p{M}0-9 .,'"!?&():;\/-]+$/u.test(t);
+     if(draft.place.length<2)return say('Where is it from? A town and state, or a city and country, is perfect.');
+     if(draft.line.length<2)return say('Write one line of good news to go with it.');
+     if(odd(draft.place+draft.line))return say('Please use plain letters only, with no emoji or symbols. The old machine cannot print them.');
+     if(!c1.checked||!c2.checked)return say('Please check both boxes first.');
+     face(P,draft,[['Mail it',x=>mail(P,x)],['Change the words',()=>write(P),1],['Change the picture',()=>shot?develop():how(),1],['Throw it away',()=>rack(rackAt),1]])}],
+    ['<< Back to the picture',()=>{hold();shot?develop():how()},1]],
+   after(){const at=m.querySelector('button'),put=e=>m.insertBefore(e,at);
+    const box=(t,v,n,h)=>{const l=document.createElement('label'),i=document.createElement('input');l.className='f';l.textContent=t;i.value=v;i.maxLength=n;i.placeholder=h;i.autocomplete='off';l.append(i);put(l);return i};
+    const tick=t=>{const l=document.createElement('label'),i=document.createElement('input'),s=document.createElement('span');l.className='c';i.type='checkbox';s.textContent=t;l.append(i,s);put(l);return i};
+    a=box('Where is it from?',draft.place,40,'Troy, Ohio');b=box('One line of good news:',draft.line,90,'The bakery is open again!');
+    c1=tick("I'm 18 or older. I took this picture or have permission to use it, and everyone in it said yes. If a child is in it, I'm the parent or guardian.");
+    c2=tick('And Now, Good News may show these letters and words on its website. I can take them back at any time.')}})}
+async function mail(P,x){
+  if(x.disabled)return;x.disabled=true;x.textContent='Mailing it...';
+  /* the same key is used again if the line drops, so a card is never mailed twice */
+  const key=P.key=P.key||[...crypto.getRandomValues(new Uint8Array(16))].map(n=>n.toString(16).padStart(2,'0')).join(''),c={...draft},r=await post({do:'mail',key,place:c.place,line:c.line,pic:P,ok:true});
+  if(!r.ok){x.disabled=false;x.textContent='Mail it';return say(r.t||'That did not go through. Please try again.')}
+  if(!mine().some(k=>k.key===key)){S.cards=[...mine(),{key,place:c.place}].slice(-30);save()}window.count?.({a:'card'});draft={place:'',line:''};
+  screen('booth',{title:"IT'S IN THE MAIL!",art:'camera',text:['Thank you for the postcard from '+c.place+'.','Greg will look at it. If it goes up, you will find it in the rack.','Changed your mind? Use My Postcards on this same device, or write to hello@andnowgoodnews.com'],
+   menu:[['Save or share a copy',()=>keep(P,[c.place,...wrap(c.line,56)])],['Postcard rack',()=>rack()],back]})}
+async function sent(){
+  screen('booth',{title:'MY POSTCARDS',text:['Checking on them...'],menu:[['<< Postcard rack',()=>rack(rackAt),1]]});const here=m.firstChild,L=await Promise.all(mine().map(async c=>({...c,...await post({do:'look',key:c.key})})));
+  if(m.firstChild!==here)return;const gone=L.filter(c=>c.is==='gone').map(c=>c.key);if(gone.length){S.cards=mine().filter(c=>!gone.includes(c.key));save()}
+  const left=L.filter(c=>c.is!=='gone');
+  screen('booth',{title:'MY POSTCARDS',text:left.length?left.map(c=>c.place+': '+(c.is==='shown'?'in the rack.':c.is==='waiting'?'waiting for the SysOp.':'could not check just now.')):['You have none in the mail or in the rack.'],
+   menu:[...left.map(c=>['Take back: '+c.place,b=>{if(!b.sure){b.sure=true;b.textContent='Tap again to erase it for good';return}post({do:'back',key:c.key}).then(r=>{if(!r.ok)return say(r.t||'That did not work. Please try again.');S.cards=mine().filter(k=>k.key!==c.key);save();sent()})},1]),['<< Postcard rack',()=>rack(rackAt)],back]})}
 /* ---------- the screens ---------- */
 const back=['<< Main menu',()=>home(),1];
 function home(){
@@ -364,7 +418,7 @@ function home(){
   if(!S.fast&&modem()<2400)t.push('(Too slow? Tap the screen.)');
   screen('home',{title:'AND NOW, GOOD NEWS BBS',art:'ship',text:t,menu:[
    [waiting()?'[1] You have a thank-you note!':'[1] Nobody Saw Nib',()=>waiting()?letter():play()],
-   ['[2] Space Ship of Death',()=>{location.href='/ship'}],["[3] The Callers' Map",()=>{location.href='/map'}],['[4] Village bulletin board',()=>board()],['[5] What is a BBS?',()=>what()],['[6] About the SysOp',()=>about()],['[7] ASCII Photo Booth',()=>booth()],['[S] Speed: '+(S.fast?'instant':'real '+(modem()>9999?'14.4K':modem())+' baud'),()=>{S.fast=!S.fast;save();home()},1],['[G] Goodbye',()=>bye(),1]],after:tools});
+   ['[2] Space Ship of Death',()=>{location.href='/ship'}],["[3] The Callers' Map",()=>{location.href='/map'}],['[4] Village bulletin board',()=>board()],['[5] What is a BBS?',()=>what()],['[6] About the SysOp',()=>about()],['[7] ASCII Photo Booth',()=>booth()],['[8] Postcard rack',()=>rack()],['[S] Speed: '+(S.fast?'instant':'real '+(modem()>9999?'14.4K':modem())+' baud'),()=>{S.fast=!S.fast;save();home()},1],['[G] Goodbye',()=>bye(),1]],after:tools});
 }
 function tools(){if(!TRIAL)return;const d=document.createElement('details'),s=document.createElement('summary');s.textContent='Trial tools (testers only)';d.append(s);m.append(d);
   [['Make it tomorrow',()=>{S.shift++;save();dial()}],['Start over',()=>{S=fresh();save();dial()}]].forEach(([t,f])=>d.append(btn(t,f,1)));}
@@ -413,7 +467,7 @@ function photo(){const n=GREG.reduce((a,l)=>a+Math.max(1,l.length),0),t=Math.rou
 function bye(){screen('dial',{title:'THANKS FOR CALLING',art:'nib',text:['Come for the news. Stay for the games.','+++','ATH','NO CARRIER'],
   after(){const a=document.createElement('a');a.className='go';a.href='https://andnowgoodnews.com/';a.textContent='Back to the good news';m.append(a);btn('Dial in again',()=>dial(),1)}})}
 self.BBS={DAYS,ART,W,callSound,SR,wav,playing:()=>ac};
-dial();
+const to=/^#(?:card-(\d{1,9})|postcards)$/.exec(location.hash);to?to[1]?open(+to[1]):rack():dial();
 }
 </script><script src="count.js" defer></script>
 </body></html>

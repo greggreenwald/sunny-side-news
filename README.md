@@ -97,6 +97,10 @@ Open the counter's own address to see whether the newsletter is on or what it st
 
 Drawn in letters, traced from real outlines; a state lights up once somebody calls from it. `site/map.html` shows a pin for each city somebody has called the BBS from, and the day of the last call. Towns under 25,000 people show only as their state or country, and a pin never says who called. City locations are from [GeoNames](https://www.geonames.org) (CC BY 4.0); outlines are from the us-atlas and world-atlas packages.
 
+### Postcards from callers
+
+The photo booth can mail its letters as a postcard, with a place and one line of good news. The photo never leaves the caller's device. The server accepts only the booth's own marks, so nobody can write words in a picture, and nothing shows until the owner says yes. Shown cards are in the rack on the BBS and marked `*` on the Callers' Map. The sender can erase a card from the same device.
+
 ## Topic buttons
 
 The four topic buttons on the front page are the ones readers tapped and read most over the two weeks ending yesterday. The counter gives only the order, and each build puts it in `news.json` as `main`. A topic needs at least five good stories; the usual four fill any gap.
