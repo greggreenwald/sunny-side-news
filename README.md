@@ -101,6 +101,10 @@ Open the counter's own address to see whether the newsletter is on or what it st
 
 `site/tomb.html` is a shared tomb for up to 12 callers, drawn in text. Callers explore, carry treasure out and look for the king, whose door shows only to somebody holding the Eye of Horus. They can team up and split what they find, or use curses that cost moves; each curse has a charm that stops it, and nobody can be cursed more than twice a day. Callers stay where they are after hanging up. When somebody finds the king, the tomb is rebuilt at random for everyone. The server checks every move and never sends what a caller could not see. The file is built from the counter's repository (`tomb/`), so change it there.
 
+### Chess by Phone Call
+
+`site/chess.html` is chess between callers, a move at a time, with three days for each move and up to five games at once. A caller gets whoever has waited longest, or sends a friend a code. The server checks every move; if both callers are on the line, moves show within seconds. They can say only a few ready-made lines. The top 10 counts games against other callers, at most three a week with the same one. The three house players are always marked as the house, think on the caller's own phone and don't count. The file is built from the counter's repository (`chess/`), so change it there.
+
 ### The Callers' Map
 
 Drawn in letters, traced from real outlines; a state lights up once somebody calls from it. `site/map.html` shows a pin for each city somebody has called the BBS from, and the day of the last call. Towns under 25,000 people show only as their state or country, and a pin never says who called. City locations are from [GeoNames](https://www.geonames.org) (CC BY 4.0); outlines are from the us-atlas and world-atlas packages.
