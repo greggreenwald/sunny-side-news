@@ -1,6 +1,16 @@
 {
-  "_help": "Stories chosen by hand. Copy an entry to add one. It shows for ten days from its date. topic: people, ai, science, health, animals, planet, space, culture (Arts & Music) or sports.",
+  "_help": "Stories chosen by hand. Copy an entry to add one. It shows for ten days from its date, or from 'shown' for an older story. 'web_only' keeps it out of the Sunday email. topic: people, ai, science, health, animals, planet, space, culture (Arts & Music) or sports.",
   "picks": [
+    {
+      "title": "Football, Friends and Festivities: Dallas Cowboys Bring Holiday Cheer to Cook Children's Patients",
+      "link": "https://www.checkupnewsroom.com/football-friends-and-festivities-dallas-cowboys-bring-holiday-cheer-to-cook-childrens-patients/",
+      "summary": "",
+      "pub": "Cook Children’s Health Care System",
+      "topic": "sports",
+      "date": "2026-12-14T23:14:15Z",
+      "shown": "2026-12-28T22:00:00Z",
+      "web_only": true
+    },
     {
       "title": "Knoxville firefighters rescue hunting dog stranded in cliffside cave",
       "link": "https://www.wbir.com/article/life/animals/knoxville-firefighters-rescue-hunting-dog-stranded-cliffside-cave/51-69ed8eff-0011-4916-a92d-c5b1a39840e9",

@@ -130,9 +130,9 @@ def picked():
     """Stories chosen by hand in picks.json, one small source per topic."""
     by = {}
     for p in json.loads((ROOT / "picks.json").read_text())["picks"]:
-        if (NOW - when(p["date"])).days < MAX_AGE_DAYS:
-            by.setdefault(p["topic"], []).append({"title": p["title"], "link": p["link"], "summary": p["summary"], "pub": p["pub"], "home": "", "date": when(p["date"])})
-    return [({"id": "picked-" + t, "name": f"Picked by Greg: {TOPIC_NAMES[t]}", "group": "Good-news publishers", "trust": 2, "topic": t, "picked": True}, items, "direct", "") for t, items in by.items()]
+        if (NOW - when(p.get("shown") or p["date"])).days < MAX_AGE_DAYS:
+            by.setdefault(p["topic"], []).append({"title": p["title"], "link": p["link"], "summary": p["summary"], "pub": p["pub"], "home": "", "date": when(p["date"]), "shown": p.get("shown"), "web": p.get("web_only")})
+    return [({"id": "picked-" + t, "name": f"Picked by Greg: {TOPIC_NAMES[t]}", "group": "Good-news publishers", "trust": 2, "topic": t, "picked": True, "days": 60}, items, "direct", "") for t, items in by.items()]
 
 def remember(results):
     """Where a source failed this time, use what it gave last time. Old stories still expire by age."""
@@ -323,8 +323,10 @@ def collect(results, people=(), scorer=None):
             row = {"id": hashlib.sha1(it["link"].encode()).hexdigest()[:10], "t": title, "s": summary, "u": plain_link(it["link"]), "_raw": it["summary"],
                    "d": date.strftime("%Y-%m-%dT%H:%M:%SZ"), "src": src["id"], "pub": pub,
                    "topic": "ufo" if is_ufo else topic_of(title, summary, who[0]["topic"] if who else src.get("topic")), "also": [], "_trust": src["trust"], "who": list(dict.fromkeys([p["id"] for p in people if p["rx"].search(title)] + src.get("who", [])))}
-            if src.get("web_only"):      # permission covers a website, not a newsletter or an outgoing feed
+            if src.get("web_only") or it.get("web"):      # permission covers a website, not a newsletter or an outgoing feed
                 row["w"] = 1
+            if it.get("shown"):         # an older story picked by hand: ranked from the day it was picked, still dated truthfully
+                row["n"] = it["shown"]
             if cleaner:         # the same story on a page with fewer ads: send readers there instead
                 row["also"] = [p for p in dict.fromkeys(twin["also"] + [twin["pub"]]) if p != pub]
                 row["who"] = list(dict.fromkeys(row["who"] + twin["who"]))
@@ -369,7 +371,7 @@ def collect(results, people=(), scorer=None):
         raw = row.pop("_raw")
         if row["s"] and verdict != "bad":
             row["s"] = shorten(re.sub(r"^" + re.escape(row["t"]) + r"[\s\-:|]*", "", trim(raw)), gentle=True) if any(map(grim, sentences(row["s"]))) else row["s"]
-        if verdict == "good" and ((mild(row["t"], row["s"], row["topic"]) and not (row["topic"] == "sports" and kind[row["src"]]["trust"] == 2)) or kind[row["src"]].get("voice") or (NOW - when(row["d"])).days >= MAX_AGE_DAYS):
+        if verdict == "good" and ((mild(row["t"], row["s"], row["topic"]) and not (row["topic"] == "sports" and kind[row["src"]]["trust"] == 2)) or kind[row["src"]].get("voice") or (NOW - when(row.get("n") or row["d"])).days >= MAX_AGE_DAYS):
             row["m"] = 1        # shown under its own topic, not in All good news
         if verdict == "neutral" and kind[row["src"]].get("good_only"):
             continue

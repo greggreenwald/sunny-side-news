@@ -164,7 +164,7 @@ const hit=i=>q.split(' ').every(w=>(i.t+' '+i.s+' '+i.pub).toLowerCase().include
 const all=()=>[...P.extra,...D.items].sort((a,b)=>b.d<a.d?-1:1);
 // Best first: strength of the good news, fading with age, with topics and publishers mixed so nothing crowds the top.
 function best(L){
-  const pool=L.map(i=>({i,w:(i.r??1.6)-(Date.now()-new Date(i.d))/864e5*.28+LEARN.move(i,L8)})).sort((a,b)=>b.w-a.w), out=[], T=[], S=[];
+  const pool=L.map(i=>({i,w:(i.r??1.6)-(Date.now()-new Date(i.n||i.d))/864e5*.28+LEARN.move(i,L8)})).sort((a,b)=>b.w-a.w), out=[], T=[], S=[];
   while(pool.length&&out.length<120){
     let k=0,top=-1e9;
     pool.slice(0,60).forEach((x,j)=>{const v=x.w-.5*T.slice(-3).filter(t=>t===x.i.topic).length-.45*S.slice(-8).filter(s=>s===x.i.pub).length;if(v>top){top=v;k=j}});
