@@ -85,6 +85,10 @@ Open the counter's own address to see whether the newsletter is on or what it st
 
 `picks.json` holds stories chosen by hand, such as one a feed missed. `site/jokes.json` holds the joke of the day. Copy a line in either to add your own.
 
+## The Good News Paper
+
+`site/paper.html` lays out today's best stories on one large-print sheet (letter or A4): news on the front, the day's joke, a word search and a small kindness on the back. It reads `news.json`, and leaves out any source marked `"web_only": true` and the publishers in its `LINK_ONLY` list. The puzzle words and kindnesses are the `WORDS` and `DEEDS` lists.
+
 ## BBS Games
 
 `site/bbs.html` is one self-contained page: the modem, the sounds (made in the browser from the real tones), the text art, and Nobody Saw Nib. The game's days are the `DAYS` list; copy an entry to add one. Progress stays on the reader's device. The testers' tools at the bottom of the menu show only when the page is opened somewhere other than andnowgoodnews.com.
