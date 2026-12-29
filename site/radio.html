@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Good News Radio: an old radio that reads you the good news</title>
+<meta name="description" content="Turn the dial for people, animals, science, health, the arts or sports, and an old wooden radio reads you today’s good news.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2b6480">
+<meta property="og:type" content="website"><meta property="og:title" content="Good News Radio"><meta property="og:description" content="An old wooden radio that reads you today’s good news. Turn the dial.">
+<link rel="canonical" href="https://andnowgoodnews.com/radio"><meta property="og:url" content="https://andnowgoodnews.com/radio"><meta property="og:image" content="https://andnowgoodnews.com/header.jpg">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17202b);--ink:light-dark(#1b1a17,#f4efe2);--dim:light-dark(#5d5a52,#b3b6b8);--line:light-dark(#d9d3c4,#33404e);--act:light-dark(#0b5fb0,#8cc4ff)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Figtree,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:10px max(16px,4vw) 48px}
+a{color:var(--act)}nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+h1{font:400 clamp(30px,8vw,42px)/1.1 "Young Serif",Georgia,serif;margin:4px 0 6px}
+.lead{margin:0 0 16px;color:var(--dim)}
+button{font:600 17px/1.2 Figtree,system-ui,sans-serif;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--act);outline-offset:3px}
+/* ---- The set */
+#set{position:relative;width:min(100%,400px);margin:0 auto;aspect-ratio:400/452;user-select:none;-webkit-user-select:none}
+#set svg{position:absolute;inset:0;width:100%;height:100%}
+#glow{opacity:0;transition:opacity 1.2s}.on #glow{opacity:1}#lamp{fill:#6d5a3a;transition:fill 1.2s}.on #lamp{fill:#ffd98a}
+#needle{transition:transform .5s}.drag #needle{transition:none}
+#dial{position:absolute;-webkit-appearance:none;appearance:none;left:calc(21.75% - 22px);width:calc(56.5% + 44px);top:56.4%;height:14%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#dial::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:62px}#dial::-moz-range-thumb{width:44px;height:62px;border:0}
+#dial:focus-visible~#ring{opacity:1}#ring{position:absolute;left:16.5%;width:67%;top:55.8%;height:15.4%;border:3px solid #8cc4ff;border-radius:10px;opacity:0;pointer-events:none}
+.knob{position:absolute;top:75.5%;width:19%;aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 36% 30%,#8a6a4a,#3a2312 62%,#1d1008);box-shadow:0 4px 8px #0008,inset 0 0 0 3px #0003}
+.knob::after{content:"";position:absolute;left:46%;top:9%;width:8%;height:32%;border-radius:3px;background:#f1dfb4}
+#power{left:14%;transform:rotate(-55deg);transition:transform .25s}.on #power{transform:rotate(35deg)}#next{right:14%}
+#presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+#presets button{min-height:52px;padding:6px 2px;font-size:16px;border-radius:10px;border:1.5px solid var(--line);background:none}
+#presets button[aria-pressed=true]{background:#7a3e16;border-color:#7a3e16;color:#fff}
+#now{border:1.5px solid var(--line);border-radius:16px;padding:14px 18px 16px;min-height:176px}
+#now small{display:block;color:var(--dim);font-size:16px;font-weight:600}#now h2{font:400 24px/1.25 "Young Serif",Georgia,serif;margin:4px 0 6px}#now p{margin:0}
+[hidden]{display:none!important}#keys{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#keys button{min-height:48px;padding:10px 20px;border-radius:99px;border:1.5px solid var(--line);background:none}
+details{margin-top:18px}summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+label{display:block;margin:8px 0;font-weight:600}select{display:block;width:100%;font:inherit;font-weight:400;min-height:48px;margin-top:4px;padding:8px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.fine{color:var(--dim);font-size:16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="./">Back to the good news</a></nav>
+  <h1>Good News Radio</h1>
+  <p class="lead">Switch it on, turn the dial, and let it read you the good news.</p>
+  <div id="set">
+    <svg viewBox="0 0 400 452" aria-hidden="true">
+      <defs>
+        <linearGradient id="wood" x1="0" x2="1"><stop offset="0" stop-color="#4a2410"/><stop offset=".12" stop-color="#8a4a20"/><stop offset=".5" stop-color="#a8622e"/><stop offset=".88" stop-color="#83441c"/><stop offset="1" stop-color="#42200e"/></linearGradient>
+        <pattern id="grain" width="46" height="452" patternUnits="userSpaceOnUse"><path d="M6 0q5 110-2 226t3 226M19 0q-5 120 3 240t-4 212M33 0q6 90 0 200t2 252M41 0q-3 130 1 250t-2 202" fill="none" stroke="#2c1406" stroke-opacity=".28" stroke-width="1.6"/></pattern>
+        <pattern id="cloth" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#b48c55"/><path d="M0 0h4v4h-4zM4 4h4v4h-4z" fill="#8d6737"/><path d="M0 8L8 0" stroke="#e0bd84" stroke-width="1"/></pattern>
+        <radialGradient id="warm" cy=".95"><stop offset="0" stop-color="#ffcf70" stop-opacity=".65"/><stop offset="1" stop-color="#ffcf70" stop-opacity="0"/></radialGradient>
+        <clipPath id="arch"><path d="M74 236V166a126 126 0 0 1 252 0V236z"/></clipPath>
+      </defs>
+      <rect x="12" y="426" width="376" height="26" rx="6" fill="#381a0a"/>
+      <path id="body" d="M24 432V196a176 184 0 0 1 352 0V432z" fill="url(#wood)"/><path d="M24 432V196a176 184 0 0 1 352 0V432z" fill="url(#grain)"/>
+      <path d="M36 428V196a164 172 0 0 1 328 0V428" fill="none" stroke="#2c1406" stroke-width="3" stroke-opacity=".7"/><path d="M40 428V196a160 168 0 0 1 320 0V428" fill="none" stroke="#d99a5c" stroke-width="1.5" stroke-opacity=".6"/>
+      <g clip-path="url(#arch)"><rect x="70" y="36" width="260" height="204" fill="url(#cloth)"/><rect id="glow" x="70" y="36" width="260" height="204" fill="url(#warm)"/>
+        <g fill="none" stroke="#5a2c12" stroke-width="13"><path d="M137 240V120q0-52 63-84M263 240V120q0-52-63-84M200 240V150"/><path d="M137 170q31-52 63-20q32-32 63 20" stroke-width="10"/></g><g fill="none" stroke="#c07f45" stroke-width="2" stroke-opacity=".7"><path d="M133 240V120q0-54 63-86M259 240V120q0-50-60-82M196 240V152"/></g></g>
+      <path d="M74 236V166a126 126 0 0 1 252 0V236z" fill="none" stroke="#2c1406" stroke-width="6"/>
+      <rect x="62" y="250" width="276" height="74" rx="10" fill="#2a1507"/><rect id="lamp" x="70" y="257" width="260" height="60" rx="6"/>
+      <g id="marks"></g><g id="needle"><path d="M0 257V317" stroke="#c0261c" stroke-width="3"/></g>
+      <rect x="70" y="257" width="260" height="60" rx="6" fill="#fff" fill-opacity=".1"/>
+      <text x="200" y="386" text-anchor="middle" font-family="Young Serif,Georgia,serif" font-size="21" fill="#f1d9a6">Good News</text><path d="M156 397H244" stroke="#f1d9a6" stroke-opacity=".6"/>
+    </svg>
+    <input id="dial" type="range" min="540" max="1610" step="1" value="560" aria-label="Tuning dial"><i id="ring"></i>
+    <button class="knob" id="power" aria-pressed="false" aria-label="Radio power"></button><button class="knob" id="next" aria-label="Next story"></button>
+  </div>
+  <div id="presets" role="group" aria-label="Stations"></div>
+  <div id="now">
+    <small id="who" role="status">The radio is off</small><h2 id="title">Tap a station to switch it on.</h2><p id="more">Turn up your volume first. On an iPhone, make sure the silent switch is off.</p>
+    <div id="keys" hidden><button id="pause">Pause</button><button id="back">Back</button><button id="skip">Skip</button></div>
+  </div>
+  <details><summary>Change the voice or speed</summary>
+    <label>Voice<select id="voice"></select></label>
+    <label>Speed<select id="rate"><option value=".85">Slower</option><option value="1" selected>Normal</option><option value="1.15">Faster</option></select></label>
+    <p class="fine">The voice comes from your own phone or computer, so it sounds different on each one. Better voices can often be added in your phone’s settings, under Accessibility.</p>
+  </details>
+  <p class="fine">Keep this page open while you listen. The radio may stop when your screen locks. Every story belongs to the publisher named, and tapping its headline takes you there. A few publishers don’t want AI used with their work, so their stories aren’t read here.</p>
+</main>
+<script>
+const $=i=>document.getElementById(i), el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
+const S=window.speechSynthesis, keep=(k,v)=>{try{return v===undefined?localStorage.getItem('radio-'+k):localStorage.setItem('radio-'+k,v)}catch{}};
+const any=a=>a[Math.floor(Math.random()*a.length)];
+
+// ---- The stations. at = place on the dial, yes = which stories it carries.
+const STATIONS=[
+  {n:'Front Page',at:560,yes:()=>1,hi:'the front page of the good news'},
+  {n:'People',at:700,yes:i=>i.topic==='people',hi:'good people, doing good things'},
+  {n:'Animals',at:850,yes:i=>i.topic==='animals'||i.a,hi:'the animal hour'},
+  {n:'Science',at:1000,yes:i=>['science','space','planet'].includes(i.topic),hi:'science, space, and this good old planet'},
+  {n:'Health',at:1150,yes:i=>i.topic==='health',hi:'good news about your health'},
+  {n:'Arts',at:1300,yes:i=>i.topic==='culture',hi:'music, art, and the things people make'},
+  {n:'Sports',at:1450,yes:i=>i.topic==='sports',hi:'the good side of sports'},
+  {n:'Smiles',at:1590,jokes:1,hi:'the station with nothing important to say'}];
+const X=f=>87+(f-540)/1070*226, near=f=>STATIONS.reduce((a,s)=>Math.abs(s.at-f)<Math.abs(a.at-f)?s:a);
+$('marks').innerHTML=[55,70,85,100,115,130,145,160].map(f=>`<text x="${X(f*10).toFixed(1)}" y="282" text-anchor="middle" font-family="Figtree,Arial,sans-serif" font-weight="700" font-size="17" fill="#3a2008">${f}</text>`).join('')+Array.from({length:22},(_,i)=>{const x=X(550+i*50).toFixed(1);return`<path d="M${x} ${i%3?300:294}V310" stroke="#3a2008" stroke-width="${i%3?1.5:2.5}"/>`}).join('');
+const point=f=>{$('needle').style.transform=`translateX(${X(f)}px)`;$('needle').setAttribute('transform','')};
+$('presets').append(...STATIONS.map(s=>s.b=el('button',{textContent:s.n,ariaPressed:'false',onclick(){tune(s)}})));
+
+// ---- Static between stations, made here from scratch: hiss, crackle and a wandering whistle. Ordinary audio, since a silent iPhone mutes the other kind.
+let hiss;
+function makeHiss(){
+  const R=11025,N=R*2,b=new DataView(new ArrayBuffer(44+N*2)),w=(o,s)=>[...s].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt()));
+  w(0,'RIFF');b.setUint32(4,36+N*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,R,true);b.setUint32(28,R*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,N*2,true);
+  let l=0,p=0,c=0;for(let i=0;i<N;i++){const t=i/N;l+=.45*(Math.random()*2-1-l);if(Math.random()<.0009)c=.5;c*=.985;p+=(700+620*Math.sin(6.2832*t)+300*Math.sin(12.566*t))/R;
+    b.setInt16(44+i*2,32767*(.17*l*(.75+.25*Math.sin(18.85*t))+c*.25*(Math.random()*2-1)+.022*Math.sin(6.2832*p)),true)}
+  hiss=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));hiss.loop=true;hiss.volume=.6;
+}
+const fuzz=on=>{if(!hiss)makeHiss();on?hiss.play().catch(()=>{}):hiss.pause()}, wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+// ---- The voice, which belongs to the listener's own device.
+let voices=[];
+function findVoices(){
+  voices=(S?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)&&!/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Fred|Good News|Jester|Junior|Kathy|Organ|Superstar|Ralph|Trinoids|Whisper|Zarvox|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley/.test(v.name));
+  const good=v=>(/^en[-_]US/i.test(v.lang)?4:0)+(v.localService?2:0)+(/premium|enhanced|natural/i.test(v.name)?3:0)+(/Samantha|Ava|Evan|Zoe|Allison|Tom\b|Aria|Jenny|Guy/.test(v.name)?1:0);
+  voices.sort((a,b)=>good(b)-good(a));
+  $('voice').replaceChildren(...voices.length?voices.map(v=>el('option',{value:v.voiceURI,textContent:v.name+(/US/i.test(v.lang)?'':` (${v.lang})`)})):[el('option',{textContent:'Your device’s own voice',value:''})]);
+  const k=keep('voice');if(voices.some(v=>v.voiceURI===k))$('voice').value=k;
+}
+if(S){findVoices();S.addEventListener?.('voiceschanged',findVoices)}
+if(keep('rate'))$('rate').value=keep('rate');
+$('voice').onchange=()=>{keep('voice',$('voice').value);if(on&&!paused)again()};$('rate').onchange=()=>{keep('rate',$('rate').value);if(on&&!paused)again()};
+const aloud=t=>t.replace(/&/g,' and ').replace(/[“”"*_|]/g,' ').replace(/…$/,'.').replace(/\s[–—-]+\s/g,', ').replace(/\bU\.S\./g,'U S').replace(/\bA\.I\./g,'A I').replace(/https?:\S+/g,'').replace(/\s+/g,' ').trim();
+let live=[];                             // some browsers forget a sentence nobody is holding on to
+function speak(text,id){                 // one sentence or two at a time: long passages cut out on some phones
+  const parts=aloud(text).replace(/(\S*[.!?]) (?=[A-Z])/g,(m,w)=>/^(Dr|Mr|Mrs|Ms|St|Sgt|Lt|Capt|No|vs)\.$|(^|\.)[A-Z]\.$/.test(w)?m:w+'\n').split('\n').filter(s=>/\w/.test(s));
+  return parts.reduce((p,s)=>p.then(()=>id!==run?0:new Promise(done=>{
+    const u=new SpeechSynthesisUtterance(s),v=voices.find(v=>v.voiceURI===$('voice').value),r=+$('rate').value;
+    if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=r*.96;live=[u];
+    const over=setTimeout(done,6000+s.length*130/r), end=()=>{clearTimeout(over);done()};
+    u.onend=end;u.onerror=end;S.speak(u)})),Promise.resolve());
+}
+
+// ---- What to play.
+let news=null, jokes=null, told=new Set();
+const load=async()=>{const[a,b]=await Promise.all(['news.json','jokes.json'].map(f=>fetch(f).then(r=>r.ok?r.json():null).catch(()=>null)));
+  const n={};for(const i of a?.items||[])if(i.s)n[i.s.slice(0,60)]=(n[i.s.slice(0,60)]||0)+1;
+  if(a)news=a.items.filter(i=>i.v==='good'&&!i.m&&!i.h&&!i.q&&!['ai','ufo'].includes(i.topic)&&!/\b(del|una|que|estudiantes|para|por)\b/.test(i.t)&&!/\b(hurt|killed|dies|died|dead|death|fatal|shooting)\b/i.test(i.t)).map(i=>({...i,s:i.s&&n[i.s.slice(0,60)]<2&&i.s.length>40&&i.s.length<230&&/[.!][”"’')]*$/.test(i.s)&&!/^(I|We|Welcome|Our|My|If you)\b|\bI\b|subscribe/.test(i.s)?i.s:'',k:i.r-(Date.now()-new Date(i.d))/864e5*.28})).sort((x,y)=>y.k-x.k);
+  if(b)jokes=b};
+function playlist(s){
+  if(s.jokes){const j=(jokes||[]).map((x,i)=>i).filter(i=>!told.has('j'+i));for(let i=j.length;i>1;){const k=Math.floor(Math.random()*i--);[j[i],j[k]]=[j[k],j[i]]}return j.slice(0,8).map(i=>({id:'j'+i,joke:jokes[i]}))}
+  const all=(news||[]).filter(s.yes), left=all.filter(i=>!told.has(i.id)), from=left.length>2||s===STATIONS[0]&&left.length?left:all, L=[];
+  while(L.length<10&&L.length<from.length)L.push(from.find(i=>!L.includes(i)&&i.pub!==L.at(-1)?.pub)||from.find(i=>!L.includes(i)));   // no publisher twice in a row if it can be helped
+  const j=any((jokes||[]).map((x,i)=>i).filter(i=>!told.has('j'+i)&&jokes[i].join('').length<260));
+  if(j!==undefined&&L.length>5)L.splice(5,0,{id:'j'+j,joke:jokes[j]});
+  return L;
+}
+
+// ---- Running the set. Every tap starts a new run, which quietly ends the old one.
+let on=false, paused=false, run=0, now=null, list=[], at=0, greeted=false, lock=null;
+const awake=async()=>{try{if(on&&!paused&&!document.hidden)lock=await navigator.wakeLock?.request('screen')}catch{}};
+const show=(small,big,p,url)=>{$('who').textContent=small;$('title').replaceChildren(url?el('a',{href:url,target:'_blank',rel:'noopener',textContent:big}):big);$('more').textContent=p||''};
+const dress=()=>{$('set').classList.toggle('on',on);$('power').ariaPressed=String(on);for(const s of STATIONS)s.b.ariaPressed=String(on&&s===now);$('keys').hidden=!on;$('pause').textContent=paused?'Play':'Pause'};
+const hush=()=>{run++;S?.cancel();fuzz(false);return run};
+function wake(){                         // phones only let a page talk if its first word comes from a tap
+  if(!greeted&&S){const u=new SpeechSynthesisUtterance(' ');u.volume=0;live=[u];S.speak(u)}
+  if(!on){on=true;window.count?.({a:'radio'})}
+  paused=false;awake();
+}
+async function tune(s){
+  if(!S)return show('This browser can’t talk','The radio needs a browser with a voice.','Try Safari on an iPhone, or Chrome on a computer or Android phone.');
+  const moved=now!==s;wake();const id=hush();now=s;list=[];point(s.at);$('dial').value=s.at;$('dial').setAttribute('aria-valuetext',s.n);dress();show(s.n,'Tuning in…');
+  if(moved||!greeted)fuzz(true);
+  await Promise.all([wait(moved||!greeted?1100:200),news&&jokes?0:load()]);if(id!==run)return;fuzz(false);
+  list=playlist(s);at=0;
+  if(!list.length)return show(s.n,s.jokes||!news?'Nothing but static.':'It’s quiet here right now.',news?'Try another station.':'The stories didn’t load. Check your connection and tap a station again.');
+  const h=new Date().getHours(), hi=greeted?any(['You’re listening to','This is','You’ve found']):`Good ${h<12?'morning':h<17?'afternoon':'evening'}. This is Good News Radio, and you’re listening to`;greeted=true;
+  await play(id,`${hi} ${s.hi}.`);
+}
+async function play(id,intro){
+  if(intro){show(now.n,'On the air',intro);await wait(120);await speak(intro,id)}
+  while(id===run&&at<list.length){
+    const i=list[at];told.add(i.id);
+    if(i.joke){show(now.n+', a smile',i.joke[0],'');await speak((now.jokes?'':any(['Here’s one for you. ','And now, a smile. ','Stop me if you’ve heard this one. ']))+i.joke[0],id);if(id!==run)return;await wait(700);if(id!==run)return;$('more').textContent=i.joke[1];await speak(i.joke[1],id);if(id!==run)return;await wait(900)}
+    else{show(`${now.n}, story ${list.slice(0,at+1).filter(x=>!x.joke).length} of ${list.filter(x=>!x.joke).length}`,i.t,i.pub+(i.s?'. '+i.s:''),i.u);await speak(`${/[.!?]$/.test(i.t)?i.t:i.t+'.'} That’s from ${i.pub}. ${i.s}`,id);if(id!==run)return;await wait(850)}
+    if(id!==run)return;at++;
+  }
+  if(id!==run)return;
+  const k=STATIONS.indexOf(now)+1;
+  if(k<STATIONS.length)return tune(STATIONS[k]);
+  show(now.n,'That’s the good news.','Tap a station to hear more.');await speak('And that’s the good news for now. Thanks for listening. Go do somebody a good turn.',id);if(id===run)off();
+}
+function off(){hush();on=paused=false;lock?.release?.().catch(()=>{});lock=null;dress();show('The radio is off','Tap a station to switch it on.','')}
+const again=async(by=0)=>{if(!on)return tune(now||STATIONS[0]);if(!list.length)return tune(now);wake();const id=hush();dress();at=Math.max(0,at+by);await wait(150);if(id===run)play(id)};
+$('power').onclick=()=>on?off():tune(now||near(+$('dial').value));
+$('next').onclick=$('skip').onclick=()=>again(1);$('back').onclick=()=>again(-1);
+$('pause').onclick=()=>{if(paused)return again();hush();paused=true;lock?.release?.().catch(()=>{});dress()};
+// Turning the dial by hand: static until it is let go, then it settles on the nearest station.
+let settle;
+$('dial').oninput=()=>{const f=+$('dial').value,s=near(f);$('set').classList.add('drag');if(S){wake();hush();now=null;dress();fuzz(true)}point(f);$('dial').setAttribute('aria-valuetext',s.n);show('Turning the dial…',Math.abs(s.at-f)<30?s.n:'static',' ');clearTimeout(settle);settle=setTimeout(drop,900)};
+const drop=()=>{clearTimeout(settle);$('set').classList.remove('drag');const f=+$('dial').value;if(now?.at!==f||!now)tune(near(f))};
+$('dial').onchange=()=>{clearTimeout(settle);settle=setTimeout(drop,250)};
+$('dial').onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!d)return;e.preventDefault();const k=STATIONS.indexOf(now||near(+$('dial').value))+d;if(STATIONS[k])tune(STATIONS[k])};
+document.addEventListener('visibilitychange',awake);addEventListener('pagehide',()=>{S?.cancel();hiss?.pause()});
+point(560);load();
+</script>
+<script src="count.js" defer></script>
+</body>
+</html>

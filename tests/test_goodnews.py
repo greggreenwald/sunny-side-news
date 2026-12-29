@@ -350,6 +350,8 @@ class Rules(unittest.TestCase):
             src = {"id": "a", "name": "A", "group": "G", "trust": 0, "topic": "people", "web_only": flag}
             row = build.collect([(src, [dict(it)], "direct", "")])[0][0]
             self.assertEqual(row.get("w"), 1 if flag else None)
+            src = {"id": "a", "name": "A", "group": "G", "trust": 0, "topic": "people", "no_ai": flag}
+            self.assertEqual(build.collect([(src, [dict(it)], "direct", "")])[0][0].get("q"), 1 if flag else None)      # the radio leaves these out
 
     def test_holiday_giving_counts_as_kind(self):
         for t in ("Quarterback's bike giveaway to local children another big success", "Raiders star shares holiday cheer with valley kids, animals",
