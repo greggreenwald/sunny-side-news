@@ -138,7 +138,9 @@ async function smile(){
 }
 $('print').onclick=()=>{window.count?.({a:'print'});print()};
 if(/FBAN|FBAV|Instagram/.test(navigator.userAgent))$('hint').textContent='To print, open this page in Safari or Chrome first. '+$('hint').textContent;
-(document.fonts?.ready||Promise.resolve()).then(async()=>{await Promise.all([news(),smile()]);document.fonts?.ready.then(()=>{if(over()&&shown.length>1){shown.pop();put()}})});
+// The lettering decides how much fits, so wait for it, but never more than two seconds.
+const trim=()=>{while(over()&&shown.length>1){shown.pop();put()}};
+Promise.race([document.fonts?.ready,new Promise(r=>setTimeout(r,2000))]).then(async()=>{await Promise.all([news(),smile()]);document.fonts?.ready.then(trim)});
 </script>
 <script src="count.js" defer></script>
 </body>
