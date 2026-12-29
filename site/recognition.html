@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Someone Who Deserves a Little Recognition</title>
+<meta name="description" content="Make a certificate for an ordinary person doing something remarkable. Type their name, print it and hand it to them. Free.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2b6480">
+<meta property="og:type" content="website"><meta property="og:title" content="Someone Who Deserves a Little Recognition"><meta property="og:description" content="Make a certificate for an ordinary person doing something remarkable. Print it and hand it to them.">
+<link rel="canonical" href="https://andnowgoodnews.com/recognition"><meta property="og:url" content="https://andnowgoodnews.com/recognition"><meta property="og:image" content="https://andnowgoodnews.com/header.jpg">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17202b);--ink:light-dark(#1b1a17,#f4efe2);--dim:light-dark(#5d5a52,#b3b6b8);--line:light-dark(#d9d3c4,#33404e);--act:light-dark(#0b5fb0,#8cc4ff)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Figtree,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:10px max(18px,4vw) 48px}
+a{color:var(--act)}nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+h1{font:400 clamp(31px,8vw,44px)/1.12 "Young Serif",Georgia,serif;margin:8px 0 14px}h2{font:400 26px/1.25 "Young Serif",Georgia,serif;margin:38px 0 8px}
+p{margin:12px 0}label{display:block;margin:16px 0 0;font-weight:600}label span{font-weight:400;color:var(--dim)}
+input,textarea{display:block;width:100%;margin-top:6px;padding:11px 13px;font:inherit;font-weight:400;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}textarea{resize:vertical;min-height:96px}
+button,.go{display:inline-flex;align-items:center;justify-content:center;font:600 18px/1.2 Figtree,system-ui,sans-serif;min-height:50px;padding:12px 26px;border-radius:99px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none}
+.fine{color:var(--dim);font-size:16px}:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+/* The certificate is always 10 by 7.5 inches, the size of a letter sheet on its side. The screen shows it shrunk. */
+#frame{margin:22px 0;overflow:hidden}
+#cert{width:10in;height:7.5in;background:#fffdf6;color:#1b1a17;padding:.2in;transform-origin:0 0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#cert>div{height:100%;border:3px solid #2b6480;outline:1.5px solid #c9a24a;outline-offset:-11px;padding:.42in .7in .34in;display:flex;flex-direction:column;align-items:center;text-align:center;font:15pt/1.4 "Young Serif",Georgia,serif}
+#cert svg{width:1.25in;height:.68in;flex:none}#cert .t{font-size:30pt;line-height:1.1;margin:5pt 0 0;color:#2b6480}#cert .to{font:600 14pt/1.2 Figtree,Arial,sans-serif;margin:13pt 0 0;color:#4d493f}
+#name{font-size:42pt;line-height:1.1;margin:4pt 0 0;padding:0 16pt 6pt;border-bottom:2px solid #c9a24a;max-width:100%;overflow-wrap:anywhere}
+#what{flex:1;min-height:0;display:flex;align-items:center;font-size:20pt;line-height:1.35;margin:0;max-width:7.6in;overflow-wrap:anywhere;white-space:pre-line}
+#cert .foot{width:100%;display:flex;justify-content:space-between;gap:.5in;font:600 13pt/1.3 Figtree,Arial,sans-serif}#cert .foot div{flex:1;border-top:1.5px solid #1b1a17;padding-top:5pt;color:#4d493f}#cert .foot b{display:block;font:400 17pt/1.2 "Young Serif",Georgia,serif;color:#1b1a17;margin:-28pt 0 9pt;min-height:20pt;overflow-wrap:anywhere}
+#cert .site{font:600 11pt/1 Figtree,Arial,sans-serif;color:#6a665b;margin:11pt 0 0}
+@page{size:11in 8.5in;margin:.5in}
+@media print{html,body{background:#fff}main{max-width:none;padding:0}main>*:not(#frame){display:none!important}#frame{margin:0;height:auto!important;overflow:visible}#cert{transform:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="./">Back to the good news</a></nav>
+  <h1>Someone Who Deserves a Little Recognition</h1>
+  <p>You know somebody like this. They shovel the neighbor’s walk, stay late, show up every week, and never bring it up. Make them a certificate. Print it, sign it and put it in their hands.</p>
+  <form id="f" autocomplete="off">
+    <label>Their name<input id="n" maxlength="44" placeholder="Name"></label>
+    <label>What they do that deserves it<textarea id="w" maxlength="240" rows="3" placeholder="For driving Mrs. Palmer to church every Sunday for eleven years"></textarea></label>
+    <label>From <span>(you, your family, your street)</span><input id="g" maxlength="40"></label>
+  </form>
+  <div id="frame"><div id="cert" role="img" aria-label="Preview of the certificate"><div>
+    <svg viewBox="0 0 120 66" aria-hidden="true"><g stroke="#c9a24a" stroke-width="4" stroke-linecap="round"><path d="M60 6V20M27 16L35 28M93 16L85 28M6 40L20 45M114 40L100 45"/></g><path d="M32 62a28 28 0 0 1 56 0z" fill="#c9a24a"/><path d="M4 63H116" stroke="#2b6480" stroke-width="3" stroke-linecap="round"/></svg>
+    <p class="t">A Little Recognition</p><p class="to">This certificate is presented to</p><p id="name"></p><p id="what"></p>
+    <div class="foot"><div><b id="from"></b>With thanks from</div><div><b id="day"></b>Date</div></div><p class="site">And Now, Good News · andnowgoodnews.com</p>
+  </div></div></div>
+  <button id="print" type="button">Print the certificate</button>
+  <p class="fine">What you type stays on your own device. It isn’t sent to us or saved. If it prints upright, choose Landscape in the print screen. On an iPhone, you can also save it as a PDF from the print screen and text it to them.</p>
+
+  <h2>Tell us about them, too</h2>
+  <p>If you think more people should hear about them, write to Greg. When a story fits and the person is happy to be recognized, we may share it here.</p>
+  <p><a class="go" href="mailto:hello@andnowgoodnews.com?subject=Someone%20who%20deserves%20a%20little%20recognition&amp;body=Who%20they%20are%20to%20you%20%28no%20last%20name%20needed%20yet%29%3A%0D%0A%0D%0A%0D%0AWhat%20they%20do%3A%0D%0A%0D%0A%0D%0ATheir%20town%20and%20state%3A%0D%0A%0D%0A%0D%0ADo%20they%20know%20you%20are%20writing%3F%0D%0A%0D%0A%0D%0AYour%20name%3A%0D%0A%0D%0A">Write to Greg about them</a></p>
+  <p class="fine">Greg reads every note himself. We never publish a person’s name or story here unless they’ve said yes, and for anyone under 18, a parent too. You need to be 18 or older to write. We can’t use every story or always write back. <a href="privacy">Privacy and fine print</a></p>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const fit=(e,big,small,ok)=>{let s=big;do e.style.fontSize=s+'pt';while(!ok(e)&&(s-=1)>=small)};
+const draw=()=>{
+  $('name').textContent=$('n').value.trim()||'Somebody Wonderful';$('what').textContent=$('w').value.trim().replace(/\s+/g,' ')||'for the good you do when you think nobody is looking.';$('from').textContent=$('g').value.trim();
+  fit($('name'),42,20,e=>e.offsetHeight<82);
+  fit($('what'),20,12,e=>e.scrollHeight<=e.clientHeight+1);
+  fit($('from'),17,10,e=>e.offsetHeight<32);
+};
+const size=()=>{const z=Math.min(1,$('frame').clientWidth/960);$('cert').style.transform=`scale(${z})`;$('frame').style.height=720*z+'px'};
+$('day').textContent=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+$('f').oninput=draw;$('f').onsubmit=e=>e.preventDefault();addEventListener('resize',size);
+$('print').onclick=()=>{window.count?.({a:'cert'});print()};
+size();draw();document.fonts?.ready.then(draw);
+</script>
+<script src="count.js" defer></script>
+</body>
+</html>
