@@ -2,7 +2,7 @@ import sys, unittest, datetime as dt
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from goodnews import judge, topic_of, GIVING, warm_animal as goodnews_warm
-import build
+import build, radio
 
 GOOD = """New drug kills cancer cells while sparing healthy tissue
 Child poverty falls to lowest level in 50 years
@@ -397,5 +397,20 @@ class Rules(unittest.TestCase):
         self.assertEqual(build.main_topics([], L), ["people", "animals", "science", "health"])
         self.assertEqual(build.main_topics(["space", "sports", "madeup", "other", "health"], L), ["space", "health", "people", "animals"])
         self.assertEqual(build.main_topics(["space", "space"], L)[:1], ["space"])
+
+class Radio(unittest.TestCase):
+    row = {"id": "0a", "t": "Neighbors rescued a puppy", "s": "", "u": "https://a.org/1", "d": build.NOW.strftime("%Y-%m-%dT%H:%M:%SZ"), "pub": "A", "topic": "people", "v": "good", "r": 2}
+    def test_who_is_read(self):
+        aired = lambda **k: len(radio.on_air([{**self.row, **k}], build.NOW))
+        self.assertEqual(aired(), 1); self.assertEqual(aired(w=1), 1)
+        for k in ({"q": 1}, {"v": "neutral"}, {"topic": "ufo"}, {"topic": "ai"}, {"m": 1}, {"t": "Two hurt, puppy rescued"}, {"t": "Un camino que abre puertas"}):
+            self.assertEqual(aired(**k), 0, k)      # q: a publisher that does not want AI is never read
+    def test_how_it_is_said(self):
+        for a, b in (("$100 million gift", "100 million dollars gift"), ("WBIR Knoxville", "W B I R Knoxville"), ("Phys.org", "Phys dot org"), ("MedicalXpress.com", "Medical Express"), ("Up 13%", "Up 13 percent"), ("AT&T", "AT and T")):
+            self.assertEqual(radio.spoken(a), b)
+        self.assertNotIn("health", radio.script({**self.row, "pub": "ScienceDaily: health"}))
+    def test_no_publisher_twice_running(self):
+        rows = [{**self.row, "id": str(i), "pub": p} for i, p in enumerate("AAABB")]
+        self.assertEqual([r["pub"] for r in radio.spread(rows, 5)], list("ABABA"))
 
 unittest.main()

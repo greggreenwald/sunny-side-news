@@ -91,11 +91,7 @@ Open the counter's own address to see whether the newsletter is on or what it st
 
 ## Good News Radio
 
-`site/radio.html` is an old wooden radio that reads `news.json` and `jokes.json` aloud with the listener's own built-in voice. The dial is the `STATIONS` list. Sources marked `"no_ai": true` are never read (the build marks their stories `q`).
-
-## Someone Who Deserves a Little Recognition
-
-`site/recognition.html` makes a printable certificate on the reader's own device and invites them to write to Greg about the person. Nothing is published without that person's yes.
+`site/radio.html` is an old wooden radio. After each build, `radio.py` picks the stories for every station, writes `radio.json`, and has a newsman record them with a small open voice model (Kokoro, Apache 2.0) that runs on the build machine: no key, no bill. `VOICE` and `SOUND` set how he sounds, `LINES` what he says between stories. Clips are kept between runs, so only new stories are recorded. If recording fails, the page still goes out and the radio falls back to the listener's own device voice. Sources marked `"no_ai": true` are never read.
 
 ## BBS Games
 

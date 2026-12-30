@@ -44,6 +44,36 @@ jobs:
       - run: python3 tests/test_goodnews.py
       - run: node tests/test_learn.js
       - run: python3 build.py site
+      # The radio's newsman. If any of this fails, the page still goes out and the radio uses the listener's own device voice.
+      - name: Install the newsman's voice
+        id: voice
+        continue-on-error: true
+        run: "pip install --only-binary=:all: -r requirements-radio.txt"
+      - uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: |
+            .cache/kokoro-v1.0.int8.onnx
+            .cache/voices-v1.0.bin
+          key: voice-1
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: .cache/radio
+          key: radio-${{ github.run_id }}
+          restore-keys: radio-
+      - name: Record the radio
+        id: radio
+        continue-on-error: true
+        timeout-minutes: 12
+        run: python3 radio.py site
+      - name: Save the recordings
+        if: steps.radio.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/radio
+          key: radio-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Save what was read, even if a later step fails
         uses: actions/cache/save@v4
         with:

@@ -79,25 +79,18 @@ label{display:block;margin:8px 0;font-weight:600}select{display:block;width:100%
   <details><summary>Change the voice or speed</summary>
     <label>Voice<select id="voice"></select></label>
     <label>Speed<select id="rate"><option value=".85">Slower</option><option value="1" selected>Normal</option><option value="1.15">Faster</option></select></label>
-    <p class="fine">The voice comes from your own phone or computer, so it sounds different on each one. Better voices can often be added in your phone’s settings, under Accessibility.</p>
+    <p class="fine">The newsman is a computer voice made to sound like an old-time announcer, not a real person. You can use your own device’s voice instead.</p>
   </details>
-  <p class="fine">Keep this page open while you listen. The radio may stop when your screen locks. Every story belongs to the publisher named, and tapping its headline takes you there. A few publishers don’t want AI used with their work, so their stories aren’t read here.</p>
+  <p class="fine">Keep this page open while you listen. Every story belongs to the publisher named, and tapping its headline takes you there. A few publishers don’t want AI used with their work, so their stories aren’t read here.</p>
 </main>
 <script>
 const $=i=>document.getElementById(i), el=(t,o={},...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
 const S=window.speechSynthesis, keep=(k,v)=>{try{return v===undefined?localStorage.getItem('radio-'+k):localStorage.setItem('radio-'+k,v)}catch{}};
 const any=a=>a[Math.floor(Math.random()*a.length)];
 
-// ---- The stations. at = place on the dial, yes = which stories it carries.
-const STATIONS=[
-  {n:'Front Page',at:560,yes:()=>1,hi:'the front page of the good news'},
-  {n:'People',at:700,yes:i=>i.topic==='people',hi:'good people, doing good things'},
-  {n:'Animals',at:850,yes:i=>i.topic==='animals'||i.a,hi:'the animal hour'},
-  {n:'Science',at:1000,yes:i=>['science','space','planet'].includes(i.topic),hi:'science, space, and this good old planet'},
-  {n:'Health',at:1150,yes:i=>i.topic==='health',hi:'good news about your health'},
-  {n:'Arts',at:1300,yes:i=>i.topic==='culture',hi:'music, art, and the things people make'},
-  {n:'Sports',at:1450,yes:i=>i.topic==='sports',hi:'the good side of sports'},
-  {n:'Smiles',at:1590,jokes:1,hi:'the station with nothing important to say'}];
+// ---- The stations. at = place on the dial, k = its list in radio.json.
+const STATIONS=[{n:'Front Page',at:560,k:'front'},{n:'People',at:700,k:'people'},{n:'Animals',at:850,k:'animals'},{n:'Science',at:1000,k:'science'},
+  {n:'Health',at:1150,k:'health'},{n:'Arts',at:1300,k:'arts'},{n:'Sports',at:1450,k:'sports'},{n:'Smiles',at:1590,k:'smiles',jokes:1}];
 const X=f=>87+(f-540)/1070*226, near=f=>STATIONS.reduce((a,s)=>Math.abs(s.at-f)<Math.abs(a.at-f)?s:a);
 $('marks').innerHTML=[55,70,85,100,115,130,145,160].map(f=>`<text x="${X(f*10).toFixed(1)}" y="282" text-anchor="middle" font-family="Figtree,Arial,sans-serif" font-weight="700" font-size="17" fill="#3a2008">${f}</text>`).join('')+Array.from({length:22},(_,i)=>{const x=X(550+i*50).toFixed(1);return`<path d="M${x} ${i%3?300:294}V310" stroke="#3a2008" stroke-width="${i%3?1.5:2.5}"/>`}).join('');
 const point=f=>{$('needle').style.transform=`translateX(${X(f)}px)`;$('needle').setAttribute('transform','')};
@@ -114,18 +107,31 @@ function makeHiss(){
 }
 const fuzz=on=>{if(!hiss)makeHiss();on?hiss.play().catch(()=>{}):hiss.pause()}, wait=ms=>new Promise(r=>setTimeout(r,ms));
 
-// ---- The voice, which belongs to the listener's own device.
-let voices=[];
+// ---- The newsman: recordings made each hour by radio.py. One player for all of them, so a phone that allowed the first allows the rest.
+const air=new Audio();let over=null, blessed=false;
+const clip=f=>'air/'+f, newsman=()=>$('voice').value==='newsman';
+const roll=(f,id)=>new Promise(done=>{
+  const end=ok=>{if(over===end){over=null;done(ok)}};over=end;air.onended=()=>end(true);air.onerror=()=>end(false);
+  air.src=clip(f);air.playbackRate=+$('rate').value;air.preservesPitch=true;air.play().catch(e=>{if(e.name!=='AbortError')end(false)})});
+// Say one thing: the recording if there is one, otherwise in the listener's own device voice.
+async function say(text,f,id,rest=700){
+  if(f&&newsman()&&await roll(f,id)||id!==run)return;
+  if(S&&(voices.length||heard)){await speak(text,id)}else await wait(3000);
+  if(id===run)await wait(rest);
+}
+
+// ---- The device's own voice, for anyone who prefers it and for a story not recorded yet.
+let voices=[], heard=false;
 function findVoices(){
   voices=(S?.getVoices()||[]).filter(v=>/^en/i.test(v.lang)&&!/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Fred|Good News|Jester|Junior|Kathy|Organ|Superstar|Ralph|Trinoids|Whisper|Zarvox|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley/.test(v.name));
   const good=v=>(/^en[-_]US/i.test(v.lang)?4:0)+(v.localService?2:0)+(/premium|enhanced|natural/i.test(v.name)?3:0)+(/Samantha|Ava|Evan|Zoe|Allison|Tom\b|Aria|Jenny|Guy/.test(v.name)?1:0);
   voices.sort((a,b)=>good(b)-good(a));
-  $('voice').replaceChildren(...voices.length?voices.map(v=>el('option',{value:v.voiceURI,textContent:v.name+(/US/i.test(v.lang)?'':` (${v.lang})`)})):[el('option',{textContent:'Your device’s own voice',value:''})]);
+  $('voice').replaceChildren(el('option',{value:'newsman',textContent:'The newsman'}),...voices.map(v=>el('option',{value:v.voiceURI,textContent:'Your device: '+v.name+(/US/i.test(v.lang)?'':` (${v.lang})`)})));
   const k=keep('voice');if(voices.some(v=>v.voiceURI===k))$('voice').value=k;
 }
-if(S){findVoices();S.addEventListener?.('voiceschanged',findVoices)}
+findVoices();if(S){S.addEventListener?.('voiceschanged',findVoices)}
 if(keep('rate'))$('rate').value=keep('rate');
-$('voice').onchange=()=>{keep('voice',$('voice').value);if(on&&!paused)again()};$('rate').onchange=()=>{keep('rate',$('rate').value);if(on&&!paused)again()};
+$('voice').onchange=()=>{keep('voice',$('voice').value);if(on&&!paused)again()};$('rate').onchange=()=>{keep('rate',$('rate').value);if(newsman())air.playbackRate=+$('rate').value;else if(on&&!paused)again()};
 const aloud=t=>t.replace(/&/g,' and ').replace(/[“”"*_|]/g,' ').replace(/…$/,'.').replace(/\s[–—-]+\s/g,', ').replace(/\bU\.S\./g,'U S').replace(/\bA\.I\./g,'A I').replace(/https?:\S+/g,'').replace(/\s+/g,' ').trim();
 let live=[];                             // some browsers forget a sentence nobody is holding on to
 function speak(text,id){                 // one sentence or two at a time: long passages cut out on some phones
@@ -133,22 +139,18 @@ function speak(text,id){                 // one sentence or two at a time: long 
   return parts.reduce((p,s)=>p.then(()=>id!==run?0:new Promise(done=>{
     const u=new SpeechSynthesisUtterance(s),v=voices.find(v=>v.voiceURI===$('voice').value),r=+$('rate').value;
     if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=r*.96;live=[u];
-    const over=setTimeout(done,6000+s.length*130/r), end=()=>{clearTimeout(over);done()};
+    const late=setTimeout(done,6000+s.length*130/r), end=()=>{clearTimeout(late);done()};u.onstart=()=>{heard=true};
     u.onend=end;u.onerror=end;S.speak(u)})),Promise.resolve());
 }
 
 // ---- What to play.
-let news=null, jokes=null, told=new Set();
-const load=async()=>{const[a,b]=await Promise.all(['news.json','jokes.json'].map(f=>fetch(f).then(r=>r.ok?r.json():null).catch(()=>null)));
-  const n={};for(const i of a?.items||[])if(i.s)n[i.s.slice(0,60)]=(n[i.s.slice(0,60)]||0)+1;
-  if(a)news=a.items.filter(i=>i.v==='good'&&!i.m&&!i.h&&!i.q&&!['ai','ufo'].includes(i.topic)&&!/\b(del|una|que|estudiantes|para|por)\b/.test(i.t)&&!/\b(hurt|killed|dies|died|dead|death|fatal|shooting)\b/i.test(i.t)).map(i=>({...i,s:i.s&&n[i.s.slice(0,60)]<2&&i.s.length>40&&i.s.length<230&&/[.!][”"’')]*$/.test(i.s)&&!/^(I|We|Welcome|Our|My|If you)\b|\bI\b|subscribe/.test(i.s)?i.s:'',k:i.r-(Date.now()-new Date(i.d))/864e5*.28})).sort((x,y)=>y.k-x.k);
-  if(b)jokes=b};
+let D=null, told=new Set();
+const load=async()=>{try{const r=await fetch('radio.json');if(r.ok)D=await r.json()}catch{}};
+const smiles=n=>{const j=D.jokes.map((x,i)=>i).filter(i=>!told.has('j'+i)&&(D.jokes[i][2]||!newsman()||!D.jokes.some(x=>x[2])));for(let i=j.length;i>1;){const k=Math.floor(Math.random()*i--);[j[i],j[k]]=[j[k],j[i]]}return j.slice(0,n).map(i=>({id:'j'+i,joke:D.jokes[i]}))};
 function playlist(s){
-  if(s.jokes){const j=(jokes||[]).map((x,i)=>i).filter(i=>!told.has('j'+i));for(let i=j.length;i>1;){const k=Math.floor(Math.random()*i--);[j[i],j[k]]=[j[k],j[i]]}return j.slice(0,8).map(i=>({id:'j'+i,joke:jokes[i]}))}
-  const all=(news||[]).filter(s.yes), left=all.filter(i=>!told.has(i.id)), from=left.length>2||s===STATIONS[0]&&left.length?left:all, L=[];
-  while(L.length<10&&L.length<from.length)L.push(from.find(i=>!L.includes(i)&&i.pub!==L.at(-1)?.pub)||from.find(i=>!L.includes(i)));   // no publisher twice in a row if it can be helped
-  const j=any((jokes||[]).map((x,i)=>i).filter(i=>!told.has('j'+i)&&jokes[i].join('').length<260));
-  if(j!==undefined&&L.length>5)L.splice(5,0,{id:'j'+j,joke:jokes[j]});
+  if(s.jokes)return smiles(8);
+  const all=(D.stations[s.k]||[]).map(i=>D.stories[i]), ready=newsman()&&all.filter(i=>i.f), from=ready.length>2?ready:all, left=from.filter(i=>!told.has(i.id)), L=(left.length>2?left:from).slice(0,10);
+  if(L.length>5)L.splice(5,0,...smiles(1));
   return L;
 }
 
@@ -157,47 +159,55 @@ let on=false, paused=false, run=0, now=null, list=[], at=0, greeted=false, lock=
 const awake=async()=>{try{if(on&&!paused&&!document.hidden)lock=await navigator.wakeLock?.request('screen')}catch{}};
 const show=(small,big,p,url)=>{$('who').textContent=small;$('title').replaceChildren(url?el('a',{href:url,target:'_blank',rel:'noopener',textContent:big}):big);$('more').textContent=p||''};
 const dress=()=>{$('set').classList.toggle('on',on);$('power').ariaPressed=String(on);for(const s of STATIONS)s.b.ariaPressed=String(on&&s===now);$('keys').hidden=!on;$('pause').textContent=paused?'Play':'Pause'};
-const hush=()=>{run++;S?.cancel();fuzz(false);return run};
+const hush=()=>{run++;over=null;air.pause();S?.cancel();fuzz(false);return run};
 function wake(){                         // phones only let a page talk if its first word comes from a tap
-  if(!greeted&&S){const u=new SpeechSynthesisUtterance(' ');u.volume=0;live=[u];S.speak(u)}
+  if(!blessed){blessed=true;air.src=URL.createObjectURL(new Blob([Uint8Array.from([82,73,70,70,116,4,0,0,87,65,86,69,102,109,116,32,16,0,0,0,1,0,1,0,17,43,0,0,17,43,0,0,1,0,8,0,100,97,116,97,80,4,0,0],x=>x),new Uint8Array(1104).fill(128)],{type:'audio/wav'}));air.play().catch(()=>{})}
+  if(!greeted&&S&&!newsman()){const u=new SpeechSynthesisUtterance(' ');u.volume=0;live=[u];S.speak(u)}
   if(!on){on=true;window.count?.({a:'radio'})}
   paused=false;awake();
 }
 async function tune(s){
-  if(!S)return show('This browser can’t talk','The radio needs a browser with a voice.','Try Safari on an iPhone, or Chrome on a computer or Android phone.');
-  const moved=now!==s;wake();const id=hush();now=s;list=[];point(s.at);$('dial').value=s.at;$('dial').setAttribute('aria-valuetext',s.n);dress();show(s.n,'Tuning in…');
+  const moved=now!==s, id=hush();wake();now=s;list=[];point(s.at);$('dial').value=s.at;$('dial').setAttribute('aria-valuetext',s.n);dress();show(s.n,'Tuning in…');
   if(moved||!greeted)fuzz(true);
-  await Promise.all([wait(moved||!greeted?1100:200),news&&jokes?0:load()]);if(id!==run)return;fuzz(false);
+  await Promise.all([wait(moved||!greeted?1100:200),D?0:load()]);if(id!==run)return;fuzz(false);
+  if(!D)return show(s.n,'Nothing but static.','The stories didn’t load. Check your connection and tap a station again.');
   list=playlist(s);at=0;
-  if(!list.length)return show(s.n,s.jokes||!news?'Nothing but static.':'It’s quiet here right now.',news?'Try another station.':'The stories didn’t load. Check your connection and tap a station again.');
-  const h=new Date().getHours(), hi=greeted?any(['You’re listening to','This is','You’ve found']):`Good ${h<12?'morning':h<17?'afternoon':'evening'}. This is Good News Radio, and you’re listening to`;greeted=true;
-  await play(id,`${hi} ${s.hi}.`);
+  const h=new Date().getHours(), hi=greeted?[]:[h<12?'morning':h<17?'afternoon':'evening'];greeted=true;
+  await play(id,[...hi,s.k]);
 }
 async function play(id,intro){
-  if(intro){show(now.n,'On the air',intro);await wait(120);await speak(intro,id)}
+  for(const k of intro||[]){const l=D.lines[k];show(now.n,'On the air',l.t);card(now.n,'Good News Radio');await say(l.t,l.f,id,150);if(id!==run)return}
   while(id===run&&at<list.length){
     const i=list[at];told.add(i.id);
-    if(i.joke){show(now.n+', a smile',i.joke[0],'');await speak((now.jokes?'':any(['Here’s one for you. ','And now, a smile. ','Stop me if you’ve heard this one. ']))+i.joke[0],id);if(id!==run)return;await wait(700);if(id!==run)return;$('more').textContent=i.joke[1];await speak(i.joke[1],id);if(id!==run)return;await wait(900)}
-    else{show(`${now.n}, story ${list.slice(0,at+1).filter(x=>!x.joke).length} of ${list.filter(x=>!x.joke).length}`,i.t,i.pub+(i.s?'. '+i.s:''),i.u);await speak(`${/[.!?]$/.test(i.t)?i.t:i.t+'.'} That’s from ${i.pub}. ${i.s}`,id);if(id!==run)return;await wait(850)}
+    const f=list[at+1]?.f;if(f&&newsman())fetch(clip(f)).catch(()=>{});      // have the next one ready
+    if(i.joke){const[a,b,x,y]=i.joke,l=D.lines[any(['joke1','joke2','joke3'])];show(now.n+(now.jokes?'':', a smile'),a,'');card('A smile',now.n);if(!now.jokes)await say(l.t,l.f,id,150);if(id!==run)return;await say(a,x,id);if(id!==run)return;$('more').textContent=b;await say(b,y,id,1000)}
+    else{show(`${now.n}, story ${list.slice(0,at+1).filter(x=>!x.joke).length} of ${list.filter(x=>!x.joke).length}`,i.t,i.pub+(i.s?'. '+i.s:''),i.u);card(i.t,i.pub);await say(`${/[.!?]$/.test(i.t)?i.t:i.t+'.'} That’s from ${i.pub}. ${i.s}`,i.f,id)}
     if(id!==run)return;at++;
   }
   if(id!==run)return;
   const k=STATIONS.indexOf(now)+1;
   if(k<STATIONS.length)return tune(STATIONS[k]);
-  show(now.n,'That’s the good news.','Tap a station to hear more.');await speak('And that’s the good news for now. Thanks for listening. Go do somebody a good turn.',id);if(id===run)off();
+  show(now.n,'That’s the good news.','Tap a station to hear more.');await say(D.lines.bye.t,D.lines.bye.f,id);if(id===run)off();
 }
 function off(){hush();on=paused=false;lock?.release?.().catch(()=>{});lock=null;dress();show('The radio is off','Tap a station to switch it on.','')}
-const again=async(by=0)=>{if(!on)return tune(now||STATIONS[0]);if(!list.length)return tune(now);wake();const id=hush();dress();at=Math.max(0,at+by);await wait(150);if(id===run)play(id)};
+const again=async(by=0)=>{if(!on)return tune(now||STATIONS[0]);if(!D||!list.length)return tune(now);const id=hush();wake();dress();at=Math.max(0,at+by);await wait(150);if(id===run)play(id)};
 $('power').onclick=()=>on?off():tune(now||near(+$('dial').value));
 $('next').onclick=$('skip').onclick=()=>again(1);$('back').onclick=()=>again(-1);
-$('pause').onclick=()=>{if(paused)return again();hush();paused=true;lock?.release?.().catch(()=>{});dress()};
+$('pause').onclick=()=>{
+  if(paused&&over){paused=false;dress();awake();air.play().catch(()=>{});return}      // carry on mid-sentence
+  if(paused)return again();
+  if(over)air.pause();else hush();
+  paused=true;lock?.release?.().catch(()=>{});dress()};
+// The lock screen's own buttons, and what they show.
+const MS=navigator.mediaSession, card=(title,artist)=>{try{MS.metadata=new MediaMetadata({title,artist,album:'Good News Radio',artwork:[{src:'icon-192.png',sizes:'192x192',type:'image/png'}]})}catch{}};
+for(const[k,f]of[['play',()=>paused&&$('pause').onclick()],['pause',()=>on&&!paused&&$('pause').onclick()],['nexttrack',()=>again(1)],['previoustrack',()=>again(-1)]])try{MS.setActionHandler(k,f)}catch{}
 // Turning the dial by hand: static until it is let go, then it settles on the nearest station.
 let settle;
-$('dial').oninput=()=>{const f=+$('dial').value,s=near(f);$('set').classList.add('drag');if(S){wake();hush();now=null;dress();fuzz(true)}point(f);$('dial').setAttribute('aria-valuetext',s.n);show('Turning the dial…',Math.abs(s.at-f)<30?s.n:'static',' ');clearTimeout(settle);settle=setTimeout(drop,900)};
+$('dial').oninput=()=>{const f=+$('dial').value,s=near(f);$('set').classList.add('drag');hush();wake();now=null;list=[];dress();fuzz(true);point(f);$('dial').setAttribute('aria-valuetext',s.n);show('Turning the dial…',Math.abs(s.at-f)<30?s.n:'static',' ');clearTimeout(settle);settle=setTimeout(drop,900)};
 const drop=()=>{clearTimeout(settle);$('set').classList.remove('drag');const f=+$('dial').value;if(now?.at!==f||!now)tune(near(f))};
 $('dial').onchange=()=>{clearTimeout(settle);settle=setTimeout(drop,250)};
 $('dial').onkeydown=e=>{const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!d)return;e.preventDefault();const k=STATIONS.indexOf(now||near(+$('dial').value))+d;if(STATIONS[k])tune(STATIONS[k])};
-document.addEventListener('visibilitychange',awake);addEventListener('pagehide',()=>{S?.cancel();hiss?.pause()});
+document.addEventListener('visibilitychange',awake);addEventListener('pagehide',()=>{S?.cancel();air.pause();hiss?.pause()});
 point(560);load();
 </script>
 <script src="count.js" defer></script>

@@ -7,3 +7,5 @@ __pycache__/
 site/feeds.opml
 .wrangler/
 site/sitemap.xml
+site/radio.json
+site/air/
