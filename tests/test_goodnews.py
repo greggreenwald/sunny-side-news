@@ -406,7 +406,7 @@ class Radio(unittest.TestCase):
         for k in ({"q": 1}, {"v": "neutral"}, {"topic": "ufo"}, {"topic": "ai"}, {"m": 1}, {"t": "Two hurt, puppy rescued"}, {"t": "Un camino que abre puertas"}):
             self.assertEqual(aired(**k), 0, k)      # q: a publisher that does not want AI is never read
     def test_how_it_is_said(self):
-        for a, b in (("$100 million gift", "100 million dollars gift"), ("WBIR Knoxville", "W B I R Knoxville"), ("Phys.org", "Phys dot org"), ("MedicalXpress.com", "Medical Express"), ("Up 13%", "Up 13 percent"), ("AT&T", "AT and T")):
+        for a, b in (("$100 million gift", "100 million dollars gift"), ("It cost $1.", "It cost 1 dollar."), ("WBIR Knoxville", "W B I R Knoxville"), ("Phys.org", "Phys dot org"), ("MedicalXpress.com", "Medical Express"), ("Up 13%", "Up 13 percent"), ("AT&T", "AT and T")):
             self.assertEqual(radio.spoken(a), b)
         self.assertNotIn("health", radio.script({**self.row, "pub": "ScienceDaily: health"}))
     def test_no_publisher_twice_running(self):

@@ -58,7 +58,7 @@ def spoken(t):
     """Writing turned into something a voice can read."""
     big = r"(?:[ -](million|billion|trillion))?"
     for sign, unit in (("\\$", "dollars"), ("€", "euros"), ("£", "pounds")):
-        t = re.sub(sign + r"(\d[\d,.]*\d|\d)" + big + r"(K\b)?", lambda m: f"{m[1]}{' ' + m[2] if m[2] else ''}{' thousand' if m[3] else ''} {unit}", t)
+        t = re.sub(sign + r"(\d[\d,.]*\d|\d)" + big + r"(K\b)?", lambda m: f"{m[1]}{' ' + m[2] if m[2] else ''}{' thousand' if m[3] else ''} {unit[:-1] if m[0][1:] == '1' else unit}", t)
     t = re.sub(r"\bU\.S\.|\bUS\b", "U S", t); t = re.sub(r"\bJan\.(?= \d)", "January", t); t = re.sub(r"\bA\.I\.(['’]s)?", lambda m: "A I" + (m[1] or ""), t)
     t = re.sub(r"\b([WK][A-Z]{2,3})(?=\b|-)", lambda m: " ".join(m[1]), t)       # call letters
     t = re.sub(r"\b(VA|MIT|UCLA|BBC|NIH|EPA|FDA|DNA|RNA|ISS|GCJ|EV|EVs|TV|HIV|MRI|UK|EU|USC|LSU|OSU|ESPN|NIST|K-9)\b", lambda m: {"NIST": "Nist", "K-9": "K nine", "EVs": "E V's"}.get(m[1], " ".join(m[1])), t)
