@@ -93,6 +93,9 @@ Open the counter's own address to see whether the newsletter is on or what it st
 
 `site/radio.html` is an old wooden radio. After each build, `radio.py` picks the stories for every station, writes `radio.json`, and has a newsman record them with a small open voice model (Kokoro, Apache 2.0) that runs on the build machine: no key, no bill. `VOICE` and `SOUND` set how he sounds, `LINES` what he says between stories. Clips are kept between runs, so only new stories are recorded. If recording fails, the page still goes out and the radio falls back to the listener's own device voice. Sources marked `"no_ai": true` are never read.
 
+## Sources page
+`site/sources.html` lists every publisher we read. `build.py` fills in the list from `sources.json` at each publish, so there is nothing to keep up by hand. A source whose front page is not simply the address of its feed has a `"home"` setting.
+
 ## BBS Games
 
 `site/bbs.html` is one self-contained page: the modem, the sounds (made in the browser from the real tones), the text art, and Nobody Saw Nib. The game's days are the `DAYS` list; copy an entry to add one. Progress stays on the reader's device. The testers' tools at the bottom of the menu show only when the page is opened somewhere other than andnowgoodnews.com.

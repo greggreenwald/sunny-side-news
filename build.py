@@ -414,6 +414,25 @@ def plain(rows):
     return (f'<div class="plain"><p>And Now, Good News gathers real stories from dozens of publishers every hour and shows the good ones. Today’s good news, {NOW.strftime("%B %-d, %Y")}:</p>'
             + "".join(f'<article><h2>{link(r)}</h2>{"<p>" + html.escape(r["s"]) + "</p>" if r["s"] else ""}<p>{html.escape(r["pub"])}, <time datetime="{html.escape(r["d"])}">{r["d"][:10]}</time></p></article>' for r in rows) + "</div>")
 
+SHELVES = (("Good-news publishers", "Good news and communities"), ("Small towns", "Small-town news"), ("Science", "Science and space"), ("Health", "Health"), ("Nature", "Animals and nature"),
+           ("Arts and music", "Arts and music"), ("Sports", "Sports"), ("World news", "Around the country and the world"), ("AI", "Artificial intelligence"), ("UFOs and paranormal", "UFOs"))
+def shelf(sources):
+    """The list on the sources page: every publisher once under each heading, with a link to its front page."""
+    front = lambda u: "https://" + u.split("/")[2] + "/"
+    out = ""
+    for group, title in SHELVES:
+        rows = {}
+        for s in (s for s in sources if s["group"] == group):
+            feeds = list(s.get("feeds", {}).items())
+            if len({front(u) for _, u in feeds}) > 1:      # one entry that is really several stations
+                rows.update({n: front(u) for n, u in feeds})
+            else:
+                name = s["name"] if "podcast" in s["name"] else re.sub(r": .*", "", s["name"])
+                rows.setdefault(name, s["home"] if "home" in s else front(s.get("url") or s.get("page") or feeds[0][1]))
+        note = "<p>These are not sorted into good and bad. Being here does not mean a claim is proven.</p>" if group == "UFOs and paranormal" else ""
+        out += f"<h2>{title}</h2>{note}<ul>" + "".join(f'<li><a href="{escape(u)}">{escape(n)}</a></li>' if u else f"<li>{escape(n)}</li>" for n, u in sorted(rows.items(), key=lambda x: re.sub(r"^The ", "", x[0]).lower())) + "</ul>\n"
+    return out
+
 def main(out):
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     sources, people = load_sources()
@@ -446,9 +465,12 @@ def main(out):
         (out / f"feed-{k}.xml").write_text(rss(f"And Now, Good News: {name}", send(r for r in kept if in_topic(r, k) and r["v"] in ("good", "open"))[:60], "Listed because it is interesting. Being here does not mean a claim is proven." if k == "ufo" else "Only the good news"))
     day = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-        f"<url><loc>https://andnowgoodnews.com/</loc><lastmod>{day}</lastmod></url><url><loc>https://andnowgoodnews.com/about</loc></url><url><loc>https://andnowgoodnews.com/privacy</loc></url><url><loc>https://andnowgoodnews.com/send</loc></url><url><loc>https://andnowgoodnews.com/paper</loc></url><url><loc>https://andnowgoodnews.com/radio</loc></url><url><loc>https://andnowgoodnews.com/recognition</loc></url><url><loc>https://andnowgoodnews.com/bbs</loc></url><url><loc>https://andnowgoodnews.com/ship</loc></url><url><loc>https://andnowgoodnews.com/blackjack</loc></url><url><loc>https://andnowgoodnews.com/tomb</loc></url><url><loc>https://andnowgoodnews.com/chess</loc></url><url><loc>https://andnowgoodnews.com/map</loc></url></urlset>\n")
+        f"<url><loc>https://andnowgoodnews.com/</loc><lastmod>{day}</lastmod></url><url><loc>https://andnowgoodnews.com/about</loc></url><url><loc>https://andnowgoodnews.com/sources</loc></url><url><loc>https://andnowgoodnews.com/privacy</loc></url><url><loc>https://andnowgoodnews.com/send</loc></url><url><loc>https://andnowgoodnews.com/paper</loc></url><url><loc>https://andnowgoodnews.com/radio</loc></url><url><loc>https://andnowgoodnews.com/recognition</loc></url><url><loc>https://andnowgoodnews.com/bbs</loc></url><url><loc>https://andnowgoodnews.com/ship</loc></url><url><loc>https://andnowgoodnews.com/blackjack</loc></url><url><loc>https://andnowgoodnews.com/tomb</loc></url><url><loc>https://andnowgoodnews.com/chess</loc></url><url><loc>https://andnowgoodnews.com/map</loc></url></urlset>\n")
     (out / "feeds.opml").write_text('<?xml version="1.0" encoding="UTF-8"?><opml version="2.0"><head><title>My news sources</title></head><body>' + "".join(
         f'<outline type="rss" text={quoteattr(s["name"])} xmlUrl={quoteattr(s["url"])}/>' for s in sources if s.get("url")) + "".join(f'<outline type="rss" text={quoteattr(n)} xmlUrl={quoteattr(u)}/>' for s in sources for n, u in s.get("feeds", {}).items()) + "</body></opml>")
+    book = (ROOT / "site" / "sources.html").read_text(); a, z = "<!--sources-->", "<!--/sources-->"
+    if os.environ.get("CI"):
+        (out / "sources.html").write_text(book.split(a)[0] + a + shelf(sources) + z + book.split(z)[1])
     if os.environ.get("CI"):      # only when publishing, so a run at home does not change the file kept in the project
         index = out / "index.html"
         a, b = "<!--stories-->", "<!--/stories-->"

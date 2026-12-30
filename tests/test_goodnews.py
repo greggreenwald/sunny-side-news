@@ -398,6 +398,15 @@ class Rules(unittest.TestCase):
         self.assertEqual(build.main_topics(["space", "sports", "madeup", "other", "health"], L), ["space", "health", "people", "animals"])
         self.assertEqual(build.main_topics(["space", "space"], L)[:1], ["space"])
 
+class Shelf(unittest.TestCase):
+    def test_every_source_is_listed(self):
+        S = __import__("json").loads((build.ROOT / "sources.json").read_text())["sources"]; page = build.shelf(S)
+        self.assertEqual({s["group"] for s in S} - {g for g, _ in build.SHELVES}, set())
+        for n in ("Good News Network", "WHIO Dayton", "KAXE radio, northern Minnesota", "Library of Congress"):
+            self.assertIn(n + "</a>", page)
+        for odd in ("feedburner", "megaphone", "hnrss", "anchor.fm", "/feed", "rss."):
+            self.assertNotIn(odd, page)
+
 class Radio(unittest.TestCase):
     row = {"id": "0a", "t": "Neighbors rescued a puppy", "s": "", "u": "https://a.org/1", "d": build.NOW.strftime("%Y-%m-%dT%H:%M:%SZ"), "pub": "A", "topic": "people", "v": "good", "r": 2}
     def test_who_is_read(self):
