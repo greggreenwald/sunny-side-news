@@ -12,8 +12,8 @@ RELEASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-f
 FILES = {"kokoro-v1.0.int8.onnx": "6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb",
          "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"}
 # The newsman: a mix of two voices from Kokoro (Apache 2.0). Change the mix or the sound and every clip is recorded again.
-VOICE = {"am_fenrir": .65, "bm_george": .35}
-SPEED = 1.1
+VOICE = {"am_eric": .55, "am_michael": .45}
+SPEED = 1.08
 SOUND = ("highpass=f=170,lowpass=f=4600,equalizer=f=1700:t=q:w=0.9:g=4,equalizer=f=320:t=q:w=1:g=2,"
          "acompressor=threshold=-22dB:ratio=3.5:attack=6:release=120:makeup=6dB,asoftclip=type=tanh:threshold=0.9,aecho=0.9:0.5:23|37:0.10|0.06,loudnorm=I=-17:TP=-2:LRA=7")
 STATIONS = {"people": ["people"], "animals": ["animals"], "science": ["science", "space", "planet"], "health": ["health"], "arts": ["culture"], "sports": ["sports"]}
