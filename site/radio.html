@@ -192,7 +192,11 @@ async function play(id,intro){
   if(k<STATIONS.length)return tune(STATIONS[k]);
   show(now.n,'That’s the good news.','Tap a station to hear more.');await say(D.lines.bye.t,D.lines.bye.f,id);if(id===run)off();
 }
-function off(){hush();on=paused=false;lock?.release?.().catch(()=>{});lock=null;dress();show('The radio is off','Tap a station to switch it on.','')}
+function off(){tally(true);hush();on=paused=false;lock?.release?.().catch(()=>{});lock=null;dress();show('The radio is off','Tap a station to switch it on.','')}
+// How long each station plays, in seconds, for the daily totals. Paused time doesn't count.
+let mark=Date.now();const played={},tally=send=>{const n=Date.now(),s=Math.min(90,(n-mark)/1000);mark=n;if(on&&!paused&&now)played[now.k]=(played[now.k]||0)+s;
+  for(const k in played)if(played[k]>=(send?5:300)){window.count?.({l:Math.min(900,Math.round(played[k])),k});delete played[k]}};
+setInterval(tally,5000,false);document.addEventListener('visibilitychange',()=>document.hidden&&tally(true));addEventListener('pagehide',()=>tally(true));
 const again=async(by=0)=>{if(!on)return tune(now||STATIONS[0]);if(!D||!list.length)return tune(now);const id=hush();wake();dress();at=Math.max(0,at+by);await wait(150);if(id===run)play(id)};
 $('power').onclick=()=>on?off():tune(now||near(+$('dial').value));
 $('next').onclick=$('skip').onclick=()=>again(1);$('back').onclick=()=>again(-1);

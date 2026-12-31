@@ -438,7 +438,7 @@ function give(D){screen('nib',{title:D.is.toUpperCase()+"'S HOUSE",art:D.is,text
 function hide(D){screen('dusk',{title:'QUICK! HIDE!',art:'village',text:['You set it down and knock.',D.hide,'Pick the one safe spot.'],
   menu:D.spots.map((g,i)=>[g,()=>end(D,i===D.spot)])})}
 function end(D,ok){
-  S.notes.push({day:S.done,ok,on:today()});S.done++;S.last=today();save();
+  window.count?.({a:'nibend'});S.notes.push({day:S.done,ok,on:today()});S.done++;S.last=today();save();
   screen('dusk',{title:ok?'NOBODY SAW NIB!':'OOPS! SPOTTED!',art:ok?'night':D.is,
    text:[ok?'The door opens. '+D.is+' looks left, looks right, and smiles.':D.is+' sees you and waves. You wave back and scurry home.',ok?'You made somebody\'s day, and nobody knows it was you.':'Secret or not, you made somebody\'s day.','Come back tomorrow for your thank-you note.'],menu:[back]})}
 function board(){const a=arrived();S.read=Math.max(S.read,a.length);save();

@@ -145,4 +145,4 @@ The four topic buttons on the front page are the ones readers tapped and read mo
 
 ## Counting visits
 
-`site/count.js` tells the counter that a page was opened, and whether this browser is new or back. It sends no id, and the counter stores only daily totals. Opening the page with `?dontcount` leaves that browser out for good (`?docount` undoes it). Add `?from=name` to a link you share to see how many visits it brings.
+`site/count.js` tells the counter that a page was opened, and whether this browser is new or back. It sends no id, and the counter stores only daily totals. Opening the page with `?dontcount` leaves that browser out for good (`?docount` undoes it). Add `?from=name` to a link you share to see how many visits it brings. The stats page has a box that makes these links.

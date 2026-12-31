@@ -290,8 +290,8 @@ async function joke(){
 $('spread').onclick=async()=>{
   const b=$('spread'), url='https://andnowgoodnews.com/';
   try{
-    if(navigator.share)return await navigator.share({title:'And Now, Good News',text:'Only the good news, free and with no ads.',url});
-    await navigator.clipboard.writeText(url);b.textContent='Link copied, ready to paste';
+    if(navigator.share){await navigator.share({title:'And Now, Good News',text:'Only the good news, free and with no ads.',url});return void window.count?.({a:'spread'})}
+    await navigator.clipboard.writeText(url);window.count?.({a:'spread'});b.textContent='Link copied, ready to paste';
   }catch(e){if(e?.name!=='AbortError')b.textContent='andnowgoodnews.com'}
 };
 $('fun').onchange=()=>{P.joke=$('fun').checked?1:0;draw()};
@@ -312,7 +312,7 @@ function card(i){
   a.append(el('h2',{},el('a',{href:safe(i.u),target:'_blank',rel:'noopener noreferrer',textContent:i.t,onclick(){P.seen=add1(P.seen,i);keep();window.count?.({o:i.id})},onauxclick(e){if(e.button===1){P.seen=add1(P.seen,i);keep();window.count?.({o:i.id})}}})));
   if(i.s)a.append(el('p',{textContent:i.s}));
   const by=el('div',{className:'by'},el('span',{textContent:`${i.pub}${i.also?.length?` and ${i.also.length} more`:''}, ${ago(i.d)}`,title:(i.also||[]).join(', ')}));
-  by.append(el('button',{textContent:isS?'Saved':'Save',onclick(){P.saved=isS?P.saved.filter(s=>s.id!==i.id):[i,...P.saved];draw()}}));
+  by.append(el('button',{textContent:isS?'Saved':'Save',onclick(){if(!isS)window.count?.({o:i.id,x:'save'});P.saved=isS?P.saved.filter(s=>s.id!==i.id):[i,...P.saved];draw()}}));
   const isY=P.yes.some(s=>s.id===i.id);
   if(!savedView&&i.v!=='open')by.append(el('button',{textContent:(isY?'👍 Liked':'👍 Like')+(topView&&i.n?` (${i.n})`:''),onclick(){tell(i,!isY);P.yes=isY?drop(P.yes,i):add1(P.yes,i);$('say').textContent='';draw()}}));
   by.append(el('button',{textContent:'Share',onclick(e){share(i,e.target)}}));
@@ -320,7 +320,7 @@ function card(i){
   a.append(by);
   if(asking===i.id){
     const ws=[...new Set(i.t.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu)||[])].filter(w=>!/^(that|this|with|from|have|will|your|they|their|what|when|into|more|than|after|about|could|says)$/.test(w)).slice(0,8);
-    a.append(el('div',{className:'mute'},el('button',{textContent:i.v==='open'?'Hide this story':'Not good news',onclick(){P.hide.push(i.id);if(i.v!=='open'){P.no=add1(P.no,i);P.yes=drop(P.yes,i)}asking=null;draw();undo(i)}}),el('a',{href:'mailto:hello@andnowgoodnews.com?subject='+encodeURIComponent('A problem with a story')+'&body='+encodeURIComponent(`${i.t}\n${i.u}\n\nWhat’s wrong: `),textContent:'Report a problem'}),'or mute every story with:',...ws.map(w=>el('button',{textContent:w,onclick(){P.hide.push(i.id);P.mute=[...new Set([...P.mute,w])];asking=null;panel();draw()}}))));
+    a.append(el('div',{className:'mute'},el('button',{textContent:i.v==='open'?'Hide this story':'Not good news',onclick(){P.hide.push(i.id);if(i.v!=='open'){window.count?.({o:i.id,x:'no'});P.no=add1(P.no,i);P.yes=drop(P.yes,i)}asking=null;draw();undo(i)}}),el('a',{href:'mailto:hello@andnowgoodnews.com?subject='+encodeURIComponent('A problem with a story')+'&body='+encodeURIComponent(`${i.t}\n${i.u}\n\nWhat’s wrong: `),textContent:'Report a problem'}),'or mute every story with:',...ws.map(w=>el('button',{textContent:w,onclick(){P.hide.push(i.id);P.mute=[...new Set([...P.mute,w])];asking=null;panel();draw()}}))));
   }
   return a;
 }
@@ -328,8 +328,8 @@ async function share(i,b){
   // The link opens this page with the story at the top. The headline there goes to the publisher.
   const on=D.items.some(x=>x.id===i.id), url=on?'https://andnowgoodnews.com/s/'+i.id:safe(i.u), text=`${i.t} (${i.pub})`;
   try{
-    if(navigator.share)return await navigator.share({title:i.t,text,url});
-    await navigator.clipboard.writeText(`${text}\n${url}`);b.textContent='Link copied';
+    if(navigator.share){await navigator.share({title:i.t,text,url});return void window.count?.({o:i.id,x:'share'})}
+    await navigator.clipboard.writeText(`${text}\n${url}`);window.count?.({o:i.id,x:'share'});b.textContent='Link copied';
   }catch(e){if(e?.name!=='AbortError')b.textContent='Could not share'}
 }
 function undo(i){
@@ -368,7 +368,7 @@ async function loadTops(){
   catch{if(d===P.days&&topView){tops=[];draw();$('list').replaceChildren(el('p',{className:'none',textContent:'Could not reach the like counter. Try again in a minute.'}))}}
 }
 $('topBtn').hidden=!LIKES;
-if(LIKES)$('priv').textContent='What you save or mute stays on this device. A like adds one to a shared count, without your name.'+(LETTER?' If you sign up for the newsletter, you get the Sunday email and, now and then, a note from Greg about this page. We don’t sell or rent your address. If this page ever changes hands, the list goes with it, for the same use.':'');
+if(LIKES)$('priv').textContent='Your list of saved and muted stories stays on this device. We count how often each story is saved, shared or marked “Not good news,” never by whom. A like adds one to a shared count, without your name.'+(LETTER?' If you sign up for the newsletter, you get the Sunday email and, now and then, a note from Greg about this page. We don’t sell or rent your address. If this page ever changes hands, the list goes with it, for the same use.':'');
 $('topBtn').onclick=()=>{topView=!topView;savedView=false;asking=null;n=25;$('say').textContent='';topView?loadTops():draw()};
 $('days').onclick=e=>{const v=+e.target.dataset.v;if(v){P.days=v;n=25;loadTops()}};
 $('sort').onclick=()=>{P.sort=P.sort==='best'?'new':'best';n=25;draw()};
