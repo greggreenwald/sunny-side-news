@@ -97,6 +97,19 @@ TEAMS = re.compile(r"\b(sports|wrestling|basketball|football|baseball|softball|v
 def warm_animal(title):
     return is_animal(title) and bool(WARM.search(title))
 
+# How warm a good story feels, for the three at the top of the page: somebody was kind, somebody got home, somebody was saved.
+GLOW = [(2, re.compile(r"\b(strangers?|kindness|good samaritan|pay it forward|above and beyond|heroe?s?|heroic|surpris(e|es|ed) (\w+ ){0,3}(kids?|child\w*|famil\w+|mom|dad|girl|boy|student|teacher|veteran|nurse)|donat(es|ed) (a |his |her )?(\w+ )?(kidney|liver|organ)|secret santa|snuggles?|adorable|miracle|forever home|neighbou?rs?)\b", re.I)),
+        (1.2, re.compile(r"\b(rescu(e|es|ed)|sav(e|es|ed) (\w+ ){0,4}(life|lives|dog|cat|man|woman|boy|girl|child|baby|bab(y|ies)|famil\w+)|reunit\w+|found (safe|alive)|(brought|back|returned?|returns|came|come|way) (\w+ ){0,5}(home|famil\w+)|finds? (a )?(new )?home)\b|\bhome$", re.I)),
+        (1, re.compile(r"\b(volunteers?|helps?|helping|gives? back|santa|toys?|gifts?|birthday|dream|joy|cheer|welcom(e|es|ed)|befriend\w*|best friends?|adopt(s|ed)|scholarships?|merry)\b", re.I)),
+        (.8, re.compile(r"\b(he|she|her|his|him|man|woman|boy|girl|mom|dad|grandm\w+|grandf\w+|couple|kids?|children|teens?|officer|firefighters?|pilot|teacher|nurse|kayaker|\d+-year-old)\b", re.I)),
+        (1, re.compile(r"\b(dogs?|pupp(y|ies)|cats?|kittens?|elephants?|horses?|otters?|pandas?|gorillas?|penguins?|seabirds|cubs?|calf|foal)\b", re.I)),
+        (-2.5, re.compile(r"\b(\d+|two|three|four|five|six|seven|eight|nine|ten) ([\w’'-]+ ){0,3}(things|best|ways|stories|tips|discoveries|advances|events|reasons|favorites?|feats|species)\b|\b(the|our|year) year\b|\byear in\b|\btop \d+|\b20[23]\d\b|reflecti\w+", re.I)),
+        (-1.8, re.compile(r"\b(act|bill|signing|signed|laws?|mandate\w*|campaign|grant|budget|policy|programs?|faculty|sovereignty|industry|[mb]illion|tool|AI|statue|celebrates?|tribute|resolution)\b|\$", re.I)),
+        (-1.5, re.compile(r"\b(study|studies|research\w*|scientists?|could|may|might|scien\w+|risk|expert|cells?|protein|blood|treatments?)\b|\?|^(how|why|what|meet)\b", re.I)),
+        (-1, re.compile(r"\b(hurt|injur\w+|cancer|paralyzed|dementia|crash\w*|drown\w*|coyotes|disabilit\w+|fire|abandoned|sinking|war|trapped|screams|surrounded|lost his|lost her)\b", re.I))]
+def glow(title):
+    return round(sum(n for n, rx in GLOW if rx.search(title)), 1)
+
 ONLY = {"giving": GIVING, "kind": KIND, "all": re.compile(""), "animals": ANIMAL, "horses": re.compile(r"\b(horses?|burros?|mustangs?|colts?|foals?)\b", re.I), "music": MUSIC, "musk": re.compile(r"neuralink|spacex|starship|starlink", re.I)}
 
 # Pleasant, but nothing got better for anyone: product launches, previews, guides. These stay out of "All good news".

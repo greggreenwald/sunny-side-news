@@ -39,7 +39,7 @@ def on_air(rows, now):
         if not (40 < len(s) < 230 and start[s[:60]] < 2 and re.search(r"[.!][”\"’')]*$", s) and not re.search(r"^(I|We|Welcome|Our|My|If you)\b|\bI\b|subscribe", s)):
             s = ""
         age = (now - dt.datetime.fromisoformat(r["d"].replace("Z", "+00:00"))).total_seconds() / 86400
-        out.append(({"id": r["id"], "t": r["t"], "s": s, "u": r["u"], "pub": r["pub"], "topic": r["topic"], **({"a": 1} if r.get("a") else {})}, r["r"] - .28 * age))
+        out.append(({"id": r["id"], "t": r["t"], "s": s, "u": r["u"], "pub": r["pub"], "topic": r["topic"], **({"a": 1} if r.get("a") else {})}, r["r"] + .35 * r.get("b", 0) - .28 * age))
     return [r for r, _ in sorted(out, key=lambda x: -x[1])]
 
 def spread(rows, n):

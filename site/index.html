@@ -37,7 +37,12 @@ nav{background:var(--bg);border-bottom:1px solid var(--line)}
 .row{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
 #again{color:#fff;background:#0b2f4699;border:1px solid #ffffff80;font-weight:600;padding:0 14px;height:44px;position:absolute;bottom:12px;right:max(18px,calc(50% - 359px))}
 #why{color:inherit;margin-left:12px;text-underline-offset:3px}@media(max-width:370px){#why{display:none}}
-#topics{flex-wrap:wrap;overflow:visible}#moreT{background:none;border:1.5px solid var(--line)}#sunday,#games{margin-block:10px 0;font-weight:600}#games{margin-top:4px;display:flex;flex-wrap:wrap;gap:0 24px}#sunday a,#games a{color:var(--act);display:inline-block;padding:4px 0}
+#topics{flex-wrap:wrap;overflow:visible}#moreT{background:none;border:1.5px solid var(--line)}#sunday{margin-block:10px 0;font-weight:600}#sunday a{color:var(--act);display:inline-block;padding:4px 0}
+#hello{margin-block:12px 0;color:var(--soft)}#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-block:12px 0}
+#tiles a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--field);color:var(--dim);text-decoration:none;font-size:14px;line-height:1.3}#tiles a:hover b{text-decoration:underline}
+#tiles svg{width:40px;height:40px;flex:none}#tiles b{display:block;color:var(--ink);font-size:16px}
+#bright{margin-top:22px}#bright>h2,#rest{font-size:19px;color:var(--act)}#rest{margin-block:30px 0}nav{border-top:0}#today{margin:4px 0 0;color:var(--dim);font-size:15px}#today:empty,#gave:empty{display:none}#gave{margin-bottom:26px}
+@media(max-width:760px){#tiles{grid-template-columns:1fr 1fr;gap:8px}#tiles a{padding:9px 10px;gap:8px;font-size:13px}#tiles b{font-size:15px}#tiles svg{width:34px;height:34px}}
 details.g{border-bottom:1px solid var(--line)}details.g summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}details.g summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--dim)}details.g[open] summary::after{content:"–"}
 .row button,.chip{flex:none;background:var(--field);font-weight:600}
 [aria-pressed=true]{background:var(--ink)!important;color:var(--bg)}
@@ -45,9 +50,9 @@ details.g{border-bottom:1px solid var(--line)}details.g summary{min-height:48px;
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:14px 4px}
 .tools button{flex:none;border:1.5px solid var(--line);font-weight:600}
 #qf{margin:10px 0 0}#q{border-radius:22px;padding:0 16px}
-#say:empty{display:none}#say{color:var(--dim);margin:10px 0 0;font-size:15px}
+#say:empty{display:none}#say{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 28px);margin:0;padding:12px 18px;border-radius:16px;background:var(--ink);color:var(--bg);font-size:15px}#say button{background:var(--bg);color:var(--ink)}
 article{padding:20px 0;border-bottom:1px solid var(--line)}
-#list{zoom:var(--big,1)}article h2{font-size:22px;line-height:1.28}article:first-child h2{font-size:clamp(27px,6.4vw,36px);line-height:1.15}
+#list,#glow,#gave{zoom:var(--big,1)}article h2{font-size:22px;line-height:1.28}#glow article:last-child{border-bottom:0}#glow article:first-child h2,#gave h2{font-size:clamp(27px,6.4vw,36px);line-height:1.15}
 article a{color:inherit;text-decoration:none}article a:hover{text-decoration:underline}
 article p{margin:8px 0 0;color:var(--soft);font-size:17px;line-height:1.5}
 .joke p{margin:4px 0;font-size:1.06em}.joke .punch{font-weight:600;margin-top:12px}.joke button{margin-top:10px}.letter input{display:block;width:100%;box-sizing:border-box;margin:6px 0 10px}.letter .fine{margin:10px 0 0}.letter form{display:block}.letter label{font-weight:600}.a2h.letter button{background:var(--ink);color:var(--bg);padding-inline:20px}.a2h{padding:16px;margin:16px 0;background:var(--field);border-radius:14px}.a2h h3{font-size:19px}.a2h p{margin:6px 0 12px}.a2h button{background:var(--bg);font-weight:600;margin-right:8px}
@@ -55,7 +60,7 @@ footer{border-top:1px solid var(--line);color:var(--dim);font-size:15px;padding-
 .by{display:flex;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:14px;color:var(--dim)}
 .by span{flex:1 0 100%}.by button:first-of-type{margin-left:-10px}#forget{margin-top:14px}.by button{color:var(--act);font-weight:600;padding:0 10px}
 .mute{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px;background:var(--field);border-radius:14px;margin-top:8px}
-.mute button{background:var(--bg)}
+.mute button{background:var(--bg)}.mute a{color:var(--act);font-weight:600;padding:10px 6px}.by .dots{font-size:22px;line-height:1;letter-spacing:1px}
 .none{padding:40px 0;text-align:center;color:var(--dim)}
 #more{display:block;margin:22px auto;border:1.5px solid var(--line);font-weight:600}
 dialog{border:0;padding:0;width:min(620px,100%);max-width:100%;max-height:92%;margin:auto auto 0;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink)}
@@ -83,9 +88,17 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
 <header class="top">
   <div class="in"><h1>And Now, <span style="white-space:nowrap">Good News</span></h1><p><span id="lede">Gathering today’s good news…</span><a id="why" href="about">Why I made this</a> <button id="again" hidden>Refresh</button></p></div>
 </header>
+<p class="in" id="hello">Good news, an old radio, games and a little kindness. Free, with no ads.</p>
+<div class="in" id="tiles">
+  <a href="paper"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 10h30v26a4 4 0 0 0 4 4H11a4 4 0 0 1-4-4z" fill="#fffdf6" stroke="#4a4036" stroke-width="2"/><path d="M37 18h5v18a4 4 0 0 1-5 4z" fill="#e9dfc8" stroke="#4a4036" stroke-width="2"/><path d="M12 16h20" stroke="#4a4036" stroke-width="3"/><path d="M12 22h8v8h-8z" fill="#ffb829"/><path d="M23 23h9M23 27h9M12 34h20" stroke="#8a7d6b" stroke-width="2"/></svg><span><b>The Paper</b>Print and share</span></a>
+  <a href="radio"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 41V22a16 16 0 0 1 32 0v19z" fill="#8a4b22" stroke="#4d2710" stroke-width="2"/><path d="M14 27v-6a10 10 0 0 1 20 0v6z" fill="#e3c178"/><path d="M19 27V13M24 27V11M29 27V13" stroke="#6b3a19" stroke-width="2"/><path d="M14 30h20v3H14z" fill="#ffe3a0"/><circle cx="17" cy="37" r="2.2" fill="#ffe3a0"/><circle cx="31" cy="37" r="2.2" fill="#ffe3a0"/></svg><span><b>The Radio</b>Turn the dial</span></a>
+  <a href="bbs"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 8h34v25H7z" fill="#cfc6b2" stroke="#4a4036" stroke-width="2"/><path d="M11 12h26v17H11z" fill="#12305c"/><path d="m15 17 3 3-3 3M21 24h6" stroke="#8fe3a6" stroke-width="2" fill="none"/><path d="M5 37h38v5H5z" fill="#cfc6b2" stroke="#4a4036" stroke-width="2"/></svg><span><b>BBS Games</b>Dial into 1985</span></a>
+  <a href="recognition"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m17 27-4 16 11-5 11 5-4-16z" fill="#2f7fc1"/><circle cx="24" cy="19" r="14" fill="#ffc534" stroke="#a86f00" stroke-width="2"/><path d="m24 10 2.7 5.6 6.1.8-4.5 4.2 1.2 6.1-5.5-3-5.5 3 1.2-6.1-4.5-4.2 6.1-.8z" fill="#fffdf6"/></svg><span><b>Say Thanks</b>Print an award</span></a>
+</div>
+<section class="in" id="bright" hidden><h2 id="gift" hidden>Somebody shared this with you</h2><div id="gave"></div><h2>Today’s bright spots</h2><p id="today"></p><div id="glow"></div></section>
+<h2 class="in" id="rest">More good news</h2>
 <nav aria-label="Topics"><div class="in row" id="topics"></div></nav>
 <p class="in" id="sunday" hidden><a href="#sunday">Five good stories by email every Sunday, free</a></p>
-<p class="in" id="games"><a href="paper">Good News Paper</a><a href="radio">Radio</a><a href="bbs">BBS Games</a><a href="recognition">Thank Somebody</a></p>
 <div class="in who"><h3>Newsmakers</h3><div class="row" id="who"></div></div>
 <main class="in">
   <div class="tools">
@@ -184,10 +197,35 @@ const pick=(label,on,go)=>{const b=el('button',{textContent:label,onclick(){save
 const main=()=>D.main||['people','animals','science','health'];let topicsOpen=false;
 function moreTopics(){const b=el('button',{id:'moreT',textContent:topicsOpen?'Fewer topics':'More topics',onclick(){topicsOpen=!topicsOpen;draw();$('moreT').focus()}});b.setAttribute('aria-expanded',topicsOpen);return b}
 
+// The three warmest stories lead the page: build.py gives each a warmth score, b. Different publishers, and no more than two on one topic.
+const old=i=>(Date.now()-new Date(i.n||i.d))/864e5, plainView=()=>!P.topic&&!P.who&&!q&&!savedView&&!topView;
+const kept=i=>i.v==='good'&&!i.m&&!P.offT.some(t=>inT(i,t))&&!P.offS.includes(i.src)&&!P.hide.includes(i.id)&&!P.mute.some(w=>hasWord(i,w));
+function warmest(){
+  const out=[], L=D.items.filter(kept), fits=i=>i.id!==gift&&!out.some(o=>o.pub===i.pub)&&out.filter(o=>o.topic===i.topic).length<2;
+  for(const i of [...L.filter(i=>i.b).sort((a,b)=>b.b+.3*b.r-.45*old(b)-a.b-.3*a.r+.45*old(a)),...best(L.filter(i=>!i.b))])if(out.length<3&&fits(i))out.push(i);
+  return out;
+}
+// A story somebody shared: /s/<id> sends people here with ?story=<id>. It is kept until the page has been drawn once, in case a new version loads.
+let gift='';try{gift=/^[a-z0-9]{6,40}$/.exec(new URLSearchParams(location.search).get('story')||sessionStorage.getItem('story')||'')?.[0]||'';if(gift)sessionStorage.setItem('story',gift)}catch{}
+let lead=[];
+function drawBright(){
+  const g=gift&&D.items.find(i=>i.id===gift);
+  lead=warmest();if(g)lead.push(g);
+  $('gift').hidden=!gift;if(gift)$('gift').textContent=g?'Somebody shared this with you':'That story has moved on, but there’s plenty more good news.';
+  $('gave').replaceChildren(...g?[card(g)]:[]);
+  $('glow').replaceChildren(...lead.filter(i=>i!==g).map(card));
+  const c={};for(const i of D.items)if(kept(i)&&old(i)<1)c[i.topic]=(c[i.topic]||0)+1;
+  const say={people:'people',animals:'animals',planet:'nature',science:'science',space:'space',health:'health',culture:'the arts',sports:'sports'}, W=Object.keys(c).filter(t=>say[t]).sort((a,b)=>c[b]-c[a]).slice(0,3).map(t=>say[t]), N=Object.values(c).reduce((a,b)=>a+b,0);
+  $('today').textContent=N>5&&W.length===3?`${N} good stories in the last day, mostly about ${W[0]}, ${W[1]} and ${W[2]}.`:'';
+  $('bright').hidden=!lead.length;try{sessionStorage.removeItem('story')}catch{}
+}
+new MutationObserver(()=>{clearTimeout(sayT);if($('say').textContent)sayT=setTimeout(()=>{$('say').textContent=''},/^(Searching|Hidden)/.test($('say').textContent)?15e3:6e3)}).observe($('say'),{childList:true});let sayT=0;
+
 function draw(){
   document.documentElement.style.setProperty('--big',P.size);
-  keep();L8=study();
+  keep();L8=study();drawBright();
   let L=shown();if(P.sort==='best'&&!savedView&&!topView&&!ufo())L=best(L);
+  if(plainView())L=L.filter(i=>!lead.includes(i));
   $('sort').hidden=ufo()||topView;$('note').hidden=!ufo()||savedView||topView;
   $('days').hidden=!topView;$('topBtn').setAttribute('aria-pressed',topView);
   for(const b of $('days').children)b.setAttribute('aria-pressed',+b.dataset.v===P.days);
@@ -276,18 +314,20 @@ function card(i){
   const isY=P.yes.some(s=>s.id===i.id);
   if(!savedView&&i.v!=='open')by.append(el('button',{textContent:(isY?'👍 Liked':'👍 Like')+(topView&&i.n?` (${i.n})`:''),onclick(){tell(i,!isY);P.yes=isY?drop(P.yes,i):add1(P.yes,i);$('say').textContent='';draw()}}));
   by.append(el('button',{textContent:'Share',onclick(e){share(i,e.target)}}));
-  if(!savedView)by.append(el('button',{textContent:i.v==='open'?'Not for me':'Not good news',onclick(){asking=asking===i.id?null:i.id;draw()}}));
+  if(!savedView){const b=el('button',{className:'dots',textContent:'⋯',onclick(){asking=asking===i.id?null:i.id;draw();document.getElementById('dots-'+i.id)?.focus({preventScroll:true})}});b.id='dots-'+i.id;b.setAttribute('aria-label','More choices for this story');b.setAttribute('aria-expanded',asking===i.id);by.append(b)}
   a.append(by);
   if(asking===i.id){
     const ws=[...new Set(i.t.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu)||[])].filter(w=>!/^(that|this|with|from|have|will|your|they|their|what|when|into|more|than|after|about|could|says)$/.test(w)).slice(0,8);
-    a.append(el('div',{className:'mute'},el('button',{textContent:i.v==='open'?'Hide this story':'Hide it and learn from it',onclick(){P.hide.push(i.id);if(i.v!=='open'){P.no=add1(P.no,i);P.yes=drop(P.yes,i)}asking=null;draw();undo(i)}}),'or mute every story with:',...ws.map(w=>el('button',{textContent:w,onclick(){P.hide.push(i.id);P.mute=[...new Set([...P.mute,w])];asking=null;panel();draw()}}))));
+    a.append(el('div',{className:'mute'},el('button',{textContent:i.v==='open'?'Hide this story':'Not good news',onclick(){P.hide.push(i.id);if(i.v!=='open'){P.no=add1(P.no,i);P.yes=drop(P.yes,i)}asking=null;draw();undo(i)}}),el('a',{href:'mailto:hello@andnowgoodnews.com?subject='+encodeURIComponent('A problem with a story')+'&body='+encodeURIComponent(`${i.t}\n${i.u}\n\nWhat’s wrong: `),textContent:'Report a problem'}),'or mute every story with:',...ws.map(w=>el('button',{textContent:w,onclick(){P.hide.push(i.id);P.mute=[...new Set([...P.mute,w])];asking=null;panel();draw()}}))));
   }
   return a;
 }
 async function share(i,b){
+  // The link opens this page with the story at the top. The headline there goes to the publisher.
+  const on=D.items.some(x=>x.id===i.id), url=on?'https://andnowgoodnews.com/s/'+i.id:safe(i.u), text=`${i.t} (${i.pub})`;
   try{
-    if(navigator.share)return await navigator.share({title:i.t,text:`${i.t} (found on And Now, Good News)`,url:safe(i.u)});
-    await navigator.clipboard.writeText(`${i.t}\n${i.u}`);b.textContent='Link copied';
+    if(navigator.share)return await navigator.share({title:i.t,text,url});
+    await navigator.clipboard.writeText(`${text}\n${url}`);b.textContent='Link copied';
   }catch(e){if(e?.name!=='AbortError')b.textContent='Could not share'}
 }
 function undo(i){
@@ -298,7 +338,7 @@ function panel(){
   for(const b of $('size').children)b.setAttribute('aria-pressed',b.dataset.v===P.size);
   const W=[...study()].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])), any=P.no.length+P.yes.length+P.seen.length+P.saved.length;
   const chips=(id,L)=>{$(id).replaceChildren(...L.slice(0,20).map(([w])=>{const b=el('button',{className:'chip',textContent:w+' ×',onclick(){P.ok=[...new Set([...P.ok,w])];panel();draw()}});b.setAttribute('aria-label','Forget '+w);return b}));$(id+'H').hidden=!L.length};
-  $('learnN').textContent=W.length?'Top picks uses these. Tap one to forget it.':any?'Nothing in common yet. It needs a few more taps on similar stories.':'Tap 👍 or “Not good news” under a few stories. Saving and opening stories count as liking them too. What it learns stays on this device.';
+  $('learnN').textContent=W.length?'Top picks uses these. Tap one to forget it.':any?'Nothing in common yet. It needs a few more taps on similar stories.':'Tap 👍 under a few stories, or tap the three dots and choose “Not good news”. Saving and opening stories count as liking them too. What it learns stays on this device.';
   chips('ups',W.filter(x=>x[1]>0));chips('downs',W.filter(x=>x[1]<0));
   $('forget').hidden=!(P.no.length+P.yes.length+P.seen.length+P.ok.length);
   for(const b of $('strict').children)b.setAttribute('aria-pressed',b.dataset.v===P.level);

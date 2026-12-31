@@ -398,6 +398,15 @@ class Rules(unittest.TestCase):
         self.assertEqual(build.main_topics(["space", "sports", "madeup", "other", "health"], L), ["space", "health", "people", "animals"])
         self.assertEqual(build.main_topics(["space", "space"], L)[:1], ["space"])
 
+class Glow(unittest.TestCase):
+    def test_warm_beats_dry(self):
+        warm = ["Lost in the Woods, A Trail of Hotdogs Brought a Woman's Beloved Dog Home", "Foster puppies take field trips to an assisted living home for snuggles", "Stranger donates kidney to teacher he never met"]
+        dry = ["Here's to a Year of Innovating Interestingly", "K9s for Warriors celebrates the signing of SAVES Act to expand service dog access", "10 Things That Went Right in 2026", "New study could help patients with cancer"]
+        self.assertGreater(min(map(build.glow, warm)), 1.9); self.assertLess(max(map(build.glow, dry)), 1)
+    def test_share_page_is_safe(self):
+        p = build.share_page({"id": "ab12", "t": 'A "good" <b>day</b>', "u": "https://a.org/?x=1&y=2", "pub": "A & B"})
+        self.assertNotIn("<b>day", p); self.assertIn("/?story=ab12", p); self.assertIn("noindex", p)
+
 class Quotes(unittest.TestCase):
     def test_closing_quote_is_kept(self):
         for q in ('It is known as "foxfire." The glow is faint.', 'She called it “unforgettable.” Then she left.'):

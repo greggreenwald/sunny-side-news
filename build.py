@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Fetch every source, keep the good news, write the site's data and RSS feeds.
 Standard library only. Usage: python build.py [output folder]"""
-import collections, concurrent.futures as cf, datetime as dt, email.utils, gzip, hashlib, html, json, os, re, sys
+import collections, concurrent.futures as cf, datetime as dt, email.utils, gzip, hashlib, html, json, os, re, shutil, sys
 import urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
-from goodnews import GIVING, JUNK, ONLY, PROMO, gentle_bond, grim, is_animal, judge, mild, topic_of, warm_animal
+from goodnews import GIVING, JUNK, glow, ONLY, PROMO, gentle_bond, grim, is_animal, judge, mild, topic_of, warm_animal
 import ufo
 
 ROOT = Path(__file__).parent
@@ -375,6 +375,8 @@ def collect(results, people=(), scorer=None):
             row["s"] = shorten(re.sub(r"^" + re.escape(row["t"]) + r"[\s\-:|]*", "", trim(raw)), gentle=True) if any(map(grim, sentences(row["s"]))) else row["s"]
         if verdict == "good" and ((mild(row["t"], row["s"], row["topic"]) and not (row["topic"] == "sports" and kind[row["src"]]["trust"] == 2)) or kind[row["src"]].get("voice") or (NOW - when(row.get("n") or row["d"])).days >= MAX_AGE_DAYS):
             row["m"] = 1        # shown under its own topic, not in All good news
+        if verdict == "good" and not row.get("m") and row["topic"] != "ai" and glow(row["t"]) >= 1:
+            row["b"] = glow(row["t"])       # warm enough to lead the page
         if verdict == "neutral" and kind[row["src"]].get("good_only"):
             continue
         (held if verdict == "bad" else kept).append(row)
@@ -413,6 +415,13 @@ def plain(rows):
     link = lambda r: f'<a href="{html.escape(r["u"])}">{html.escape(r["t"])}</a>' if r["u"].startswith(("https://", "http://")) else html.escape(r["t"])
     return (f'<div class="plain"><p>And Now, Good News gathers real stories from dozens of publishers every hour and shows the good ones. Today’s good news, {NOW.strftime("%B %-d, %Y")}:</p>'
             + "".join(f'<article><h2>{link(r)}</h2>{"<p>" + html.escape(r["s"]) + "</p>" if r["s"] else ""}<p>{html.escape(r["pub"])}, <time datetime="{html.escape(r["d"])}">{r["d"][:10]}</time></p></article>' for r in rows) + "</div>")
+
+def share_page(r):
+    """A shared link: other apps read the headline from it, and people go on to the page with that story at the top."""
+    t, u, to = html.escape(r["t"]), html.escape(r["u"]), f'/?story={r["id"]}&from=share'
+    return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{t}</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            f'<meta property="og:type" content="website"><meta property="og:site_name" content="And Now, Good News"><meta property="og:title" content="{t}"><meta property="og:description" content="From {html.escape(r["pub"])}. Shared from And Now, Good News: free, with no ads."><meta property="og:url" content="https://andnowgoodnews.com/s/{r["id"]}"><meta property="og:image" content="https://andnowgoodnews.com/header.jpg"><meta name="twitter:card" content="summary_large_image">'
+            f'<script>location.replace("{to}")</script></head><body style="font:18px/1.6 system-ui;margin:24px"><p><a href="{u}">{t}</a><br>{html.escape(r["pub"])}</p><p><a href="/">See today’s good news</a></p></body></html>')
 
 SHELVES = (("Good-news publishers", "Good news and communities"), ("Small towns", "Small-town news"), ("Science", "Science and space"), ("Health", "Health"), ("Nature", "Animals and nature"),
            ("Arts and music", "Arts and music"), ("Sports", "Sports"), ("World news", "Around the country and the world"), ("AI", "Artificial intelligence"), ("UFOs and paranormal", "UFOs"))
@@ -457,6 +466,9 @@ def main(out):
                        "people": [{k: p[k] for k in ("id", "name", "topic")} for p in people],
                        "held": len(held), "ai": ai, "items": kept})
     dump("held.json", held)
+    shared = out / "s"; shutil.rmtree(shared, ignore_errors=True); shared.mkdir()
+    for r in kept:
+        (shared / f'{r["id"]}.html').write_text(share_page(r))
     good = [r for r in kept if r["v"] == "good" and not r.get("m")]
     send = lambda rows: [r for r in rows if not r.get("w")]
     top = sorted(good, key=lambda r: r["r"] - .28 * (NOW - dt.datetime.fromisoformat(r["d"].replace("Z", "+00:00"))).total_seconds() / 86400, reverse=True)
