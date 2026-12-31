@@ -398,6 +398,11 @@ class Rules(unittest.TestCase):
         self.assertEqual(build.main_topics(["space", "sports", "madeup", "other", "health"], L), ["space", "health", "people", "animals"])
         self.assertEqual(build.main_topics(["space", "space"], L)[:1], ["space"])
 
+class Quotes(unittest.TestCase):
+    def test_closing_quote_is_kept(self):
+        for q in ('It is known as "foxfire." The glow is faint.', 'She called it “unforgettable.” Then she left.'):
+            self.assertEqual(" ".join(build.sentences(q)), q)
+
 class Shelf(unittest.TestCase):
     def test_every_source_is_listed(self):
         S = __import__("json").loads((build.ROOT / "sources.json").read_text())["sources"]; page = build.shelf(S)

@@ -165,7 +165,7 @@ PLUG = re.compile(r"https?://|metatrends 10|summary (here|of this episode)|can['
 ABBR = re.compile(r"(\b(Dr|Mr|Mrs|Ms|St|Prof|Jr|Sr|vs|No|Inc|Co|Gov|Sen|Rep|Gen|Lt|Mt|Jan|Feb|Aug|Sept|Oct|Nov|Dec|approx|e\.g|i\.e)|\b[A-Z])\.$")
 def sentences(s):
     out = []
-    for part in re.split(r"(?<=[.!?…])[\"”’)]*\s+(?=[A-Z0-9\"“‘(])", s):
+    for part in re.split(r"(?:(?<=[.!?…])|(?<=[.!?…][\"”’)]))\s+(?=[A-Z0-9\"“‘(])", s):
         if out and ABBR.search(out[-1]):
             out[-1] += " " + part
         else:
