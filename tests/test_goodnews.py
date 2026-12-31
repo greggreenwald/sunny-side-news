@@ -392,6 +392,11 @@ class Rules(unittest.TestCase):
         x = build.rss("T", [r])
         self.assertNotIn("they wrote", x); self.assertIn("<description>Paper</description>", x)
 
+    def test_lifted(self):
+        rows = [{"id": i, "v": v, "r": 1.5} for i, v in (("a", "good"), ("b", "good"), ("c", "good"), ("d", "neutral"), ("e", "good"))]
+        build.lifted(rows, {"a": .12, "b": 9, "d": .2, "e": "x"})
+        self.assertEqual([r["r"] for r in rows], [1.62, 1.8, 1.5, 1.5, 1.5])
+
     def test_main_topics(self):
         L = [{"v": "good", "topic": t} for t in ("people", "space", "science", "health", "animals") for _ in range(6)] + [{"v": "good", "topic": "sports"}]
         self.assertEqual(build.main_topics([], L), ["people", "animals", "science", "health"])

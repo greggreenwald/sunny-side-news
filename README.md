@@ -35,6 +35,8 @@ Publishers whose rules say no to AI (`"no_ai": true` in `sources.json`) are judg
 
 Topics, sources, muted words, follows and saved stories are changed on the page and stay on that phone. The page also learns there (`site/learn.js`): in best-first order, stories like the ones you liked, saved or opened move up, and stories like the ones you marked "Not good news" move down.
 
+Stories that several readers like or open also move up a little for everyone: at least three likes or eight devices, and never by more than about a day of freshness (`lift` in the counter's `stats.js`, `lifted` in `build.py`).
+
 ## Most liked (optional)
 
 The "Most liked" button needs a shared count of everyone's thumbs up. `votes/` holds a small counter for a free Cloudflare account:

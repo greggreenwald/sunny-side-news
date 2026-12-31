@@ -31,12 +31,20 @@ def main_topics(ranked, items, n=4):
     return (good + [t for t in MAIN if t not in good])[:n]
 
 def ranked():
-    # Our own counter gives only the order, never the numbers. Without it, the usual four are shown.
+    """What readers like, from our own counter: the order of topics, and a small lift for some stories. Without it, the usual order stands."""
     try:
-        return [t for t in json.loads(get("https://go.andnowgoodnews.com/popular"))["topics"] if isinstance(t, str)]
+        x = json.loads(get("https://go.andnowgoodnews.com/popular"))
+        return [t for t in x["topics"] if isinstance(t, str)], x.get("lift") or {}
     except Exception as e:
-        print(f"No topic ranking, using the usual buttons: {type(e).__name__}")
-        return []
+        print(f"No word on what readers like, using the usual order: {type(e).__name__}")
+        return [], {}
+
+def lifted(rows, lift):
+    """Stories several readers liked or opened move up a little, never by more than about a day's worth of freshness."""
+    for r in rows:
+        n = lift.get(r["id"])
+        if r["v"] == "good" and isinstance(n, (int, float)) and n > 0:
+            r["r"] = round(r["r"] + min(n, .3), 2)
 
 def clean(s):
     s = re.sub(r"<[^>]+>", " ", html.unescape((s or "").replace("and#039;", "'")))
@@ -460,9 +468,10 @@ def main(out):
         print(f"{s['name']:<28}{s['how']:<17}good {s['good']:>3}  neutral {s['neutral']:>3}  held {s['bad']:>3}  {s['err']}")
     if not kept:
         sys.exit("No stories at all: keeping the last published version.")
+    topics, lift = ranked(); lifted(kept, lift)
     dump = lambda name, x: (out / name).write_text(json.dumps(x, ensure_ascii=False, separators=(",", ":")))
     page = hashlib.sha1(b"".join((ROOT / "site" / f).read_bytes() for f in ("index.html", "learn.js"))).hexdigest()[:10]
-    dump("news.json", {"page": page, "built": NOW.strftime("%Y-%m-%dT%H:%M:%SZ"), "topics": TOPIC_NAMES, "main": main_topics(ranked(), kept), "sources": [s for s in status if s["group"] != "Newsmakers"],
+    dump("news.json", {"page": page, "built": NOW.strftime("%Y-%m-%dT%H:%M:%SZ"), "topics": TOPIC_NAMES, "main": main_topics(topics, kept), "sources": [s for s in status if s["group"] != "Newsmakers"],
                        "people": [{k: p[k] for k in ("id", "name", "topic")} for p in people],
                        "held": len(held), "ai": ai, "items": kept})
     dump("held.json", held)

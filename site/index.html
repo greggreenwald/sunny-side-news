@@ -172,6 +172,8 @@ const brief=i=>({id:i.id,t:i.t,s:i.s,pub:i.pub,topic:i.topic});
 const add1=(a,i)=>[brief(i),...a.filter(x=>x.id!==i.id)], drop=(a,i)=>a.filter(x=>x.id!==i.id);
 // Liked and saved stories count in full, opened ones less than half. Each story counts once.
 const study=()=>{const y=new Map();for(const i of P.seen)y.set(i.id,{...i,w:.4});for(const i of [...P.saved,...P.yes])y.set(i.id,{...i,w:1});for(const i of P.no)y.delete(i.id);return LEARN.study(P.no,[...y.values()],all(),P.ok)};
+// Only the first open on this device is marked as one, so nobody can lift a story by tapping it over and over. No id is sent.
+const opened=i=>{const f=P.seen.some(x=>x.id===i.id)?0:1;P.seen=add1(P.seen,i);keep();window.count?.({o:i.id,f})};
 const flip=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
 const ago=d=>{const m=(Date.now()-new Date(d))/6e4;return m<60?Math.max(1,Math.round(m))+' min ago':m<1440?Math.round(m/60)+' hr ago':Math.round(m/1440)+(m<2160?' day ago':' days ago')};
 const hasWord=(i,w)=>(' '+(i.t+' '+i.s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ')+' ').includes(' '+w+' ');
@@ -309,7 +311,7 @@ function homeHelp(){
 }
 function card(i){
   const a=el('article'), isS=P.saved.some(s=>s.id===i.id);
-  a.append(el('h2',{},el('a',{href:safe(i.u),target:'_blank',rel:'noopener noreferrer',textContent:i.t,onclick(){P.seen=add1(P.seen,i);keep();window.count?.({o:i.id})},onauxclick(e){if(e.button===1){P.seen=add1(P.seen,i);keep();window.count?.({o:i.id})}}})));
+  a.append(el('h2',{},el('a',{href:safe(i.u),target:'_blank',rel:'noopener noreferrer',textContent:i.t,onclick(){opened(i)},onauxclick(e){if(e.button===1){opened(i)}}})));
   if(i.s)a.append(el('p',{textContent:i.s}));
   const by=el('div',{className:'by'},el('span',{textContent:`${i.pub}${i.also?.length?` and ${i.also.length} more`:''}, ${ago(i.d)}`,title:(i.also||[]).join(', ')}));
   by.append(el('button',{textContent:isS?'Saved':'Save',onclick(){if(!isS)window.count?.({o:i.id,x:'save'});P.saved=isS?P.saved.filter(s=>s.id!==i.id):[i,...P.saved];draw()}}));
