@@ -40,9 +40,9 @@ nav{background:var(--bg);border-bottom:1px solid var(--line)}
 #topics{flex-wrap:wrap;overflow:visible}#moreT{background:none;border:1.5px solid var(--line)}#sunday{margin-block:10px 0;font-weight:600}#sunday a{color:var(--act);display:inline-block;padding:4px 0}
 #hello{margin-block:12px 0;color:var(--soft)}#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-block:12px 0}
 #tiles a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--field);color:var(--dim);text-decoration:none;font-size:14px;line-height:1.3}#tiles a:hover b{text-decoration:underline}
-#tiles svg{width:40px;height:40px;flex:none}#tiles b{display:block;color:var(--ink);font-size:16px}
-#bright{margin-top:22px}#bright>h2,#rest{font-size:19px;color:var(--act)}#rest{margin-block:30px 0}nav{border-top:0}#today{margin:4px 0 0;color:var(--dim);font-size:15px}#today:empty,#gave:empty{display:none}#gave{margin-bottom:26px}
-@media(max-width:760px){#tiles{grid-template-columns:1fr 1fr;gap:8px}#tiles a{padding:9px 10px;gap:8px;font-size:13px}#tiles b{font-size:15px}#tiles svg{width:34px;height:34px}}
+#tiles svg{width:40px;height:40px;flex:none}#tiles #vil{grid-column:1/-1}#tiles #vil svg{width:88px;height:44px}#tiles b{display:block;color:var(--ink);font-size:16px}
+#bright{margin-top:22px}#bright>h2,#rest{font-size:19px;color:var(--act)}#rest{margin-block:30px 0}nav{border-top:0}#today{margin:4px 0 0;color:var(--dim);font-size:15px}#today:empty,#gave:empty{display:none}#gave{margin-bottom:26px}.tip{margin:0;color:var(--dim);font-size:15px}#gave article{border-bottom:0;padding-bottom:4px}
+@media(max-width:760px){#tiles{grid-template-columns:1fr 1fr;gap:8px}#tiles a{padding:9px 10px;gap:8px;font-size:13px}#tiles b{font-size:15px}#tiles svg{width:34px;height:34px}#tiles #vil svg{width:76px;height:38px}}
 details.g{border-bottom:1px solid var(--line)}details.g summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}details.g summary::after{content:"+";margin-left:auto;font-size:22px;color:var(--dim)}details.g[open] summary::after{content:"–"}
 .row button,.chip{flex:none;background:var(--field);font-weight:600}
 [aria-pressed=true]{background:var(--ink)!important;color:var(--bg)}
@@ -88,12 +88,13 @@ form button{background:var(--ink);color:var(--bg);font-weight:600}
 <header class="top">
   <div class="in"><h1>And Now, <span style="white-space:nowrap">Good News</span></h1><p><span id="lede">Gathering today’s good news…</span><a id="why" href="about">Why I made this</a> <button id="again" hidden>Refresh</button></p></div>
 </header>
-<p class="in" id="hello">Good news, an old radio, games and a little kindness. Free, with no ads.</p>
+<p class="in" id="hello">Good news, old radio and games. Free, no ads.</p>
 <div class="in" id="tiles">
   <a href="paper"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 10h30v26a4 4 0 0 0 4 4H11a4 4 0 0 1-4-4z" fill="#fffdf6" stroke="#4a4036" stroke-width="2"/><path d="M37 18h5v18a4 4 0 0 1-5 4z" fill="#e9dfc8" stroke="#4a4036" stroke-width="2"/><path d="M12 16h20" stroke="#4a4036" stroke-width="3"/><path d="M12 22h8v8h-8z" fill="#ffb829"/><path d="M23 23h9M23 27h9M12 34h20" stroke="#8a7d6b" stroke-width="2"/></svg><span><b>The Paper</b>Print and share</span></a>
   <a href="radio"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 41V22a16 16 0 0 1 32 0v19z" fill="#8a4b22" stroke="#4d2710" stroke-width="2"/><path d="M14 27v-6a10 10 0 0 1 20 0v6z" fill="#e3c178"/><path d="M19 27V13M24 27V11M29 27V13" stroke="#6b3a19" stroke-width="2"/><path d="M14 30h20v3H14z" fill="#ffe3a0"/><circle cx="17" cy="37" r="2.2" fill="#ffe3a0"/><circle cx="31" cy="37" r="2.2" fill="#ffe3a0"/></svg><span><b>The Radio</b>Turn the dial</span></a>
   <a href="bbs"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 8h34v25H7z" fill="#cfc6b2" stroke="#4a4036" stroke-width="2"/><path d="M11 12h26v17H11z" fill="#12305c"/><path d="m15 17 3 3-3 3M21 24h6" stroke="#8fe3a6" stroke-width="2" fill="none"/><path d="M5 37h38v5H5z" fill="#cfc6b2" stroke="#4a4036" stroke-width="2"/></svg><span><b>BBS Games</b>Dial into 1985</span></a>
   <a href="recognition"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="m17 27-4 16 11-5 11 5-4-16z" fill="#2f7fc1"/><circle cx="24" cy="19" r="14" fill="#ffc534" stroke="#a86f00" stroke-width="2"/><path d="m24 10 2.7 5.6 6.1.8-4.5 4.2 1.2 6.1-5.5-3-5.5 3 1.2-6.1-4.5-4.2 6.1-.8z" fill="#fffdf6"/></svg><span><b>Say Thanks</b>Print an award</span></a>
+  <a href="village" id="vil"><svg viewBox="0 0 96 48" aria-hidden="true"><path d="M0 40q24 -12 48 -5t48 -3v16H0z" fill="#7fb86a"/><path d="M6 22h22v20H6z" fill="#b9543f"/><path d="M3 23 17 11l14 12z" fill="#7f3527"/><path d="M13 31h8v11h-8z" fill="#ffdf8a"/><path d="M36 20h26v22H36z" fill="#fdf6e6"/><path d="M32 21 49 7l17 14z" fill="#3f7f8c"/><path d="M45 30h8v12h-8z" fill="#2c5f6a"/><path d="M70 24h20v18H70z" fill="#4e5a8c"/><path d="M68 20h24v5H68z" fill="#333c66"/><path d="M74 29h6v6h-6zM83 31h5v11h-5z" fill="#ffdf8a"/></svg><span><b>Walk around the Village</b>See who else is here and say hello</span></a>
 </div>
 <section class="in" id="bright" hidden><h2 id="gift" hidden>Somebody shared this with you</h2><div id="gave"></div><h2>Today’s bright spots</h2><p id="today"></p><div id="glow"></div></section>
 <h2 class="in" id="rest">More good news</h2>
@@ -212,7 +213,7 @@ function drawBright(){
   const g=gift&&D.items.find(i=>i.id===gift);
   lead=warmest();if(g)lead.push(g);
   $('gift').hidden=!gift;if(gift)$('gift').textContent=g?'Somebody shared this with you':'That story has moved on, but there’s plenty more good news.';
-  $('gave').replaceChildren(...g?[card(g)]:[]);
+  $('gave').replaceChildren(...g?[card(g),el('p',{className:'tip',textContent:`Tap the headline to read it at ${g.pub}.`})]:[]);
   $('glow').replaceChildren(...lead.filter(i=>i!==g).map(card));
   const c={};for(const i of D.items)if(kept(i)&&old(i)<1)c[i.topic]=(c[i.topic]||0)+1;
   const say={people:'people',animals:'animals',planet:'nature',science:'science',space:'space',health:'health',culture:'the arts',sports:'sports'}, W=Object.keys(c).filter(t=>say[t]).sort((a,b)=>c[b]-c[a]).slice(0,3).map(t=>say[t]), N=Object.values(c).reduce((a,b)=>a+b,0);

@@ -96,6 +96,9 @@ Open the counter's own address to see whether the newsletter is on or what it st
 ## The top of the page
 The three "bright spots" are the warmest good stories, from different publishers. `glow()` in `goodnews.py` scores each headline by word rules: up for rescues, homecomings, kindness and animals, down for laws, studies, lists and hard subjects. Shared links go to `/s/<id>`, small pages made at each build that carry the headline for link previews and then open the home page with that story on top.
 
+## The Village
+`site/village.html` is a drawn town that visitors walk around in together. Each building opens a feature: `PLACES` holds the buildings, `SAY` the lines people can speak (add new ones at the end, because only the numbers are sent). The visitor's own clock sets day and night, the season and the holiday lights. To look ahead, open `village?month=12&day=31&hour=22`. The live part is `village.js` in the likes repository, and it stores nothing. If it is down, the town still works for one.
+
 ## Sources page
 `site/sources.html` lists every publisher we read. `build.py` fills in the list from `sources.json` at each publish, so there is nothing to keep up by hand. A source whose front page is not simply the address of its feed has a `"home"` setting.
 
