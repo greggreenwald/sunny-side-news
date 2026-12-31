@@ -111,7 +111,6 @@ async function news(){
 // ---- The back: the same joke as the website, a puzzle and a small kindness. New every day, the same for everyone.
 let seed=DAY*7919;const rnd=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}, any=a=>a[Math.floor(rnd()*a.length)];
 const WORDS='SUNSHINE NEIGHBOR LAUGHTER KINDNESS FRIEND GARDEN PICNIC PUPPY KITTEN SUNRISE MUSIC DANCING FAMILY WELCOME HELPING SMILE HOPEFUL BLOSSOM RAINBOW PORCH COOKIES APPLE PIE LEMONADE SUMMER HAMMOCK FIDDLE MELODY LIBRARY POSTCARD LETTER HOMEMADE BISCUIT GRANDMA GRANDPA HARVEST MEADOW ROBIN CARDINAL BLUEBIRD MAPLE LIGHTHOUSE CAMPFIRE FISHING BASEBALL CAROUSEL BALLOON QUILT CANDLE PANCAKES TEACUP DAISY SUNFLOWER TULIP HONEY PEACHES RIVER CANOE SPARROW CHERRY GENTLE THANKS CHEERFUL BRAVE'.split(' ').filter(w=>w.length>4&&w.length<10);
-const DEEDS=['Call somebody you haven’t talked to in a year.','Write a thank-you note to a teacher you still remember.','Let somebody go ahead of you in line.','Tell a cook the meal was good.','Wave at the mail carrier, and learn their name.','Leave a kind note where somebody will find it.','Ask an older friend what they were like at sixteen, and listen.','Take a neighbor’s trash can up from the curb.','Send a photograph to somebody who is in it.','Give away a book you loved.','Say hello first, all day long.','Tell somebody what they do well.','Share a recipe, and the story that goes with it.','Feed the birds, and sit a while.','Tell a child about something you built.','Thank somebody whose work is easy to miss.','Teach somebody a card game.','Forgive a small thing before supper.','Make one extra helping and give it away.','Hold the door, and mean it.','Play somebody their favorite song.','Write down one good thing that happened today.','Return something you borrowed.','Sit with somebody who is eating alone.','Ask “How are you?” and wait for the real answer.','Tell a good joke badly. It works just as well.','Pick up one piece of litter.','Tell somebody you are proud of them.','Water a plant that isn’t yours.','Save this paper, and pass it to the next person.','Remember somebody out loud today.'];
 function puzzle(){
   const S=11;
   for(;;){
@@ -132,8 +131,8 @@ function puzzle(){
 const [G,LIST]=puzzle();
 $('grid').append(...G.map(r=>el('tr',{},...r.map(c=>el('td',{textContent:c})))));
 $('words').append(...LIST.map(w=>el('li',{textContent:w})));
-$('deed').textContent=DEEDS[DAY%DEEDS.length];
 async function smile(){
+  try{const L=await(await fetch('deeds.json')).json();$('deed').textContent=L[DAY%L.length]}catch{$('deed').textContent='Tell somebody what they do well.'}
   try{const J=await(await fetch('jokes.json')).json();
     for(let k=0;k<J.length;k++){const[a,b]=J[(DAY*17+k)%J.length];$('joke').textContent=a;$('punch').textContent=b;if($('back').scrollHeight<=$('back').clientHeight)return}
   }catch{$('joke').parentElement.remove()}
@@ -145,6 +144,6 @@ const trim=()=>{while(over()&&shown.length>1){shown.pop();put()}};
 Promise.race([document.fonts?.ready,new Promise(r=>setTimeout(r,2000))]).then(async()=>{await Promise.all([news(),smile()]);document.fonts?.ready.then(trim)});
 </script>
 <script src="count.js" defer></script>
-<p class="also">More to enjoy: <a href="/village">The Village</a> · <a href="/">Today’s good news</a> · <a href="/radio">Good News Radio</a> · <a href="/bbs">BBS Games</a> · <a href="/recognition">Thank Somebody</a> · <a href="/#sunday">Sunday email</a></p>
+<p class="also">More to enjoy: <a href="/village">The Village</a> · <a href="/coffee">Coffee Shop</a> · <a href="/">Today’s good news</a> · <a href="/radio">Good News Radio</a> · <a href="/bbs">BBS Games</a> · <a href="/recognition">Thank Somebody</a> · <a href="/#sunday">Sunday email</a></p>
 </body>
 </html>

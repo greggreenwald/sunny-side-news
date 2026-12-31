@@ -99,6 +99,9 @@ The three "bright spots" are the warmest good stories, from different publishers
 ## The Village
 `site/village.html` is a drawn town that visitors walk around in together. Each building opens a feature: `PLACES` holds the buildings, `SAY` the lines people can speak (add new ones at the end, because only the numbers are sent). The visitor's own clock sets day and night, the season and the holiday lights. To look ahead, open `village?month=12&day=31&hour=22`. The live part is `village.js` in the likes repository, and it stores nothing. If it is down, the town still works for one.
 
+## The Coffee Shop
+`site/coffee.html` is a five-minute mix: three stories, a joke, three mixed-up words and one good turn. Everything but the words comes from `radio.json`, so the newsman can read it aloud and publishers who want no AI are never in it. `site/deeds.json` holds the good turns, shared with the paper. The rain and the fire are made in the browser.
+
 ## Sources page
 `site/sources.html` lists every publisher we read. `build.py` fills in the list from `sources.json` at each publish, so there is nothing to keep up by hand. A source whose front page is not simply the address of its feed has a `"home"` setting.
 

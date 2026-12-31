@@ -23,6 +23,9 @@ LINES = {   # said between the stories; the page asks for them by name
     "science": "And now, news from the world of science.", "health": "And now, good news about your health.", "arts": "And now, music, art, and the things people make.",
     "sports": "And now, the good side of sports.", "smiles": "And now, a word from nobody important. Here are today's smiles.",
     "joke1": "And now, folks, a smile.", "joke2": "Here's one for you, folks.", "joke3": "Stop me if you've heard this one.",
+    # The Coffee Shop's own lines
+    "cmorning": "Good morning, friend. Pull up a chair.", "cafternoon": "Good afternoon, friend. Pull up a chair.", "cevening": "Good evening, friend. Pull up a chair.",
+    "cpuzzle": "And now, a small puzzle. Take your time. I'll wait.", "cdeed": "And here is one good turn for today.", "cbye": "And that is the last of the cup. Thank you for stopping in.",
     "bye": "And that is the good news, for now. Thank you for listening. Go and do somebody a good turn. Good night, and good cheer."}
 TICKER = {"front", "people", "animals", "science", "health", "arts", "sports"}     # these open with the sound of a newsroom teletype
 
@@ -39,7 +42,7 @@ def on_air(rows, now):
         if not (40 < len(s) < 230 and start[s[:60]] < 2 and re.search(r"[.!][”\"’')]*$", s) and not re.search(r"^(I|We|Welcome|Our|My|If you)\b|\bI\b|subscribe", s)):
             s = ""
         age = (now - dt.datetime.fromisoformat(r["d"].replace("Z", "+00:00"))).total_seconds() / 86400
-        out.append(({"id": r["id"], "t": r["t"], "s": s, "u": r["u"], "pub": r["pub"], "topic": r["topic"], **({"a": 1} if r.get("a") else {})}, r["r"] + .35 * r.get("b", 0) - .28 * age))
+        out.append(({"id": r["id"], "t": r["t"], "s": s, "u": r["u"], "pub": r["pub"], "topic": r["topic"], **({k: r[k] for k in "ab" if r.get(k)})}, r["r"] + .35 * r.get("b", 0) - .28 * age))
     return [r for r, _ in sorted(out, key=lambda x: -x[1])]
 
 def spread(rows, n):
@@ -53,6 +56,16 @@ def spread(rows, n):
 def stations(rows):
     yes = {"front": rows, **{k: [r for r in rows if r["topic"] in t or k == "animals" and r.get("a")] for k, t in STATIONS.items()}}
     return {k: spread(v, 12) for k, v in yes.items()}
+
+def warmest(rows, now):
+    """For the Coffee Shop: the stories that warm you up, freshest and kindest first, no publisher or topic taking over a cup."""
+    age = lambda r: (now - dt.datetime.fromisoformat(r["d"].replace("Z", "+00:00"))).total_seconds() / 86400
+    left, out = sorted((r for r in rows if r.get("b")), key=lambda r: .45 * age(r) - r["b"]), []
+    while left and len(out) < 12:
+        cup = out[len(out) // 3 * 3:]       # the stories already in this cup
+        nxt = next((r for r in left if r["pub"] not in [o["pub"] for o in cup] and [o["topic"] for o in cup].count(r["topic"]) < 2), left[0])
+        out.append(nxt); left.remove(nxt)
+    return out
 
 def spoken(t):
     """Writing turned into something a voice can read."""
@@ -131,16 +144,18 @@ def record(jobs, out):
 
 def main(out):
     out = Path(out); rows = json.loads((out / "news.json").read_text())["items"]; jokes = json.loads((ROOT / "site" / "jokes.json").read_text())
-    plan = stations(on_air(rows, dt.datetime.now(dt.timezone.utc)))
+    now = dt.datetime.now(dt.timezone.utc); fit = on_air(rows, now)
+    dates = {r["id"]: r["d"] for r in rows}; plan = {**stations(fit), "coffee": warmest([{**r, "d": dates[r["id"]]} for r in fit], now)}
     job = lambda text, keys=False, rest=.7: (name(text + (" #ticker" if keys else "") + f" #{rest}"), text, keys, rest)
     lines = {k: job(v, k in TICKER, .3) for k, v in LINES.items()}
     stories = {r["id"]: (r, job(script(r))) for i in range(12) for v in plan.values() for r in v[i:i + 1]}     # the top of every station first
     fun = [(job(spoken(a), rest=.6), job(spoken(b), rest=1.0)) for a, b in jokes]
-    jobs = list(dict.fromkeys(list(lines.values()) + [j for _, j in list(stories.values())[:30]] + [x for f in fun[:12] for x in f] + [j for _, j in stories.values()] + [x for f in fun for x in f]))
+    deeds = [(d, job(spoken(d), rest=.9)) for d in json.loads((ROOT / "site" / "deeds.json").read_text())]
+    jobs = list(dict.fromkeys(list(lines.values()) + [j for _, j in list(stories.values())[:30]] + [x for f in fun[:12] for x in f] + [j for _, j in stories.values()] + [j for _, j in deeds] + [x for f in fun for x in f]))
     have = record(jobs, out); clip = lambda j: j[0] if j[0] in have else ""
     (out / "radio.json").write_text(json.dumps({
         "stories": {i: {**r, "f": clip(j)} for i, (r, j) in stories.items()}, "stations": {k: [r["id"] for r in v] for k, v in plan.items()},
-        "lines": {k: {"t": LINES[k], "f": clip(j)} for k, j in lines.items()}, "jokes": [[a, b, clip(x), clip(y)] for (a, b), (x, y) in zip(jokes, fun)]}, ensure_ascii=False, separators=(",", ":")))
+        "lines": {k: {"t": LINES[k], "f": clip(j)} for k, j in lines.items()}, "jokes": [[a, b, clip(x), clip(y)] for (a, b), (x, y) in zip(jokes, fun)], "deeds": [[d, clip(j)] for d, j in deeds]}, ensure_ascii=False, separators=(",", ":")))
 
 if __name__ == "__main__":
     main(sys.argv[1] if len(sys.argv) > 1 else ROOT / "site")

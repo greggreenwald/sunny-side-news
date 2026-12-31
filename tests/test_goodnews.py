@@ -1,4 +1,4 @@
-import sys, unittest, datetime as dt
+import json, re, sys, unittest, datetime as dt
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from goodnews import judge, topic_of, GIVING, warm_animal as goodnews_warm
@@ -397,6 +397,19 @@ class Rules(unittest.TestCase):
         self.assertEqual(build.main_topics([], L), ["people", "animals", "science", "health"])
         self.assertEqual(build.main_topics(["space", "sports", "madeup", "other", "health"], L), ["space", "health", "people", "animals"])
         self.assertEqual(build.main_topics(["space", "space"], L)[:1], ["space"])
+
+class Coffee(unittest.TestCase):
+    def test_words_and_deeds(self):
+        words = json.loads(re.search(r"const WORDS=(\[.*?\]);\n", (build.ROOT / "site/coffee.html").read_text())[1])
+        self.assertEqual(len(words) % 3, 0); self.assertTrue(all(re.fullmatch("[A-Z]{5,8}", w) and w.lower() not in c.lower() for w, c in words))
+        self.assertGreater(len(json.loads((build.ROOT / "site/deeds.json").read_text())), 27)
+
+class Cup(unittest.TestCase):
+    def test_each_cup_is_mixed_and_warm(self):
+        now = dt.datetime(2026, 12, 31, tzinfo=dt.timezone.utc)
+        row = lambda i, pub, topic, b=0: {"id": str(i), "pub": pub, "topic": topic, "d": "2026-12-30T00:00:00Z", **({"b": b} if b else {})}
+        got = radio.warmest([row(1, "A", "people", 4), row(2, "A", "people", 3), row(3, "B", "people", 2), row(4, "C", "people", 1.5), row(5, "D", "animals", 1), row(6, "E", "health")], now)
+        self.assertEqual([r["id"] for r in got], ["1", "3", "5", "2", "4"])
 
 class Glow(unittest.TestCase):
     def test_warm_beats_dry(self):

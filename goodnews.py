@@ -105,7 +105,7 @@ GLOW = [(2, re.compile(r"\b(strangers?|kindness|good samaritan|pay it forward|ab
         (1, re.compile(r"\b(dogs?|pupp(y|ies)|cats?|kittens?|elephants?|horses?|otters?|pandas?|gorillas?|penguins?|seabirds|cubs?|calf|foal)\b", re.I)),
         (-2.5, re.compile(r"\b(\d+|two|three|four|five|six|seven|eight|nine|ten) ([\w’'-]+ ){0,3}(things|best|ways|stories|tips|discoveries|advances|events|reasons|favorites?|feats|species)\b|\b(the|our|year) year\b|\byear in\b|\btop \d+|\b20[23]\d\b|reflecti\w+", re.I)),
         (-1.8, re.compile(r"\b(act|bill|signing|signed|laws?|mandate\w*|campaign|grant|budget|policy|programs?|faculty|sovereignty|industry|[mb]illion|tool|AI|statue|celebrates?|tribute|resolution)\b|\$", re.I)),
-        (-1.5, re.compile(r"\b(study|studies|research\w*|scientists?|could|may|might|scien\w+|risk|expert|cells?|protein|blood|treatments?)\b|\?|^(how|why|what|meet)\b", re.I)),
+        (-1.5, re.compile(r"\b(study|studies|research\w*|scientists?|could|may|might|scien\w+|risk|expert|cells?|protein|blood|treatments?|symptoms?|exercise)\b|\?|^(how|why|what|meet)\b", re.I)),
         (-1, re.compile(r"\b(hurt|injur\w+|cancer|paralyzed|dementia|crash\w*|drown\w*|coyotes|disabilit\w+|fire|abandoned|sinking|war|trapped|screams|surrounded|lost his|lost her)\b", re.I))]
 def glow(title):
     return round(sum(n for n, rx in GLOW if rx.search(title)), 1)
