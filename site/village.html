@@ -21,7 +21,7 @@ h1{font:400 22px/1.1 "Young Serif",Georgia,serif;margin:0}
 header button{background:#ffffff1f;color:#fff}
 footer{justify-content:center;padding-bottom:max(8px,env(safe-area-inset-bottom))}footer button{flex:0 1 auto}footer .round{width:46px;padding:0;font-size:21px}
 #say{background:#ffc534}
-#town{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none}
+#town{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;-webkit-touch-callout:none;cursor:pointer;user-select:none;-webkit-user-select:none}
 #town svg{display:block;width:100%;height:100%}
 #town text{font-family:Figtree,system-ui,sans-serif;font-weight:700;text-anchor:middle}#town .sign{font-family:"Young Serif",Georgia,serif;font-weight:400}
 #town a:focus-visible .hit,.hit:hover{stroke:#ffc534;stroke-width:6}
@@ -37,6 +37,10 @@ footer{justify-content:center;padding-bottom:max(8px,env(safe-area-inset-bottom)
 #air i{position:absolute;top:-20px;pointer-events:none;animation:fall linear infinite}@keyframes fall{to{transform:translate(60px,110vh) rotate(400deg)}}
 #air i.fly{animation:fly 5s infinite alternate ease-in-out}@keyframes fly{from{opacity:.1}50%{opacity:1}to{opacity:.1;transform:translate(46px,-60px)}}
 #toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;background:#15232ee8;border-radius:16px;padding:9px 16px;font-size:16px;pointer-events:none}#toast:empty{display:none}
+#town:has(#coach:not(:empty)) #toast{top:auto;bottom:10px}
+#coach{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:max-content;max-width:min(calc(100% - 24px),520px);background:#ffc534;color:#1b1a17;border-radius:18px;padding:12px 18px;font-size:18px;line-height:1.35;font-weight:600;text-align:center;pointer-events:none;box-shadow:0 3px 14px #0005}#coach:empty{display:none}
+#town .side{position:absolute;top:73%;width:52px;height:64px;padding:0;border-radius:16px;background:#fffffff0;box-shadow:0 2px 8px #0004;font-size:26px;touch-action:none}#left{left:8px}#right{right:8px}#town .side[hidden]{display:none}
+.ring{animation:rg 1.3s ease-out infinite;transform-box:fill-box;transform-origin:center}.once .ring{animation:rg .6s ease-out 1 forwards}@keyframes rg{from{transform:scale(.35);opacity:1}to{transform:scale(1.15);opacity:0}}.nod{animation:nd .8s ease-in-out infinite alternate}@keyframes nd{to{transform:translateY(-10px)}}
 #sheet{position:fixed;z-index:4;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);max-height:86dvh;overflow:auto;background:#fffdf7;color:#1b1a17;border-radius:22px 22px 0 0;padding:18px 18px max(18px,env(safe-area-inset-bottom));box-shadow:0 -6px 40px #0007}
 @media(min-width:700px){#sheet{bottom:74px;border-radius:22px}}
 #sheet:focus{outline:none}.cols{display:grid!important;grid-template-columns:repeat(8,minmax(0,44px))}.cols button{width:100%!important}#sheet h2{font:400 25px/1.2 "Young Serif",Georgia,serif;margin:0 0 6px}#sheet h3{font-size:16px;margin:16px 0 7px}#sheet p{margin:0 0 12px}#sheet .s{color:#5d5a52;font-size:15px}#sheet a{color:#0b5fb0}
@@ -53,7 +57,7 @@ label{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}i
 </head>
 <body>
 <header><a href="./">Back to the news</a><h1>The Village</h1><button id="count" hidden></button></header>
-<main id="town" aria-label="A drawing of a small town. Use the Places button for a plain list of everything here."><svg id="svg" preserveAspectRatio="none" aria-hidden="true"></svg><div id="air" aria-hidden="true"></div><div id="toast" aria-hidden="true"></div></main>
+<main id="town" aria-label="A drawing of a small town. Use the Places button for a plain list of everything here."><svg id="svg" preserveAspectRatio="none" aria-hidden="true"></svg><div id="air" aria-hidden="true"></div><div id="toast" aria-hidden="true"></div><div id="coach" role="status"></div><button class="side" id="left" aria-label="Walk left" hidden>◀&#xFE0E;</button><button class="side" id="right" aria-label="Walk right" hidden>▶&#xFE0E;</button></main>
 <div id="log" class="off" role="log" aria-label="What people are saying"></div>
 <footer><button id="say" hidden>Talk</button><button class="round" data-e="0" aria-label="Wave" hidden>👋</button><button class="round" data-e="1" aria-label="Send a heart" hidden>❤️</button><button class="round" data-e="3" aria-label="Dance" hidden>🎵</button><button id="places">Places</button></footer>
 <section id="sheet" role="dialog" aria-label="The Village" tabindex="-1" hidden></section>
@@ -162,7 +166,8 @@ function tag(w){
   const you=w===me||w.id==='me',k=svg('');w.t.replaceChildren(k);
   k.innerHTML=`<text y="26" font-size="21" fill="#1b1a17">${w.name}</text>${w.st?`<text y="46" font-size="17" fill="#4b473f" style="font-weight:600"></text>`:''}`;if(w.st)k.lastElementChild.textContent=w.st;
   let wd=0;for(const x of k.children)wd=Math.max(wd,x.getComputedTextLength?.()||120);
-  k.insertAdjacentHTML('afterbegin',`<rect x="${-wd/2-10}" y="6" width="${wd+20}" height="${w.st?47:27}" rx="12" fill="${you?'#ffe08a':w.lives?'#d9ecd2':'#ffffff'}" opacity=".94"/>`)}
+  k.insertAdjacentHTML('afterbegin',`<rect x="${-wd/2-10}" y="6" width="${wd+20}" height="${w.st?47:27}" rx="12" fill="${you?'#ffe08a':w.lives?'#d9ecd2':'#ffffff'}" opacity=".94"/>`);
+  if(you&&walks<2)k.insertAdjacentHTML('beforeend',`<g transform="translate(0 ${-size(w.y)*132-8})"><g class="nod"><rect x="-37" y="-46" width="74" height="38" rx="14" fill="#ffc534" stroke="#1b1a17" stroke-width="2.5"/><path d="M-11 -9.5h22l-11 15z" fill="#ffc534" stroke="#1b1a17" stroke-width="2.5"/><path d="M-9 -11h18v3h-18z" fill="#ffc534"/><text y="-19" font-size="23" fill="#1b1a17">You</text></g></g>`)}
 function place(w){const s=size(w.y)*(w.small||1);w.g.setAttribute('transform',`translate(${w.x.toFixed(1)} ${w.y.toFixed(1)}) scale(${(s*w.flip).toFixed(3)} ${s.toFixed(3)})`);w.t.setAttribute('transform',`translate(${w.x.toFixed(1)} ${w.y.toFixed(1)})`)}
 function walk(w,x,y){w.tx=Math.max(30,Math.min(W-30,x));w.ty=Math.max(TOP,Math.min(H-40,y));if(Math.abs(w.tx-w.x)>4)w.flip=w.tx<w.x?-1:1;w.g.classList.add('go')}
 const T=[];// lines wrapped for a speech bubble
@@ -199,6 +204,18 @@ setInterval(()=>{if(document.hidden)return;for(const k in HOME){const w=folk.get
 
 // ---- Moving everything
 let last=0,after=null,f=0;
+// The first few steps are shown until the visitor has really taken them. After that, no more teaching on this device.
+let walks=0,lesson=0,ringG=null;const mouse=matchMedia('(hover:hover) and (pointer:fine)').matches,learned=()=>{try{return localStorage.getItem('village-walks')}catch{}};
+const coach=t=>{$('coach').textContent=t};
+function ring(x,y,once){ringG?.remove();const g=ringG=svg(`<g transform="translate(${x} ${y})"><ellipse rx="58" ry="26" fill="none" stroke="#fff" stroke-width="13"/><ellipse class="ring" rx="58" ry="26" fill="#ffc53455" stroke="#e08a00" stroke-width="7"/></g>`);if(once)g.setAttribute('class','once');else g.dataset.stay=1;g.setAttribute('pointer-events','none');world.insertBefore(g,mid);if(once)setTimeout(()=>{g.remove();if(ringG===g)ringG=null},620)}
+function teach(){
+  if(learned())return toast(mouse?'Click the ground to walk. Click a building to go in.':'Tap the ground to walk. Tap a building to go in.',6000);
+  lesson=1;coach(mouse?'Click the ground where you want to walk. The arrow keys work too.':'Tap the ground where you want to walk, or hold your finger down and lead the way.');ring(me.x+(me.x>cam?-150:150),Math.min(H-110,me.y+50))}
+function stepped(){
+  if(++walks===2)tag(me);if(lesson!==1)return;
+  lesson=2;coach(`That’s it! Now ${mouse?'click':'tap'} any building or sign to go in. The arrows show you more of town.`);try{localStorage.setItem('village-walks','1')}catch{}
+  setTimeout(()=>{if(lesson===2){lesson=0;coach('')}},14e3)}
+const sides=()=>{const no=!me||!$('sheet').hidden;$('left').hidden=no||me.x<=40&&cam<=view/2+1;$('right').hidden=no||me.x>=W-40&&cam>=W-view/2-1};
 function resize(){const r=$('town').getBoundingClientRect();sc=Math.max(r.height/H,r.width/W,.5);S.setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);view=r.width/sc;hgt=r.height/sc;look()}
 let hgt=1000;
 function look(){cam=Math.max(view/2,Math.min(W-view/2,cam));const x=cam-view/2,y=H-hgt;world.setAttribute('transform',`scale(${sc}) translate(${-x} ${-y})`);
@@ -208,23 +225,40 @@ function frame(t){
   for(const w of folk.values())if(w.x!==w.tx||w.y!==w.ty){const dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy),s=(w.fast?520:w.id==='Turtle'?55:w.lives?95:230)*dt;
     if(d<=s){w.x=w.tx;w.y=w.ty;w.fast=0;w.g.classList.remove('go');if(w===me&&after){const a=after;after=null;a()}}else{w.x+=dx/d*s;w.y+=dy/d*s}place(w);dirty=true}
   if(me){const c=cam+(me.x-cam)*Math.min(1,dt*4);if(Math.abs(c-cam)>.05){cam=c;look()}}
+  if(f2++%10===0)sides();
   if(dirty&&++f%6===0){dirty=false;const A=[...things,...[...folk.values()].map(w=>({g:w.g,y:w.y}))].sort((a,b)=>a.y-b.y);A.forEach((o,i)=>{if(mid.children[i]!==o.g)mid.insertBefore(o.g,mid.children[i]||null)})}
   requestAnimationFrame(frame)}
-const nap=[];let moved=Date.now();
+let moved=Date.now(),f2=0,told=0,telling=0;
+// While a finger is held down the others hear about it once a second, and again at the end.
+const tellWalk=()=>{clearTimeout(telling);const wait=told+1000-Date.now();if(holding&&wait>0){telling=setTimeout(tellWalk,wait);return}told=Date.now();if(me)send({m:[Math.round(me.tx),Math.round(me.ty)]})};
 function goTo(x,y,then){if(!me)return;moved=Date.now();after=then||null;
   // Nobody stands right on top of somebody else.
-  for(let i=0;i<6;i++){const o=[...folk.values()].find(w=>w!==me&&w.id!=='Nib'&&Math.abs(w.tx-x)<84&&Math.abs(w.ty-y)<46);if(!o)break;x=o.tx+(x<o.tx&&o.tx>120||o.tx>W-120?-88:88)}
-  walk(me,x,y);send({m:[Math.round(me.tx),Math.round(me.ty)]});if(me.x===me.tx&&me.y===me.ty){me.g.classList.remove('go');if(after){after=null;then()}}}
+  if(!holding)for(let i=0;i<6;i++){const o=[...folk.values()].find(w=>w!==me&&w.id!=='Nib'&&Math.abs(w.tx-x)<84&&Math.abs(w.ty-y)<46);if(!o)break;x=o.tx+(x<o.tx&&o.tx>120||o.tx>W-120?-88:88)}
+  walk(me,x,y);tellWalk();if(me.x===me.tx&&me.y===me.ty){me.g.classList.remove('go');if(after){after=null;then()}}}
+// Hold a finger on the ground, or drag it, and the character keeps walking toward it.
+let holding=null,finger=null,skip=0;
+const spotAt=(cx,cy)=>{const r=$('town').getBoundingClientRect();return[(cx-r.left)/sc+cam-view/2,Math.max(TOP+6,(cy-r.top)/sc+H-hgt)]};
+const follow=()=>{if(!me||!finger)return;const[x,y]=spotAt(finger.x,finger.y);if(Math.hypot(x-me.x,y-me.y)>12)goTo(x,y)};
+const grab=go=>{if(holding)return;holding=setInterval(go,120);go()};
+function letGo(){clearTimeout(finger?.wait);finger=null;if(!holding)return;clearInterval(holding);holding=null;skip=Date.now();if(me){goTo(me.tx,me.ty);stepped()}}
+$('town').addEventListener('pointerdown',e=>{
+  if(!me||!$('sheet').hidden||!e.isPrimary||e.button||e.target.closest('.side'))return;
+  finger={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};if(!e.target.closest('[data-w],[data-p]'))finger.wait=setTimeout(()=>finger&&grab(follow),450)});
+addEventListener('pointermove',e=>{if(!finger||!e.isPrimary)return;finger.x=e.clientX;finger.y=e.clientY;if(Math.hypot(e.clientX-finger.x0,e.clientY-finger.y0)>24)grab(follow)});
+for(const k of['pointerup','pointercancel','blur'])addEventListener(k,letGo);
+$('town').addEventListener('contextmenu',e=>e.preventDefault());
+for(const[id,d]of[['left',-1],['right',1]]){const go=()=>me&&goTo(me.x+d*260,me.y);
+  $(id).addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();grab(go)});$(id).addEventListener('click',e=>{e.stopPropagation();if(e.detail===0){go();stepped()}})}
 $('town').addEventListener('click',e=>{
-  if(!me)return;if(!$('sheet').hidden)return shut();
+  if(!me||Date.now()-skip<350)return;if(!$('sheet').hidden)return shut();
   const w=e.target.closest('[data-w]'),p=e.target.closest('[data-p]'),r=$('town').getBoundingClientRect(),x=(e.clientX-r.left)/sc+cam-view/2,y=(e.clientY-r.top)/sc+H-hgt;
   if(w&&folk.get(isNaN(w.dataset.w)?w.dataset.w:+w.dataset.w)!==me)return person(folk.get(isNaN(w.dataset.w)?w.dataset.w:+w.dataset.w));
   if(p)return visit(p.dataset.p);
-  goTo(x,Math.max(TOP+6,y))});
+  goTo(x,Math.max(TOP+6,y));ring(me.tx,me.ty,1);stepped()});
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!$('sheet').hidden&&me)return shut();
-  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d||!me||!$('sheet').hidden)return;e.preventDefault();
-  if(Date.now()-moved<260&&e.repeat)return;goTo(me.x+d[0]*150,me.y+d[1]*110)});
+  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]}[e.key];if(!d||!me||!$('sheet').hidden||e.ctrlKey||e.metaKey||e.altKey)return;e.preventDefault();
+  if(Date.now()-moved<260&&e.repeat)return;goTo(me.x+d[0]*150,me.y+d[1]*110);if(!e.repeat)stepped()});
 
 // ---- Talking. Only these lines can be said. New ones go at the end: the numbers travel, not the words.
 const SAY=['Hello!','Good morning!','Good afternoon!','Good evening!','Nice to meet you!','Welcome to the Village!','Happy New Year!','Merry Christmas!','Happy holidays!',
@@ -242,9 +276,10 @@ function chat(open=0){
   sheet('Say something',...(near?[el('h3',{textContent:`${folk.get(heard.id).name} said “${SAY[heard.s]}”`}),el('div',{className:'row'},...near.map(b))]:[]),...GROUPS.flatMap(([t,L])=>[el('h3',{textContent:t}),el('div',{className:'row'},...L.map(b))]))}
 
 // ---- The panel at the bottom
-function sheet(t,...k){const s=$('sheet');s.replaceChildren(el('h2',{textContent:t}),...k);s.setAttribute('aria-label',t);if(me)s.append(el('p',{style:'margin:16px 0 0'},el('button',{textContent:'Close',onclick:shut})));s.hidden=false;s.scrollTop=0;s.focus({preventScroll:true})}
+function sheet(t,...k){const s=$('sheet');s.replaceChildren(el('h2',{textContent:t}),...k);s.setAttribute('aria-label',t);if(me)s.append(el('p',{style:'margin:16px 0 0'},el('button',{textContent:'Close',onclick:shut})));s.hidden=false;sides();s.scrollTop=0;s.focus({preventScroll:true})}
 function shut(){$('sheet').hidden=true}
 function visit(id){
+  if(lesson){lesson=0;coach('');ringG?.remove();try{localStorage.setItem('village-walks','1')}catch{}}walks=Math.max(walks,1);
   if(id==='teddy')return goTo(640,612,()=>{toast('Purrrr. Teddy is asleep.');const g=svg('<g class="up"><text x="715" y="535" font-size="36">❤️</text></g>');topL.append(g);setTimeout(()=>g.remove(),1900)});
   if(id==='board')return goTo(1240,690,news);
   if(id==='bell')return goTo(1540,706,bell);
@@ -313,14 +348,14 @@ function gate(){
       el('div',{className:'name'},el('b',{textContent:nameOf(I)}),el('button',{textContent:'Another name',onclick(){I.f=r(66);I.s=r(64);draw()}})),
       el('label',{},el('input',{type:'checkbox',checked:!!I.p,onchange(){I.p=+this.checked}}),'Show my state on my name tag'));
     if(at)box.querySelector(`[aria-label="${at}"]`)?.focus();$('sheet').scrollTop=scr};
-  draw();sheet(fresh?'Welcome to the Village':'Welcome back',el('p',{textContent:'Pick a character and walk around town. You’ll see other visitors who are here right now.'}),box,
+  draw();sheet(fresh?'Welcome to the Village':'Welcome back',el('p',{textContent:'Pick a character, then tap where you want to walk. You’ll see other visitors who are here right now.'}),box,
     el('p',{style:'margin:12px 0'},el('button',{className:'go1',style:'width:100%;min-height:52px;font-size:19px',textContent:me?'Back to town':'Walk into town',onclick:enter})),
     el('p',{className:'s',style:'margin:0'},'Visitors talk by picking from friendly ready-made lines. Nobody can type to anybody else. ',el('a',{href:'privacy',textContent:'Privacy'})))}
 function enter(){
   try{localStorage.setItem('village',JSON.stringify(I))}catch{}
   const at=me?[me.x,me.y]:[1290+r(250),760+r(110)];if(me){drop(me.id);me=null}
   fresh=false;moved=Date.now();me=add({...I,id:'me',x:at[0],y:at[1],st:''});tag(me);shut();for(const b of['say','count'])$(b).hidden=false;for(const b of document.querySelectorAll('[data-e]'))b.hidden=false;
-  window.count?.({a:'town'});count();connect();if(location.hash==='#book'||location.hash==='#bell'){visit(location.hash.slice(1));history.replaceState(null,'',location.pathname);enter.told=1}if(!enter.told){enter.told=1;toast('Tap anywhere to walk. Tap a building to go in.',7000)}}
+  window.count?.({a:'town'});count();connect();if(location.hash==='#book'||location.hash==='#bell'){visit(location.hash.slice(1));history.replaceState(null,'',location.pathname);enter.told=1}if(!enter.told){enter.told=1;teach()}}
 function count(){const n=[...folk.values()].filter(w=>!w.lives).length;$('count').textContent=n>1?`${n} here`:'1 here';$('count').setAttribute('aria-label',n>1?`${n} visitors here, see who`:'You are the only visitor')}
 
 // ---- The live connection
