@@ -127,9 +127,9 @@ function show(user){
     c.replaceChildren(k(['A good story','Another good one','And one more'][step]),el('h2',{},el('a',{href:/^https?:/.test(s.u)?s.u:'./',target:'_blank',rel:'noopener',textContent:s.t})),...(s.s?[el('p',{textContent:s.s})]:[]),el('p',{className:'s'},s.pub+'. ',el('a',{href:/^https?:/.test(s.u)?s.u:'./',target:'_blank',rel:'noopener',textContent:'Read the whole story'})));play=[s.f]}
   else if(step===3){const[a,b,x,y]=joke(),p=el('p',{className:'punch',textContent:b,hidden:true}),tell=()=>{p.hidden=false;btn.remove()},btn=el('button',{textContent:'And then?',onclick:tell});c.replaceChildren(k('A smile'),el('p',{style:'font-size:21px',textContent:a}),p,btn);play=[D.lines.joke1?.f,x,tell,y]}
   else if(step===4){puzzle(c,k);play=[D.lines.cpuzzle?.f]}
-  else if(step===5){const[d,f]=deed();c.replaceChildren(k('One good turn for today'),el('h2',{textContent:d}),el('p',{className:'s',textContent:'It only takes a minute, and it may be the best part of somebody’s day.'}));play=[D.lines.cdeed?.f,f]}
+  else if(step===5){const[d,f]=deed();c.replaceChildren(k('One good turn for today'),el('h2',{textContent:d}),el('p',{className:'s',textContent:'It only takes a minute, and it may be the best part of somebody’s day.'}),deedButton());play=[D.lines.cdeed?.f,f]}
   else{c.replaceChildren(el('h2',{textContent:'That’s the last of the cup'}),el('p',{textContent:more()?'Thanks for stopping in. Bear says refills are free.':'Thanks for stopping in. The pot’s empty, but there’s a fresh one tomorrow.'}),
-      el('div',{className:'row'},...(more()?[el('button',{textContent:'Another cup',onclick(){cup++;step=0;won=0;S3=choose();show(true)}})]:[]),el('button',{textContent:'Send a cup to a friend',onclick:send}),el('a',{className:'b',href:'village',textContent:'Walk around the Village'}),el('button',{textContent:'Go back one',onclick(){step=5;show(true)}})));
+      el('div',{className:'row'},...(more()?[el('button',{textContent:'Another cup',onclick(){cup++;step=0;won=0;S3=choose();show(true)}})]:[]),el('button',{textContent:'Send a cup to a friend',onclick:send}),el('a',{className:'b',href:'village#book',textContent:'Sign the guestbook'}),el('a',{className:'b',href:'village',textContent:'Walk around the Village'}),el('button',{textContent:'Go back one',onclick(){step=5;show(true)}})));
     play=[D.lines.cbye?.f];if(user)window.count?.({a:'cup'})}
   if(user)c.focus({preventScroll:true});
   const id=run;if(!reading)return;
@@ -138,6 +138,12 @@ function show(user){
     for(const p of play){if(typeof p==='function'){await wait(350);if(id!==run)return;p()}else await roll(p);if(id!==run)return}
     await wait(step===3?1500:900);if(id!==run)return;
     if(step>=STEPS)stop();else if(step!==4){step++;show(true)}})()}
+// The same bell as the one in the Village
+const HTTP=location.hostname==='localhost'?'http://localhost:8799':'https://go.andnowgoodnews.com';
+function deedButton(){const day=new Date().toDateString(),get=()=>{try{const d=JSON.parse(localStorage.getItem('deeds')||'null');return d?.day===day?d.n:0}catch{return 0}},p=el('div'),said=el('p',{className:'s',role:'status',style:'margin-top:12px'});
+  const b=el('button',{textContent:'I did it!',async onclick(){b.disabled=true;let r;try{const q=await fetch(HTTP+'/deed',{method:'POST',body:'{}'});r=q.ok&&await q.json()}catch{}if(!r){b.disabled=false;said.textContent='That didn’t go through. Please try again.';return}
+    try{localStorage.setItem('deeds',JSON.stringify({day,n:get()+1}))}catch{}window.count?.({a:'deed'});b.remove();said.textContent=r.today>1?`Thank you! That’s ${r.today.toLocaleString()} good deeds counted today.`:'Thank you! That’s the first good deed counted today.'}});
+  p.append(...(get()<5?[b]:[]),said);return p}
 $('next').onclick=()=>{step++;show(true);$('card').getBoundingClientRect().top<0&&$('card').scrollIntoView()};$('back').onclick=()=>{step--;show(true)};
 async function send(){const u='https://andnowgoodnews.com/coffee?from=share',t='Have a cup with me: three good stories, a joke and a small puzzle.';try{if(navigator.share)await navigator.share({title:'The Coffee Shop',text:t,url:u});else{await navigator.clipboard.writeText(t+' '+u);this.textContent='Copied'}}catch{}}
 
