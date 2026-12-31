@@ -127,6 +127,10 @@ The guestbook and the Good Deed Bell are `book.js` in the likes repository. Page
 
 `site/tomb.html` is a shared tomb for up to 12 callers, drawn in text. Callers explore, carry treasure out and look for the king, whose door shows only to somebody holding the Eye of Horus. They can team up and split what they find, or use curses that cost moves; each curse has a charm that stops it, and nobody can be cursed more than twice a day. Callers stay where they are after hanging up. When somebody finds the king, the tomb is rebuilt at random for everyone. The server checks every move and never sends what a caller could not see. The file is built from the counter's repository (`tomb/`), so change it there.
 
+### Two Jumps from Saturn
+
+`site/saturn.html` is a space trading game for up to 40 callers in one galaxy of 144 sectors. Callers buy and sell between ports whose prices move with the shelves, chart space, settle a planet, leave ready-made beacons and dodge pirates. Everybody gets 40 turns a day, and missed turns keep, up to 80. Raids take at most a quarter of the cargo of a ship asleep in open space, once a day, never in a caller's first three days. Three pieces of a torn chart lead to a hidden port. A galaxy lasts 60 days, then everyone starts even in a new one. The server checks every move and never sends what a caller could not know. The file is built from the counter's repository (`saturn/`), so change it there. The name, words and pictures are our own.
+
 ### Chess by Phone Call
 
 `site/chess.html` is chess between callers, a move at a time, with three days for each move and up to five games at once. A caller gets whoever has waited longest, or sends a friend a code. The server checks every move; if both callers are on the line, moves show within seconds. They can say only a few ready-made lines. The top 10 counts games against other callers, at most three a week with the same one. The three house players are always marked as the house, think on the caller's own phone and don't count. The file is built from the counter's repository (`chess/`), so change it there.
