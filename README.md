@@ -81,6 +81,8 @@ The same counter can send a weekly email through [Resend](https://resend.com) (`
 
 Open the counter's own address to see whether the newsletter is on or what it still needs. Then set `LETTER` to `true` in `site/index.html` to show the sign-up box. Subscribers are kept in Resend. The counter holds an address only until it is confirmed, for about two days at most.
 
+`site/sundays.html` lists the issues that have gone out, from `/issues` in the likes repository. If a publisher says no, add its name to `LEFT_OUT` in `letter.js` there.
+
 ## Adding by hand
 
 `picks.json` holds stories chosen by hand, such as one a feed missed. `site/jokes.json` holds the joke of the day. Copy a line in either to add your own.
@@ -88,6 +90,8 @@ Open the counter's own address to see whether the newsletter is on or what it st
 ## The Good News Paper
 
 `site/paper.html` lays out today's best stories on one large-print sheet (letter or A4): news on the front, the day's joke, a word search and a small kindness on the back. It reads `news.json`, and leaves out any source marked `"web_only": true` and the publishers in its `LINK_ONLY` list. The puzzle words and kindnesses are the `WORDS` and `DEEDS` lists.
+
+`site/seniors.html` offers the paper to senior centers. Its pictures are `paper-front.png` and `paper-back.png`.
 
 ## Good News Radio
 

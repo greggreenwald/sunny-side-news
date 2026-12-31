@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#2b6480">
 <meta property="og:type" content="website"><meta property="og:title" content="The Good News Paper"><meta property="og:description" content="Today’s good news on one sheet, in large print. Print it and hand it to somebody.">
-<link rel="canonical" href="https://andnowgoodnews.com/paper"><meta property="og:url" content="https://andnowgoodnews.com/paper"><meta property="og:image" content="https://andnowgoodnews.com/header.jpg">
+<link rel="canonical" href="https://andnowgoodnews.com/paper"><meta property="og:url" content="https://andnowgoodnews.com/paper"><meta property="og:image" content="https://andnowgoodnews.com/preview-paper.png">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap">
 <style>
@@ -19,6 +19,7 @@ nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;col
 header h1{font:400 32px/1.15 "Young Serif",Georgia,serif;margin:6px 0 8px}header p{margin:0 0 14px}
 button{font:600 18px/1.2 Figtree,system-ui,sans-serif;min-height:48px;padding:12px 24px;border-radius:99px;border:1.5px solid #111;background:#fff;color:#111;cursor:pointer}
 #print{background:#111;color:#fff}.hint{font-size:16px;color:#4d493f}
+label{display:block;font-weight:600}#who{width:100%;max-width:420px;min-height:48px;padding:10px 14px;margin-top:4px;font:18px/1.3 Figtree,system-ui,sans-serif;border:1.5px solid #6b6557;border-radius:12px;background:#fff;color:#111}
 :focus-visible{outline:3px solid #0b5fb0;outline-offset:2px}
 #desk{padding:6px 0 40px;overflow:hidden}
 /* A sheet is always its printed size, 7.4 by 9.9 inches inside the margins. Small screens see it shrunk. */
@@ -26,7 +27,7 @@ button{font:600 18px/1.2 Figtree,system-ui,sans-serif;min-height:48px;padding:12
 #front{margin-top:.45in}#back{margin-top:.95in;margin-bottom:.4in}
 .mast{text-align:center;border-bottom:4px double #111;padding-bottom:5pt}
 .mast b{display:block;font:400 43pt/1.05 "Young Serif",Georgia,serif;letter-spacing:-.5pt}
-.mast div{display:flex;justify-content:space-between;font-size:14pt;font-weight:600;margin-top:6pt}
+.mast div{display:flex;justify-content:space-between;font-size:14pt;font-weight:600;margin-top:6pt;height:15pt;line-height:15pt;gap:14pt;white-space:nowrap}
 #news{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;min-height:0}
 article+article{border-top:1px solid #777;padding-top:8pt}
 article h2{font:400 22pt/1.14 "Young Serif",Georgia,serif;margin:0}
@@ -51,19 +52,21 @@ article p{margin:4pt 0 0}article .by{font-size:14pt;font-weight:600;margin-top:3
 <header>
   <nav><a href="./">Back to the good news</a></nav>
   <h1>The Good News Paper</h1>
-  <p>Today’s good news on one sheet, in large print. Print it and hand it to somebody who could use it: a parent, a neighbor, a waiting room, a nursing home.</p>
+  <p>Today’s good news on one sheet, in large print. Print it and hand it to somebody who could use it: a parent, a neighbor, a waiting room, a nursing home. <a href="seniors" style="color:#0b5fb0;font-weight:600">Using it at a senior center?</a></p>
+  <p><label for="who">Put a name on it, if you like</label><input id="who" maxlength="34" placeholder="Maple Street Senior Center" autocomplete="organization"></p>
   <button id="print" disabled>Print the paper</button>
-  <p class="hint" id="hint" style="margin-top:12px">Two sides: news on the front, a joke and a puzzle on the back. Don’t care for a story? Tap Swap and another takes its place.</p>
+  <p class="hint" id="hint" style="margin-top:12px">Two sides: news on the front, a joke, a puzzle and a question to talk about on the back. Don’t care for a story? Tap Swap and another takes its place.</p>
 </header>
 <main id="desk">
   <div class="sheet" id="front">
-    <div class="mast"><b>The Good News Paper</b><div><span id="date"></span><span>Free. Please pass it along.</span></div></div>
+    <div class="mast"><b>The Good News Paper</b><div><span id="date"></span><span id="for">Free. Please pass it along.</span></div></div>
     <div id="news" aria-live="polite"><p style="text-align:center">Getting today’s stories…</p></div>
     <div class="foot"><svg viewBox="-2 -2 33 33" role="img" aria-label="Square code that opens andnowgoodnews.com on a phone"><path d="M0 0h7v1h-7zM9 0h1v1h-1zM11 0h2v1h-2zM14 0h2v1h-2zM17 0h4v1h-4zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h2v1h-2zM13 1h3v1h-3zM18 1h3v1h-3zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM10 2h1v1h-1zM12 2h1v1h-1zM16 2h1v1h-1zM18 2h3v1h-3zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM10 3h3v1h-3zM14 3h3v1h-3zM18 3h3v1h-3zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h2v1h-2zM12 4h1v1h-1zM15 4h1v1h-1zM18 4h2v1h-2zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM10 5h3v1h-3zM15 5h2v1h-2zM19 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM9 7h5v1h-5zM15 7h1v1h-1zM17 7h2v1h-2zM20 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM11 8h2v1h-2zM14 8h1v1h-1zM16 8h2v1h-2zM24 8h1v1h-1zM27 8h1v1h-1zM0 9h2v1h-2zM3 9h2v1h-2zM8 9h2v1h-2zM12 9h1v1h-1zM16 9h1v1h-1zM20 9h3v1h-3zM25 9h1v1h-1zM28 9h1v1h-1zM0 10h1v1h-1zM3 10h1v1h-1zM5 10h2v1h-2zM9 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM16 10h2v1h-2zM21 10h1v1h-1zM26 10h3v1h-3zM0 11h1v1h-1zM2 11h3v1h-3zM10 11h1v1h-1zM12 11h1v1h-1zM15 11h1v1h-1zM17 11h4v1h-4zM22 11h1v1h-1zM24 11h1v1h-1zM27 11h1v1h-1zM1 12h2v1h-2zM4 12h7v1h-7zM12 12h1v1h-1zM17 12h1v1h-1zM20 12h3v1h-3zM25 12h1v1h-1zM27 12h2v1h-2zM0 13h2v1h-2zM4 13h1v1h-1zM8 13h1v1h-1zM12 13h2v1h-2zM16 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM25 13h1v1h-1zM28 13h1v1h-1zM5 14h4v1h-4zM10 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM20 14h3v1h-3zM24 14h2v1h-2zM27 14h2v1h-2zM1 15h1v1h-1zM4 15h1v1h-1zM8 15h11v1h-11zM20 15h1v1h-1zM22 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM0 16h5v1h-5zM6 16h3v1h-3zM11 16h2v1h-2zM14 16h2v1h-2zM17 16h6v1h-6zM25 16h1v1h-1zM27 16h2v1h-2zM1 17h2v1h-2zM4 17h2v1h-2zM8 17h1v1h-1zM10 17h1v1h-1zM14 17h1v1h-1zM20 17h3v1h-3zM25 17h2v1h-2zM28 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM8 18h6v1h-6zM17 18h1v1h-1zM20 18h3v1h-3zM27 18h2v1h-2zM1 19h1v1h-1zM3 19h1v1h-1zM7 19h1v1h-1zM10 19h3v1h-3zM15 19h6v1h-6zM22 19h1v1h-1zM24 19h2v1h-2zM27 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM4 20h3v1h-3zM10 20h2v1h-2zM15 20h4v1h-4zM20 20h5v1h-5zM8 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM16 21h1v1h-1zM18 21h3v1h-3zM24 21h1v1h-1zM26 21h3v1h-3zM0 22h7v1h-7zM12 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM19 22h2v1h-2zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h2v1h-2zM0 23h1v1h-1zM6 23h1v1h-1zM9 23h2v1h-2zM12 23h3v1h-3zM16 23h3v1h-3zM20 23h1v1h-1zM24 23h2v1h-2zM27 23h2v1h-2zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM8 24h5v1h-5zM14 24h4v1h-4zM20 24h5v1h-5zM27 24h2v1h-2zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM11 25h1v1h-1zM14 25h1v1h-1zM16 25h2v1h-2zM20 25h1v1h-1zM23 25h2v1h-2zM26 25h3v1h-3zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h2v1h-2zM11 26h1v1h-1zM13 26h1v1h-1zM16 26h2v1h-2zM19 26h1v1h-1zM23 26h3v1h-3zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h2v1h-2zM13 27h2v1h-2zM17 27h1v1h-1zM19 27h2v1h-2zM22 27h1v1h-1zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h3v1h-3zM13 28h1v1h-1zM17 28h1v1h-1zM19 28h3v1h-3zM24 28h1v1h-1zM27 28h2v1h-2z" fill="#111"/></svg><div><b>Want to read more?</b><br>Point a phone’s camera at the square,<br>or type <b>andnowgoodnews.com</b></div></div>
   </div>
   <div class="sheet" id="back">
     <section><h2>Today’s smile</h2><p id="joke"></p><p class="punch" id="punch"></p></section>
     <section><h2>Find the words</h2><p style="font-size:15pt">They read across or down.</p><div class="puz"><table id="grid" aria-label="Word search puzzle"></table><ul id="words"></ul></div></section>
+    <section><h2>Something to talk about</h2><p id="ask"></p></section>
     <section><h2>A good turn for today</h2><p id="deed"></p></section>
     <div class="hand">This paper was handed to you by<span class="line"></span></div>
   </div>
@@ -137,6 +140,12 @@ async function smile(){
     for(let k=0;k<J.length;k++){const[a,b]=J[(DAY*17+k)%J.length];$('joke').textContent=a;$('punch').textContent=b;if($('back').scrollHeight<=$('back').clientHeight)return}
   }catch{$('joke').parentElement.remove()}
 }
+// A name for the front. It stays on this device.
+const ASK=["What was the first job you ever had?", "What did your kitchen smell like when you were little?", "Who taught you to drive, and how did it go?", "What song takes you right back?", "What was the best meal you ever ate?", "Which teacher do you still remember, and why?", "What did you do on snow days?", "What was your first car like?", "Who was the funniest person in your family?", "What pet do you still miss?", "What did a Saturday look like when you were ten?", "What’s the best advice anybody ever gave you?", "Where would you go tomorrow if you could go anywhere?", "What did you want to be when you grew up?", "What’s something you made with your own hands?", "Who was your best friend on your street?", "What game did you play until dark?", "What was the first movie you saw in a theater?", "What do you know how to do that hardly anyone does now?", "What’s the kindest thing a stranger ever did for you?", "What did you save up your money to buy?", "What was your town like back then?", "What recipe should never be lost?", "What made you laugh this week?", "What was the best trip you ever took?", "Which season do you like best, and why?", "What radio or TV show did your family never miss?", "What’s a small thing that always cheers you up?", "What did you get in trouble for as a kid?", "Who would you love to have coffee with today?", "What are you proudest of?"];
+$('ask').textContent=ASK[(DAY*7)%ASK.length];
+const named=()=>{const w=$('who').value.trim().replace(/\s+/g,' ');const f=$('for'),bar=f.parentElement;f.textContent=w?'For '+w:'Free. Please pass it along.';let z=14;do bar.style.fontSize=z+'pt';while(bar.scrollWidth>bar.clientWidth&&(z-=.5)>=8)};document.fonts?.ready.then(()=>named());
+try{$('who').value=localStorage.getItem('paperFor')||''}catch{}named();
+$('who').oninput=()=>{named();try{localStorage.setItem('paperFor',$('who').value.trim())}catch{}};
 $('print').onclick=()=>{window.count?.({a:'print'});print()};
 if(/FBAN|FBAV|Instagram/.test(navigator.userAgent))$('hint').textContent='To print, open this page in Safari or Chrome first. '+$('hint').textContent;
 // The lettering decides how much fits, so wait for it, but never more than two seconds.
@@ -144,6 +153,6 @@ const trim=()=>{while(over()&&shown.length>1){shown.pop();put()}};
 Promise.race([document.fonts?.ready,new Promise(r=>setTimeout(r,2000))]).then(async()=>{await Promise.all([news(),smile()]);document.fonts?.ready.then(trim)});
 </script>
 <script src="count.js" defer></script>
-<p class="also">More to enjoy: <a href="/village">The Village</a> · <a href="/coffee">Coffee Shop</a> · <a href="/">Today’s good news</a> · <a href="/radio">Good News Radio</a> · <a href="/bbs">BBS Games</a> · <a href="/recognition">Thank Somebody</a> · <a href="/#sunday">Sunday email</a></p>
+<p class="also">More to enjoy: <a href="/village">The Village</a> · <a href="/coffee">Coffee Shop</a> · <a href="/">Today’s good news</a> · <a href="/radio">Good News Radio</a> · <a href="/bbs">BBS Games</a> · <a href="/recognition">Thank Somebody</a> · <a href="/seniors">For senior centers</a> · <a href="/#sunday">Sunday email</a></p>
 </body>
 </html>
