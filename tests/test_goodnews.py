@@ -404,6 +404,12 @@ class Rules(unittest.TestCase):
         self.assertEqual(build.main_topics(["space", "space"], L)[:1], ["space"])
 
 class Coffee(unittest.TestCase):
+    def test_porch(self):
+        page = (build.ROOT / "site/porch.html").read_text()
+        asks = json.loads(re.search(r"const QUESTIONS=(\[.*?\]\]);", page, re.S)[1]); treats = json.loads(re.search(r"const TREATS=(\[.*?\]\]);", page)[1])
+        self.assertGreaterEqual(len(asks), 60); self.assertEqual(len({q[0] for q in asks}), len(asks)); self.assertEqual(len(treats), 12)
+        for q in asks: self.assertTrue(3 <= len(q) <= 7 and q[0].endswith("?") and len(set(q)) == len(q), q)
+
     def test_words_and_deeds(self):
         words = json.loads(re.search(r"const WORDS=(\[.*?\]);\n", (build.ROOT / "site/coffee.html").read_text())[1])
         self.assertEqual(len(words) % 3, 0); self.assertTrue(all(re.fullmatch("[A-Z]{5,8}", w) and w.lower() not in c.lower() for w, c in words))

@@ -107,6 +107,9 @@ The three "bright spots" are the warmest good stories, from different publishers
 
 The guestbook and the Good Deed Bell are `book.js` in the likes repository. Pages in the guestbook wait on the owner's approval desk.
 
+## The Front Porch
+`site/porch.html` has one tap-to-answer question a day, a treat left by the last visitor, one good story, and crickets or rain made in the browser. `QUESTIONS` holds the questions, in order from `START`, and comes round again at the end of the list; `TREATS` holds the treats, twelve at most. Add to either only at the end, because only their numbers are sent. The counts are `porch.js` in the likes repository. To look ahead at the seasons, open `porch?month=7&hour=21`. Until it opens it is unlisted, and its house shows only at `village?porch=1`.
+
 ## The Coffee Shop
 `site/coffee.html` is a five-minute mix: three stories, a joke, three mixed-up words and one good turn. Everything but the words comes from `radio.json`, so the newsman can read it aloud and publishers who want no AI are never in it. `site/deeds.json` holds the good turns, shared with the paper. The rain and the fire are made in the browser.
 
